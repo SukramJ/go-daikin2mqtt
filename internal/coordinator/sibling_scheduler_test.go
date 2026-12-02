@@ -5,6 +5,8 @@ package coordinator
 
 import (
 	"context"
+	"sort"
+	"strings"
 	"testing"
 	"time"
 
@@ -334,4 +336,44 @@ func TestADeletedScheduleIsStillRemovedWithinOneProcess(t *testing.T) {
 	if got, ok := br.retained("homeassistant/switch/daikin_schedule_urlaub/config"); ok && got != "" {
 		t.Errorf("the deleted schedule's per-entity config was left retained: %q", got)
 	}
+}
+
+// TestTheTombstoneReadBackDeclinesTheFiveLevelDocumentTopic: since go-hamqtt
+// v0.42.0 publisher.ParseConfigTopic reads `<prefix>/device/<node>/<object>/config`
+// as a device document (Bundle, with an ObjectID), as Home Assistant does.
+// This daemon only ever writes the four-level `<prefix>/device/<node>/config`,
+// so a document on the five-level form is not its own and must not become the
+// prior state the tombstones are computed from — even with its own body.
+func TestTheTombstoneReadBackDeclinesTheFiveLevelDocumentTopic(t *testing.T) {
+	t.Parallel()
+	first := newRetainedBroker()
+	boot := migrationCoordinator(t, first)
+	boot.PublishOnline(context.Background())
+	boot.pollOnce(context.Background())
+	body, ok := first.retained(migrationBundleTop)
+	if !ok || body == "" {
+		t.Fatalf("the first boot published no %s", migrationBundleTop)
+	}
+
+	br := newRetainedBroker()
+	br.retain(strings.TrimSuffix(migrationBundleTop, "/config")+"/elsewhere/config", body)
+	c := migrationCoordinator(t, br)
+	c.deps.HASS.ClaimDevices([]string{migrationDeviceID})
+	c.loadPriorComponents(context.Background(), c.ha())
+
+	c.mu.Lock()
+	prior := c.priorComponents
+	c.mu.Unlock()
+	if len(prior) != 0 {
+		t.Errorf("a document on the five-level topic became prior state: %v", sortedPriorKeys(prior))
+	}
+}
+
+func sortedPriorKeys[V any](m map[string]V) []string {
+	out := make([]string, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Strings(out)
+	return out
 }

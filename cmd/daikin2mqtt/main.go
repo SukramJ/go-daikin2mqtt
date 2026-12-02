@@ -284,18 +284,10 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 		// gone. This is the broker's ADVERTISED limit, not
 		// mqtt.TCPConfig.MaximumPacketSize, which is this client's own inbound
 		// cap and says nothing about what the broker will accept.
-		BrokerMaxPacketSize: func() (uint32, bool) {
-			res, ok := mqttClient.ConnectResult()
-			if !ok {
-				return 0, false
-			}
-			return res.MaximumPacketSize, true
-		},
 		// What the document costs against that limit: the PUBLISH this client
 		// would send, measured by its own encoder on its protocol version.
-		PublishSize: func(topic string, payload []byte, qos byte) (int, error) {
-			return mqttClient.PublishSize(topic, payload, mqtt.QoS(qos))
-		},
+		BrokerMaxPacketSize: brokerMaxPacketSize(mqttClient),
+		PublishSize:         clientPublishSize(mqttClient),
 	})
 	// Re-announce the connected level, the info and the retained status
 	// after every (re)connect.
@@ -401,6 +393,28 @@ func bridgeWill(w publisher.Will) *mqtt.Will {
 // identifier it holds (MQTT 3.1.1 §3.1.3.2 / 5.0 §3.1.4), so two daemons on
 // one broker took each other down in a loop with nothing in either log saying
 // why. That is F1 of the ADR 0070 phase 8 measurement.
+// brokerMaxPacketSize is the coordinator's BrokerMaxPacketSize hook over
+// client: the Maximum Packet Size the broker advertised in its CONNACK, and
+// whether a connect has happened yet.
+func brokerMaxPacketSize(client *mqtt.TCPClient) func() (uint32, bool) {
+	return func() (uint32, bool) {
+		res, ok := client.ConnectResult()
+		if !ok {
+			return 0, false
+		}
+		return res.MaximumPacketSize, true
+	}
+}
+
+// clientPublishSize is the coordinator's PublishSize hook over client: the
+// size of the PUBLISH client would send, measured by its own encoder on its
+// own protocol version (mqtt.TCPClient.PublishSize).
+func clientPublishSize(client *mqtt.TCPClient) func(topic string, payload []byte, qos byte) (int, error) {
+	return func(topic string, payload []byte, qos byte) (int, error) {
+		return client.PublishSize(topic, payload, mqtt.QoS(qos))
+	}
+}
+
 func mainClientID(cfg *config.Config) string { return cfg.MQTTClientID }
 
 // faikinClientID is the identifier for the second connection opened when the

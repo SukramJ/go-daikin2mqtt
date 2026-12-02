@@ -449,7 +449,13 @@ func (c *Coordinator) loadPriorComponents(ctx context.Context, rt *publisher.Run
 			// not a claimed device segment — and it is stated twice on purpose:
 			// the cost of getting this wrong is a sibling's live switches
 			// deleted from Home Assistant's entity registry.
-			return t.Bundle && t.NodeID != "" && t.NodeID != hass.SchedulerNodeID
+			//
+			// ObjectID is empty on the four-level `<prefix>/device/<node>/config`,
+			// the only document topic this daemon writes. Since go-hamqtt v0.42.0
+			// the five-level `<prefix>/device/<node>/<object>/config` also parses
+			// as a document (Bundle, with an ObjectID), as Home Assistant reads it;
+			// it is not this daemon's and must not become prior state.
+			return t.Bundle && t.ObjectID == "" && t.NodeID != "" && t.NodeID != hass.SchedulerNodeID
 		},
 		Inspect: func(t publisher.ConfigTopic, body []byte) {
 			// The payload predicate, not the topic: a sibling instance's

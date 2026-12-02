@@ -258,3 +258,30 @@ func TestUpstreamModeNamesTheActivePath(t *testing.T) {
 		t.Errorf("LOCAL_MODE without a map: mode = %q, want cloud", got)
 	}
 }
+
+// TestThePacketSizeHooksReadTheClient pins the two hooks main hands the
+// coordinator: the broker maximum is unknown before a connect, and the
+// document is measured by the client's own encoder on its own protocol
+// version — a 3.1.1 PUBLISH carries no property block, so it is one byte
+// smaller than the 5.0 one.
+func TestThePacketSizeHooksReadTheClient(t *testing.T) {
+	t.Parallel()
+	v5 := mqtt.NewTCPClient(mqtt.TCPConfig{BrokerURL: "tcp://127.0.0.1:1", ClientID: "x"})
+	v311 := mqtt.NewTCPClient(mqtt.TCPConfig{BrokerURL: "tcp://127.0.0.1:1", ClientID: "x", ProtocolVersion: mqtt.ProtocolV311})
+	if _, known := brokerMaxPacketSize(v5)(); known {
+		t.Error("an unconnected client reported a known broker maximum")
+	}
+	const topic = "homeassistant/device/daikin_dev1/config"
+	payload := make([]byte, 100)
+	n5, err := clientPublishSize(v5)(topic, payload, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n311, err := clientPublishSize(v311)(topic, payload, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n311 != n5-1 {
+		t.Errorf("3.1.1 measured %d, 5.0 %d; want the client's own encoding (one byte apart)", n311, n5)
+	}
+}

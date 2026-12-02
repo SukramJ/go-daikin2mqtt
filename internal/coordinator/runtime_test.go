@@ -268,14 +268,16 @@ func TestReconnectRepublishesTheCachedStatus(t *testing.T) {
 //     "state/<faikin host>" on the Faikin connection — are structurally
 //     disjoint, tested here by registering them on one router: Handle refuses
 //     an overlapping pair outright.
-//   - The two DISCOVERY ones — "<prefix>/+/+/config" (the hand-rolled
-//     reconcile) and "<prefix>/#" (the library's sweep window) — DO overlap,
-//     and that is fine only because they are never installed at the same time:
-//     both run inside reconcileOrphans' goroutine, behind the same try-locked
-//     gate, and the reconcile unsubscribes before the sweep subscribes. This is
-//     go-homeconnect2mqtt's case, not openccu-loom's, and the overlap is
-//     asserted rather than assumed so that a future caller that hoists one of
-//     them out of the gate has to come past this test.
+//   - The DISCOVERY ones are the library's sweep window, `<prefix>/+/+/config`
+//     and `<prefix>/+/+/+/config` since go-hamqtt v0.42.0 (HQ-P1-peer-04; it
+//     was `<prefix>/#`). They are MEASURED here off a real armed sweep rather
+//     than spelled, and each must be disjoint from the command plane. The two
+//     do not overlap each other (a topic has one level count), so a retained
+//     config is delivered once per window. The hand-rolled reconcile filter
+//     `<prefix>/+/+/config` this test once paired with `<prefix>/#` is no
+//     longer installed by the daemon (hass.Discovery.ConfigFilter has no
+//     production caller), so the serialisation argument that pair needed is
+//     retired with it.
 func TestSubscriptionFiltersCannotOverlap(t *testing.T) {
 	t.Parallel()
 	root := layout.New(config.TopicRoot)
@@ -293,34 +295,36 @@ func TestSubscriptionFiltersCannotOverlap(t *testing.T) {
 		t.Error("the router accepted a filter overlapping the command route; this test proves nothing")
 	}
 
-	// The two discovery filters: each one disjoint from the permanent plane,
-	// and — the fact worth stating — NOT from each other.
-	const reconcileFilter = "homeassistant/+/+/config"
-	const sweepFilter = "homeassistant/#"
-	for _, f := range []string{reconcileFilter, sweepFilter} {
+	// The sweep's window, measured: each filter disjoint from the permanent
+	// plane, and the two disjoint from each other.
+	br := newRetainedBroker()
+	c, _ := sweepCoordinator(t, br)
+	c.deps.HASS.ClaimDevices([]string{"dev1"})
+	runArmedSweep(t, c, aClaimedDocument())
+	var window []string
+	for _, e := range br.log() {
+		if f, ok := strings.CutPrefix(e, "sub "); ok {
+			window = append(window, f)
+		}
+	}
+	if len(window) == 0 {
+		t.Fatal("the sweep subscribed nothing; there is no window to check")
+	}
+	for _, f := range window {
 		fresh := publisher.NewCommandRouter(&qosRecorderTransport{}, publisher.CommandConfig{QoS: CommandQoS})
 		if err := fresh.Handle(root.CommandFilter(), nop); err != nil {
 			t.Fatalf("registering the command route: %v", err)
 		}
 		if err := fresh.Handle(f, nop); err != nil {
-			t.Errorf("discovery filter %q overlaps the command plane: %v", f, err)
+			t.Errorf("sweep filter %q overlaps the command plane: %v", f, err)
 		}
 	}
-	both := publisher.NewCommandRouter(&qosRecorderTransport{}, publisher.CommandConfig{QoS: CommandQoS})
-	if err := both.Handle(reconcileFilter, nop); err != nil {
-		t.Fatalf("registering the reconcile filter: %v", err)
-	}
-	if err := both.Handle(sweepFilter, nop); err == nil {
-		t.Error("the two discovery filters no longer overlap; the serialisation below is no longer load-bearing " +
-			"and reconcileOrphans can be simplified")
-	}
-	// They overlap, so a broker would deliver every retained config twice while
-	// both were installed. What makes that safe is that they never are: the
-	// reconcile unsubscribes before the sweep subscribes, inside one goroutine
-	// holding the reconcile gate.
-	if !publisher.MatchFilter(reconcileFilter, "homeassistant/sensor/daikin_x/config") ||
-		!publisher.MatchFilter(sweepFilter, "homeassistant/sensor/daikin_x/config") {
-		t.Error("the two discovery filters no longer both match a config topic; the claim above is stale")
+	together := publisher.NewCommandRouter(&qosRecorderTransport{}, publisher.CommandConfig{QoS: CommandQoS})
+	for _, f := range window {
+		if err := together.Handle(f, nop); err != nil {
+			t.Errorf("the sweep's window filters overlap each other (%v): a retained config would "+
+				"be delivered twice per window", err)
+		}
 	}
 }
 

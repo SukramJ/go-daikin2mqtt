@@ -7,12 +7,20 @@
 - `sukramj.dev/go-ha-catalog` 0.4.0 -> 0.5.0 (Home Assistant 2026.11.3).
 - **`<name>/maintenance/set/restart` is refused for 30 s after the daemon
   started** (go-hamqtt's restart latch), so a stream of restart commands
-  restarts a supervised daemon at most once per 30 s; a later restart works as
-  before.
+  restarts a supervised daemon (`DAIKIN_SUPERVISED`) at most once per 30 s; a
+  later restart works as before. The add-on runs unsupervised and is not
+  affected.
 - The discovery sweep's snapshot window subscribes
-  `homeassistant/+/+/config` and `homeassistant/+/+/+/config` instead of
-  `homeassistant/#`; a broker ACL that granted only `homeassistant/#` still
-  covers both.
+  `<HASS_BASE_TOPIC>/+/+/config` and `<HASS_BASE_TOPIC>/+/+/+/config` instead
+  of `<HASS_BASE_TOPIC>/#`; a broker ACL that granted only
+  `<HASS_BASE_TOPIC>/#` still covers both.
+- A `set` of `{"val":""}` (or a blank string) is now dropped like an empty
+  payload, and the string inside `{"val":"…"}` is trimmed like a plain
+  payload (go-hamqtt 0.42.0).
+- A device document on the five-level topic
+  `<HASS_BASE_TOPIC>/device/<node>/<object>/config` is no longer read back as
+  this daemon's previous document (go-hamqtt 0.42.0 parses that form as a
+  document; this daemon only writes `<HASS_BASE_TOPIC>/device/<node>/config`).
 - A publish refused while the broker link is down no longer counts toward the
   MQTT circuit breaker (go-mqtt 1.9.0), so an outage alone no longer opens it
   and the first publishes after a reconnect go out.
