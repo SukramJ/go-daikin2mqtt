@@ -386,19 +386,12 @@ func bridgeWill(w publisher.Will) *mqtt.Will {
 	}
 }
 
-// mainClientID is the MQTT client identifier the bridge presents on the main
-// broker connection. It is read from the config, not from a constant: before
-// MQTT_CLIENT_ID existed every installation presented the same string, and a
-// broker MUST disconnect an existing session when a second client presents the
-// identifier it holds (MQTT 3.1.1 §3.1.3.2 / 5.0 §3.1.4), so two daemons on
-// one broker took each other down in a loop with nothing in either log saying
-// why. That is F1 of the ADR 0070 phase 8 measurement.
 // brokerMaxPacketSize is the coordinator's BrokerMaxPacketSize hook over
-// client: the Maximum Packet Size the broker advertised in its CONNACK, and
+// mc: the Maximum Packet Size the broker advertised in its CONNACK, and
 // whether a connect has happened yet.
-func brokerMaxPacketSize(client *mqtt.TCPClient) func() (uint32, bool) {
+func brokerMaxPacketSize(mc *mqtt.TCPClient) func() (uint32, bool) {
 	return func() (uint32, bool) {
-		res, ok := client.ConnectResult()
+		res, ok := mc.ConnectResult()
 		if !ok {
 			return 0, false
 		}
@@ -406,15 +399,22 @@ func brokerMaxPacketSize(client *mqtt.TCPClient) func() (uint32, bool) {
 	}
 }
 
-// clientPublishSize is the coordinator's PublishSize hook over client: the
-// size of the PUBLISH client would send, measured by its own encoder on its
+// clientPublishSize is the coordinator's PublishSize hook over mc: the
+// size of the PUBLISH mc would send, measured by its own encoder on its
 // own protocol version (mqtt.TCPClient.PublishSize).
-func clientPublishSize(client *mqtt.TCPClient) func(topic string, payload []byte, qos byte) (int, error) {
+func clientPublishSize(mc *mqtt.TCPClient) func(topic string, payload []byte, qos byte) (int, error) {
 	return func(topic string, payload []byte, qos byte) (int, error) {
-		return client.PublishSize(topic, payload, mqtt.QoS(qos))
+		return mc.PublishSize(topic, payload, mqtt.QoS(qos))
 	}
 }
 
+// mainClientID is the MQTT client identifier the bridge presents on the main
+// broker connection. It is read from the config, not from a constant: before
+// MQTT_CLIENT_ID existed every installation presented the same string, and a
+// broker MUST disconnect an existing session when a second client presents the
+// identifier it holds (MQTT 3.1.1 §3.1.3.2 / 5.0 §3.1.4), so two daemons on
+// one broker took each other down in a loop with nothing in either log saying
+// why. That is F1 of the ADR 0070 phase 8 measurement.
 func mainClientID(cfg *config.Config) string { return cfg.MQTTClientID }
 
 // faikinClientID is the identifier for the second connection opened when the
