@@ -14,7 +14,7 @@ top-level changelog.md. Newest version first.
 - The discovery cleanup subscribes `homeassistant/+/+/config` and
   `homeassistant/+/+/+/config` instead of `homeassistant/#`; a broker ACL that
   allows `homeassistant/#` still covers both.
-- A command with an empty value (`{"val":""}`) is ignored like an empty one.
+- A command with an empty value (`{"val":""}`) is ignored like an empty payload.
 
 # 0.18.0 (2026-10-27)
 
