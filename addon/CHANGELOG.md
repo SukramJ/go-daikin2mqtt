@@ -4,7 +4,7 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
-# Unreleased
+# 0.19.0 (2026-12-02)
 
 - Library updates (go-hamqtt 0.42.0, go-mqtt 1.9.0, go-ha-catalog 0.5.0 for
   Home Assistant 2026.11.3).
