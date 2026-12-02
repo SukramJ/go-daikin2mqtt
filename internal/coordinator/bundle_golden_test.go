@@ -351,7 +351,7 @@ func TestBundleDocumentsFitCommonBrokerLimits(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			size := len(raw) + len(d.Topic) + bundlePublishOverhead
+			size := wireSize(t, d.Topic, raw)
 			documents++
 			if size > largest {
 				largest, largestTopic = size, d.Topic

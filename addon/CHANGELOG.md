@@ -4,6 +4,18 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
+# Unreleased
+
+- Library updates (go-hamqtt 0.42.0, go-mqtt 1.9.0, go-ha-catalog 0.5.0 for
+  Home Assistant 2026.11.3).
+- A short MQTT broker outage no longer trips the publish circuit breaker, and
+  the breaker is reset on every reconnect, so the first values after a
+  reconnect go out at once.
+- The discovery cleanup subscribes `homeassistant/+/+/config` and
+  `homeassistant/+/+/+/config` instead of `homeassistant/#`; a broker ACL that
+  allows `homeassistant/#` still covers both.
+- A command with an empty value (`{"val":""}`) is ignored like an empty payload.
+
 # 0.18.0 (2026-10-27)
 
 - The web UI now looks like Home Assistant: in the add-on panel it follows

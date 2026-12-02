@@ -4,12 +4,16 @@
 package coordinator
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 
 	"sukramj.dev/go-hamqtt/publisher"
+	"sukramj.dev/go-mqtt"
+	"sukramj.dev/go-mqtt/protocol"
 
 	"github.com/SukramJ/go-daikin2mqtt/internal/config"
 	"github.com/SukramJ/go-daikin2mqtt/internal/hass"
@@ -31,6 +35,18 @@ import (
 // A measured limit rather than a literal, because the fixture's rendered size
 // is not a number this test should own: a catalogue edit would otherwise turn a
 // gate assertion into a stale constant that passes for the wrong reason.
+// wireSize is the PUBLISH a device document becomes, measured as the
+// coordinator measures it without a PublishSize hook — the arithmetic
+// bundleFits performs in every test here.
+func wireSize(t *testing.T, topic string, payload []byte) int {
+	t.Helper()
+	n, err := v5Measure.PublishSize(topic, payload, mqtt.QoS(discoveryWireQoS))
+	if err != nil {
+		t.Fatalf("PublishSize(%s): %v", topic, err)
+	}
+	return n
+}
+
 func measureDocuments(t *testing.T, withScheduler bool, victim ...string) map[string]int {
 	t.Helper()
 	br := newRetainedBroker()
@@ -54,7 +70,7 @@ func measureDocuments(t *testing.T, withScheduler bool, victim ...string) map[st
 		if !ok || body == "" {
 			continue
 		}
-		out[topic] = len(body) + len(topic)
+		out[topic] = wireSize(t, topic, []byte(body))
 	}
 	if len(out) == 0 {
 		t.Fatal("the measuring run published no device document")
@@ -90,8 +106,8 @@ func TestATombstonedDocumentIsGatedInTheShapeItIsPublished(t *testing.T) {
 	}
 
 	for name, limit := range map[string]int{
-		"exactly the untombstoned document": untombstoned + bundlePublishOverhead,
-		"room for the tombstone":            untombstoned + bundlePublishOverhead + 1024,
+		"exactly the untombstoned document": untombstoned,
+		"room for the tombstone":            untombstoned + 1024,
 	} {
 		wantPublished := strings.HasPrefix(name, "room")
 		t.Run(name, func(t *testing.T) {
@@ -136,16 +152,21 @@ func TestATombstonedDocumentIsGatedInTheShapeItIsPublished(t *testing.T) {
 
 // TestTheOversizeMarginCoversTheMQTTPacketHeader is F-D.
 //
-// bundlePublishOverhead was READ by a test and never CHECKED: mutating it to 0
-// survived. At 0 a document whose payload plus topic exactly equals the
+// The preflight used to add a 64-byte bundlePublishOverhead to the document and
+// its topic, and that margin was READ by a test and never CHECKED: mutating it
+// to 0 survived. At 0 a document whose payload plus topic exactly equals the
 // broker's advertised maximum passes the preflight, has its per-entity configs
 // retracted, and then fails the PUBLISH on the fixed header, the
-// remaining-length varint and the topic-length prefix — five to eight bytes
-// that are not in the document and are on the wire.
+// remaining-length varint and the topic-length prefix — bytes that are not in
+// the document and are on the wire. Since go-mqtt v1.9.0 the preflight measures
+// the packet with go-mqtt's own encoder (mqtt.TCPClient.PublishSize) instead.
 //
-// So the margin is asserted where it acts: a document offered a limit equal to
-// its own size must be REFUSED, because the packet it becomes is bigger than
-// the document it carries.
+// So the measure is asserted where it acts: a document offered a limit equal to
+// its own payload and topic must be REFUSED, because the packet it becomes is
+// bigger; a limit equal to the measured packet must publish (the measure is
+// not a wall); one byte less must not (the measure is the packet, not less).
+// And the measure is checked against an independent encoding of the same
+// PUBLISH with go-mqtt's protocol package.
 func TestTheOversizeMarginCoversTheMQTTPacketHeader(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -164,26 +185,66 @@ func TestTheOversizeMarginCoversTheMQTTPacketHeader(t *testing.T) {
 		t.Fatal(err)
 	}
 	exact := len(payload) + len(b.Topic)
+	packet := wireSize(t, b.Topic, payload)
 
-	c.deps.BrokerMaxPacketSize = func() (uint32, bool) { return uint32(exact), true } //nolint:gosec // a test-sized limit
-	if c.bundleFits(b) {
-		t.Errorf("a %d-byte document was accepted against a %d-byte maximum; the PUBLISH packet adds a fixed "+
-			"header, a remaining-length varint and a topic-length prefix on top of it, and fails AFTER "+
-			"the retraction", exact, exact)
+	var buf bytes.Buffer
+	pkt := &protocol.PublishPacket{
+		Version: protocol.V50, Topic: b.Topic, Payload: payload,
+		QoS: discoveryWireQoS, Retain: true, Properties: &protocol.Properties{},
 	}
-	// The margin must still be a margin and not a wall: one byte of room below
-	// the limit has to publish, or the guard withholds working migrations.
-	c.deps.BrokerMaxPacketSize = func() (uint32, bool) { return uint32(exact + bundlePublishOverhead), true } //nolint:gosec // a test-sized limit
-	if !c.bundleFits(b) {
-		t.Error("a document that fits with the full margin was refused")
+	if discoveryWireQoS > 0 {
+		pkt.PacketID = 1
 	}
-	// The derivation, stated independently of the constant: fixed header (1) +
-	// remaining-length varint (up to 4) + topic-length prefix (2) + an empty v5
-	// property block (1). Anything below this cannot cover the packet.
-	const minimumPacketOverhead = 1 + 4 + 2 + 1
-	if bundlePublishOverhead < minimumPacketOverhead {
-		t.Errorf("bundlePublishOverhead = %d, below the %d bytes an MQTT PUBLISH adds to its payload",
-			bundlePublishOverhead, minimumPacketOverhead)
+	if err := pkt.Encode(&buf); err != nil {
+		t.Fatal(err)
+	}
+	if packet != buf.Len() {
+		t.Errorf("the preflight measures %d bytes, the PUBLISH go-mqtt encodes is %d", packet, buf.Len())
+	}
+
+	for _, tc := range []struct {
+		name  string
+		limit int
+		fits  bool
+	}{
+		{"payload and topic alone", exact, false},
+		{"one byte short of the packet", packet - 1, false},
+		{"exactly the packet", packet, true},
+	} {
+		c.deps.BrokerMaxPacketSize = func() (uint32, bool) { return uint32(tc.limit), true } //nolint:gosec // a test-sized limit
+		if got := c.bundleFits(b); got != tc.fits {
+			t.Errorf("%s (%d bytes against a %d-byte packet): fits = %v, want %v — an accepted "+
+				"document too large fails the PUBLISH AFTER the retraction",
+				tc.name, tc.limit, packet, got, tc.fits)
+		}
+	}
+}
+
+// TestThePublishSizeHookIsTheMeasure: with Deps.PublishSize wired (main wires
+// the client's own mqtt.TCPClient.PublishSize), bundleFits measures with it, at
+// the discovery QoS, and an encoder refusal withholds the document.
+func TestThePublishSizeHookIsTheMeasure(t *testing.T) {
+	t.Parallel()
+	c := migrationCoordinator(t, newRetainedBroker())
+	in := buildHamqttInputs(t, surfaceScenarios()[0])
+	bundles, err := in.disc.RenderBundles(
+		config.DefaultHASSBaseTopic, version.Version, in.points, in.infos, in.climateInfos,
+	)
+	if err != nil || len(bundles) == 0 {
+		t.Fatalf("render: %v", err)
+	}
+	c.deps.BrokerMaxPacketSize = func() (uint32, bool) { return 100, true }
+	var gotQoS byte = 0xff
+	c.deps.PublishSize = func(_ string, _ []byte, qos byte) (int, error) { gotQoS = qos; return 100, nil }
+	if !c.bundleFits(bundles[0]) {
+		t.Error("a document the hook measured at the limit was refused")
+	}
+	if gotQoS != discoveryWireQoS {
+		t.Errorf("measured at QoS %d, want the discovery QoS %d", gotQoS, discoveryWireQoS)
+	}
+	c.deps.PublishSize = func(string, []byte, byte) (int, error) { return 0, errors.New("refused") }
+	if c.bundleFits(bundles[0]) {
+		t.Error("a document the encoder refused was let through to the retraction")
 	}
 }
 
@@ -216,7 +277,7 @@ func TestAnOversizedDocumentWithholdsTheWholeBatch(t *testing.T) {
 		t.Fatalf("the device document (%d) is not bigger than the scheduler's (%d)", big, small)
 	}
 	// Comfortably above the small document, comfortably below the big one.
-	limit := small + bundlePublishOverhead + (big-small)/2
+	limit := small + (big-small)/2
 
 	br := newRetainedBroker()
 	c := migrationCoordinator(t, br)

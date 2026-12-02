@@ -13,6 +13,7 @@ import (
 
 	"sukramj.dev/go-hamqtt/discovery"
 	"sukramj.dev/go-hamqtt/publisher"
+	"sukramj.dev/go-mqtt"
 
 	"github.com/SukramJ/go-daikin2mqtt/internal/hass"
 	"github.com/SukramJ/go-daikin2mqtt/internal/process"
@@ -57,17 +58,46 @@ import (
 //     step — and this file adds the piece step 5 could not: the signature gate
 //     above it is cleared with it (F16).
 
-// bundlePublishOverhead is the byte margin [Coordinator.bundleFits] adds to a
-// document's own length to approximate the MQTT PUBLISH packet it becomes.
-//
-// The packet is: fixed header (1) + remaining-length varint (up to 4) + topic
-// length prefix (2) + topic + the v5 property block (1 for none) + payload.
-// This bridge publishes discovery at QoS 0, so there is no packet identifier.
-// 64 bytes covers all of it several times over on a topic this bridge can
-// produce (the longest measured is 71 bytes), and being generous here is the
-// safe direction: an over-estimate withholds a migration that would have
-// worked, which is recoverable and loud; an under-estimate performs half of one.
-const bundlePublishOverhead = 64
+// v5Measure is an MQTT 5.0 client that is never connected: it exists only for
+// its PublishSize, go-mqtt's own encoder run into a byte counter, which needs
+// no connection. It is [bundlePacketSize]'s measure whenever
+// [Deps.PublishSize] is not wired. MQTT 5.0 because it is the larger of the two
+// encodings for the same arguments (it carries a property block 3.1.1 does
+// not), and over-measuring is the safe direction: it withholds a migration that
+// would have worked, which is recoverable and loud; under-measuring performs
+// half of one.
+var v5Measure = mqtt.NewTCPClient(mqtt.TCPConfig{Logger: slog.New(slog.DiscardHandler)})
+
+// discoveryWireQoS is [DiscoveryQoS] on the wire, the level a device document
+// is published at and therefore the level it is measured at.
+var discoveryWireQoS = func() byte {
+	b, ok := DiscoveryQoS.Wire()
+	if !ok {
+		panic("coordinator: DiscoveryQoS is not a wire level")
+	}
+	return b
+}()
+
+// bundlePacketSize is the size of the PUBLISH a device document becomes: the
+// client's own mqtt.TCPClient.PublishSize through [Deps.PublishSize], or an
+// MQTT 5.0 encoding of it when the hook is not wired. Measured by go-mqtt's
+// encoder rather than estimated, so the preflight and the refusal go-mqtt
+// raises inside the PUBLISH (mqtt.ErrPacketTooLarge) are the same arithmetic.
+func (c *Coordinator) bundlePacketSize(topic string, payload []byte) (uint64, error) {
+	var (
+		n   int
+		err error
+	)
+	if c.deps.PublishSize != nil {
+		n, err = c.deps.PublishSize(topic, payload, discoveryWireQoS)
+	} else {
+		n, err = v5Measure.PublishSize(topic, payload, mqtt.QoS(discoveryWireQoS))
+	}
+	if err != nil {
+		return 0, err
+	}
+	return uint64(n), nil //nolint:gosec // a size is never negative
+}
 
 // maybePublishDiscovery (re)publishes the discovery plane when the entity set
 // changed — as one device document per Home Assistant device.
@@ -286,7 +316,14 @@ func (c *Coordinator) bundleFits(b hass.Bundle) bool {
 			slog.String("topic", b.Topic), slog.String("err", err.Error()))
 		return false
 	}
-	size := uint64(len(payload)) + uint64(len(b.Topic)) + bundlePublishOverhead
+	size, err := c.bundlePacketSize(b.Topic, payload)
+	if err != nil {
+		// The encoder refused the packet the runtime is about to send, so the
+		// PUBLISH would fail the same way — after the retractions.
+		c.deps.Logger.Error("coordinator.discovery_bundle_unmeasurable",
+			slog.String("topic", b.Topic), slog.String("err", err.Error()))
+		return false
+	}
 	if size <= uint64(maxPacket) {
 		return true
 	}
@@ -412,7 +449,13 @@ func (c *Coordinator) loadPriorComponents(ctx context.Context, rt *publisher.Run
 			// not a claimed device segment — and it is stated twice on purpose:
 			// the cost of getting this wrong is a sibling's live switches
 			// deleted from Home Assistant's entity registry.
-			return t.Bundle && t.NodeID != "" && t.NodeID != hass.SchedulerNodeID
+			//
+			// ObjectID is empty on the four-level `<prefix>/device/<node>/config`,
+			// the only document topic this daemon writes. Since go-hamqtt v0.42.0
+			// the five-level `<prefix>/device/<node>/<object>/config` also parses
+			// as a document (Bundle, with an ObjectID), as Home Assistant reads it;
+			// it is not this daemon's and must not become prior state.
+			return t.Bundle && t.ObjectID == "" && t.NodeID != "" && t.NodeID != hass.SchedulerNodeID
 		},
 		Inspect: func(t publisher.ConfigTopic, body []byte) {
 			// The payload predicate, not the topic: a sibling instance's

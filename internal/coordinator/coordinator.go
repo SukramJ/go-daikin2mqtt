@@ -75,6 +75,12 @@ type Deps struct {
 	// because it lives on the concrete *mqtt.TCPClient — which this package
 	// deliberately does not name.
 	BrokerMaxPacketSize func() (uint32, bool)
+	// PublishSize is the size in bytes of the PUBLISH the client would put on
+	// the wire for a topic, payload and wire QoS: mqtt.TCPClient.PublishSize,
+	// the client's own encoder on its own protocol version. Optional; nil
+	// measures an MQTT 5.0 encoding, which is never smaller than the 3.1.1 one.
+	// A function for the reason BrokerMaxPacketSize is one.
+	PublishSize func(topic string, payload []byte, qos byte) (int, error)
 	// StatePlane is the go-hamqtt state publisher every retained status item
 	// goes out through. Optional; nil builds one over MQTT with
 	// [NewStatePlane], so the QoS and the encoding are stated in one place

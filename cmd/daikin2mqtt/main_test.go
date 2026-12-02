@@ -21,11 +21,16 @@ import (
 
 // failingPublisher always reports a broker-side failure so the breaker
 // counts every publish against its threshold.
+//
+// The failure is mqtt.ErrAckTimeout, a broker that stopped acknowledging:
+// since go-mqtt v1.9.0 mqtt.ErrNotConnected is neutral (a publish refused
+// while the link is down is the reconnect loop's business, go-mqtt
+// MQ-P1-api-100), so it no longer opens the circuit.
 type failingPublisher struct{ calls int }
 
 func (p *failingPublisher) Publish(context.Context, string, []byte, mqtt.QoS, bool, ...mqtt.PublishOption) error {
 	p.calls++
-	return mqtt.ErrNotConnected
+	return mqtt.ErrAckTimeout
 }
 
 // recordingSubscriber captures Subscribe/Unsubscribe filters so the
@@ -58,8 +63,8 @@ func TestMQTTSessionPublishIsCircuitGated(t *testing.T) {
 	}), &recordingSubscriber{})
 
 	err := session.Publish(t.Context(), "t", nil, mqtt.QoS0, false)
-	if !errors.Is(err, mqtt.ErrNotConnected) {
-		t.Fatalf("first publish: got %v, want ErrNotConnected", err)
+	if !errors.Is(err, mqtt.ErrAckTimeout) {
+		t.Fatalf("first publish: got %v, want ErrAckTimeout", err)
 	}
 	err = session.Publish(t.Context(), "t", nil, mqtt.QoS0, false)
 	if !errors.Is(err, mqtt.ErrCircuitOpen) {
@@ -251,5 +256,69 @@ func TestUpstreamModeNamesTheActivePath(t *testing.T) {
 	// LOCAL_MODE without a mapped device is not local: nothing is read over Faikin.
 	if got := upstreamMode(&config.Config{LocalMode: true}); got != "cloud" {
 		t.Errorf("LOCAL_MODE without a map: mode = %q, want cloud", got)
+	}
+}
+
+// TestThePacketSizeHooksReadTheClient pins the two hooks main hands the
+// coordinator: the broker maximum is unknown before a connect, and the
+// document is measured by the client's own encoder on its own protocol
+// version — a 3.1.1 PUBLISH carries no property block, so it is one byte
+// smaller than the 5.0 one.
+func TestThePacketSizeHooksReadTheClient(t *testing.T) {
+	t.Parallel()
+	v5 := mqtt.NewTCPClient(mqtt.TCPConfig{BrokerURL: "tcp://127.0.0.1:1", ClientID: "x"})
+	v311 := mqtt.NewTCPClient(mqtt.TCPConfig{BrokerURL: "tcp://127.0.0.1:1", ClientID: "x", ProtocolVersion: mqtt.ProtocolV311})
+	if _, known := brokerMaxPacketSize(v5)(); known {
+		t.Error("an unconnected client reported a known broker maximum")
+	}
+	const topic = "homeassistant/device/daikin_dev1/config"
+	payload := make([]byte, 100)
+	n5, err := clientPublishSize(v5)(topic, payload, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	n311, err := clientPublishSize(v311)(topic, payload, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n311 != n5-1 {
+		t.Errorf("3.1.1 measured %d, 5.0 %d; want the client's own encoding (one byte apart)", n311, n5)
+	}
+}
+
+// fakeConnector connects at once and never drops: enough for a Lifecycle to
+// run its OnConnect callbacks through the real hook path.
+type fakeConnector struct{}
+
+func (fakeConnector) Connect(context.Context) error    { return nil }
+func (fakeConnector) Disconnect(context.Context) error { return nil }
+
+// ackTimeoutPublisher fails every publish as a broker that stopped
+// acknowledging, which the breaker counts.
+type ackTimeoutPublisher struct{}
+
+func (ackTimeoutPublisher) Publish(context.Context, string, []byte, mqtt.QoS, bool, ...mqtt.PublishOption) error {
+	return mqtt.ErrAckTimeout
+}
+
+// TestAConnectClosesTheBreaker: a circuit opened before the (re)connect is
+// closed by the connect itself, through Lifecycle.OnConnect — the hook main
+// registers with resetBreakerOnConnect.
+func TestAConnectClosesTheBreaker(t *testing.T) {
+	t.Parallel()
+	breaker := mqtt.NewBreaker(ackTimeoutPublisher{}, mqtt.BreakerConfig{FailureThreshold: 1})
+	_ = breaker.Publish(t.Context(), "t", nil, mqtt.QoS1, false)
+	if breaker.State() != mqtt.BreakerOpen {
+		t.Fatalf("the breaker is %v after a counted failure, want open", breaker.State())
+	}
+	lc := mqtt.NewLifecycle(mqtt.LifecycleConfig{Logger: slog.New(slog.DiscardHandler)}, fakeConnector{})
+	resetBreakerOnConnect(lc, breaker)
+	if err := lc.Start(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = lc.Stop(context.Background()) })
+	if breaker.State() != mqtt.BreakerClosed {
+		t.Errorf("after a connect the breaker is %v, want closed: the reconnect's publishes would "+
+			"fail fast with ErrCircuitOpen", breaker.State())
 	}
 }
