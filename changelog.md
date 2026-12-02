@@ -1,5 +1,11 @@
 # Unreleased
 
+## Added
+
+- **The MQTT circuit breaker is reset on every (re)connect** (go-mqtt 1.9.0's
+  recommendation): publishes in flight when the link dropped no longer leave
+  the circuit open after the reconnect.
+
 ## Changed
 
 - `sukramj.dev/go-hamqtt` 0.41.0 -> 0.42.0.

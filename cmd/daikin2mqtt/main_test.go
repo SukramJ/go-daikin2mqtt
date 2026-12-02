@@ -285,3 +285,40 @@ func TestThePacketSizeHooksReadTheClient(t *testing.T) {
 		t.Errorf("3.1.1 measured %d, 5.0 %d; want the client's own encoding (one byte apart)", n311, n5)
 	}
 }
+
+// fakeConnector connects at once and never drops: enough for a Lifecycle to
+// run its OnConnect callbacks through the real hook path.
+type fakeConnector struct{}
+
+func (fakeConnector) Connect(context.Context) error    { return nil }
+func (fakeConnector) Disconnect(context.Context) error { return nil }
+
+// ackTimeoutPublisher fails every publish as a broker that stopped
+// acknowledging, which the breaker counts.
+type ackTimeoutPublisher struct{}
+
+func (ackTimeoutPublisher) Publish(context.Context, string, []byte, mqtt.QoS, bool, ...mqtt.PublishOption) error {
+	return mqtt.ErrAckTimeout
+}
+
+// TestAConnectClosesTheBreaker: a circuit opened before the (re)connect is
+// closed by the connect itself, through Lifecycle.OnConnect — the hook main
+// registers with resetBreakerOnConnect.
+func TestAConnectClosesTheBreaker(t *testing.T) {
+	t.Parallel()
+	breaker := mqtt.NewBreaker(ackTimeoutPublisher{}, mqtt.BreakerConfig{FailureThreshold: 1})
+	_ = breaker.Publish(t.Context(), "t", nil, mqtt.QoS1, false)
+	if breaker.State() != mqtt.BreakerOpen {
+		t.Fatalf("the breaker is %v after a counted failure, want open", breaker.State())
+	}
+	lc := mqtt.NewLifecycle(mqtt.LifecycleConfig{Logger: slog.New(slog.DiscardHandler)}, fakeConnector{})
+	resetBreakerOnConnect(lc, breaker)
+	if err := lc.Start(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = lc.Stop(context.Background()) })
+	if breaker.State() != mqtt.BreakerClosed {
+		t.Errorf("after a connect the breaker is %v, want closed: the reconnect's publishes would "+
+			"fail fast with ErrCircuitOpen", breaker.State())
+	}
+}
