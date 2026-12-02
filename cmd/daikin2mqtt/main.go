@@ -291,6 +291,11 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 			}
 			return res.MaximumPacketSize, true
 		},
+		// What the document costs against that limit: the PUBLISH this client
+		// would send, measured by its own encoder on its protocol version.
+		PublishSize: func(topic string, payload []byte, qos byte) (int, error) {
+			return mqttClient.PublishSize(topic, payload, mqtt.QoS(qos))
+		},
 	})
 	// Re-announce the connected level, the info and the retained status
 	// after every (re)connect.

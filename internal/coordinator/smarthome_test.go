@@ -346,9 +346,14 @@ func TestInstanceInfoAndMaintenance(t *testing.T) {
 	var restarts atomic.Int32
 	supervised := false
 	inst := publisher.NewInstance(hagomqtt.Split(m, m), publisher.InstanceConfig{
-		Layout:        layout.New("daikin").SmartHome(),
-		Name:          "go-daikin2mqtt",
-		Version:       "9.9.9",
+		Layout:  layout.New("daikin").SmartHome(),
+		Name:    "go-daikin2mqtt",
+		Version: "9.9.9",
+		// A daemon that has run past go-hamqtt's restart latch (v0.42.0,
+		// InstanceConfig.RestartLatch, 30 s by default): a restart sooner
+		// after start is refused, which main keeps. The test process has
+		// only just started, so it states a start before the latch.
+		Started:       time.Now().Add(-time.Minute),
 		Extra:         map[string]any{"mode": "cloud"},
 		SetLogLevel:   publisher.LevelVarSetter(&level),
 		Supervised:    func() bool { return supervised },

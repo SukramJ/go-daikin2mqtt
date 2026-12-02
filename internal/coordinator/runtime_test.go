@@ -1091,8 +1091,12 @@ func TestTheStatePlaneRefusesToPublishIntoItsOwnCommandTree(t *testing.T) {
 //
 // Three things are asserted. The sweep runs at all — a mutation that drops the
 // call is otherwise invisible, because the orphan it clears is one topic among
-// a tree nothing else touches. It opens exactly ONE window, `homeassistant/#`,
-// and closes it: step 5 had two overlapping windows (the hand-rolled
+// a tree nothing else touches. It opens exactly ONE window and closes it —
+// since go-hamqtt v0.42.0 a window is the two config-topic filters
+// `homeassistant/+/+/config` and `homeassistant/+/+/+/config` instead of
+// `homeassistant/#` (go-hamqtt HQ-P1-peer-04; they cover every config topic
+// form and no longer Home Assistant's birth topic): step 5 had two
+// overlapping windows (the hand-rolled
 // `homeassistant/+/+/config` reconcile and the library's report-only pass) kept
 // apart only by their sequencing inside one gated goroutine, and this step
 // removes the hand-rolled one rather than continuing to sequence it. And what
@@ -1108,7 +1112,10 @@ func TestTheSweepOpensOneWindowAndRetractsFromIt(t *testing.T) {
 
 	runArmedSweep(t, c, aClaimedDocument())
 
-	want := []string{"sub homeassistant/#", "unsub homeassistant/#"}
+	want := []string{
+		"sub homeassistant/+/+/config", "sub homeassistant/+/+/+/config",
+		"unsub homeassistant/+/+/config", "unsub homeassistant/+/+/+/config",
+	}
 	if got := br.log(); !equalStrings(got, want) {
 		t.Errorf("subscription sequence %v, want %v", got, want)
 	}

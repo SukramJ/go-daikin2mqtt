@@ -21,11 +21,16 @@ import (
 
 // failingPublisher always reports a broker-side failure so the breaker
 // counts every publish against its threshold.
+//
+// The failure is mqtt.ErrAckTimeout, a broker that stopped acknowledging:
+// since go-mqtt v1.9.0 mqtt.ErrNotConnected is neutral (a publish refused
+// while the link is down is the reconnect loop's business, go-mqtt
+// MQ-P1-api-100), so it no longer opens the circuit.
 type failingPublisher struct{ calls int }
 
 func (p *failingPublisher) Publish(context.Context, string, []byte, mqtt.QoS, bool, ...mqtt.PublishOption) error {
 	p.calls++
-	return mqtt.ErrNotConnected
+	return mqtt.ErrAckTimeout
 }
 
 // recordingSubscriber captures Subscribe/Unsubscribe filters so the
@@ -58,8 +63,8 @@ func TestMQTTSessionPublishIsCircuitGated(t *testing.T) {
 	}), &recordingSubscriber{})
 
 	err := session.Publish(t.Context(), "t", nil, mqtt.QoS0, false)
-	if !errors.Is(err, mqtt.ErrNotConnected) {
-		t.Fatalf("first publish: got %v, want ErrNotConnected", err)
+	if !errors.Is(err, mqtt.ErrAckTimeout) {
+		t.Fatalf("first publish: got %v, want ErrAckTimeout", err)
 	}
 	err = session.Publish(t.Context(), "t", nil, mqtt.QoS0, false)
 	if !errors.Is(err, mqtt.ErrCircuitOpen) {

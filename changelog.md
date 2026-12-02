@@ -1,3 +1,25 @@
+# Unreleased
+
+## Changed
+
+- `sukramj.dev/go-hamqtt` 0.41.0 -> 0.42.0.
+- `sukramj.dev/go-mqtt` 1.8.0 -> 1.9.0.
+- `sukramj.dev/go-ha-catalog` 0.4.0 -> 0.5.0 (Home Assistant 2026.11.3).
+- **`<name>/maintenance/set/restart` is refused for 30 s after the daemon
+  started** (go-hamqtt's restart latch), so a stream of restart commands
+  restarts a supervised daemon at most once per 30 s; a later restart works as
+  before.
+- The discovery sweep's snapshot window subscribes
+  `homeassistant/+/+/config` and `homeassistant/+/+/+/config` instead of
+  `homeassistant/#`; a broker ACL that granted only `homeassistant/#` still
+  covers both.
+- A publish refused while the broker link is down no longer counts toward the
+  MQTT circuit breaker (go-mqtt 1.9.0), so an outage alone no longer opens it
+  and the first publishes after a reconnect go out.
+- The device-document size check measures the PUBLISH with go-mqtt's own
+  encoder on the connection's protocol version (`PublishSize`) instead of
+  adding an estimated 64 bytes to the topic and payload.
+
 # Version 0.18.0 (2026-10-27)
 
 ## Changed
