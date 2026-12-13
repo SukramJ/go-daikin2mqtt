@@ -4,6 +4,13 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
+# 0.20.0 (2026-12-13)
+
+- Library updates (go-hamqtt 0.44.0, go-ha-catalog 0.6.1 for Home Assistant
+  2026.12.2, go-mqtt 1.9.1, go-bridgeui 0.4.1).
+- The 32-bit (armv7) add-on, image and release targets are dropped.
+- Built with Go 1.27.5.
+
 # 0.19.0 (2026-12-02)
 
 - Library updates (go-hamqtt 0.42.0, go-mqtt 1.9.0, go-ha-catalog 0.5.0 for
