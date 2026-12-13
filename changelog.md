@@ -1,3 +1,14 @@
+# Version 0.20.0 (2026-12-13)
+
+## Changed
+
+- `sukramj.dev/go-hamqtt` 0.42.0 -> 0.44.0 (Home Assistant 2026.12.2).
+- `sukramj.dev/go-ha-catalog` 0.5.0 -> 0.6.1 (Home Assistant 2026.12.2).
+- `sukramj.dev/go-mqtt` 1.9.0 -> 1.9.1.
+- `github.com/SukramJ/go-bridgeui` 0.4.0 -> 0.4.1.
+- **The 32-bit (armv7) add-on, image and release targets are dropped.**
+- Built with Go 1.27.5.
+
 # Version 0.19.0 (2026-12-02)
 
 ## Added
