@@ -1,0 +1,69 @@
+name: Device support
+description: A unit is not supported, or only partly — a value or a setting is missing or wrong.
+labels: [device-support]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for units the bridge does not map well yet. What helps most is the
+        **device profile** from the bridge's web UI: Diagnostics → select the unit →
+        "Create device profile" → "Open issue". It lists every characteristic of every management point the
+        cloud reports, its current value and what the bridge makes of it — the work list for the mapping.
+
+        A **learn recording** adds how the unit behaves while you operate it: Diagnostics →
+        "Start recording", then operate the unit, the remote or the ONECTA app and note each step
+        ("switched to heating") and what the bridge cannot see ("the remote shows 22 °C"). The bridge sees the cloud only at each poll
+        (REFRESH_DAY_INTERVAL), so give each step until the next poll before the next one. Stop it
+        and paste its issue text below.
+
+        Both are recorded by the bridge itself, with the client secret, tokens, passwords, device IDs, serial numbers and names
+        removed. They are raw data, not an analysis: please do not add AI-generated analyses or
+        proposed mappings; see
+        [AI_POLICY.md](https://github.com/SukramJ/go-daikin2mqtt/blob/main/AI_POLICY.md).
+  - type: input
+    id: model
+    validations:
+      required: true
+    attributes:
+      label: Unit
+      placeholder: "e.g.: Perfera FTXM25R with BRP069C4x"
+      description: Indoor unit and Wi-Fi adapter, as the ONECTA app or the type plate shows them; with or without a Faikin module.
+  - type: textarea
+    id: problem
+    validations:
+      required: true
+    attributes:
+      label: What is missing or wrong
+      description: >-
+        In your own words: which value or setting is missing, which value is wrong, what you
+        expected. If you know how the ONECTA app shows it, say so.
+  - type: input
+    id: version
+    validations:
+      required: true
+    attributes:
+      label: go-daikin2mqtt version
+      placeholder: 0.20.0
+  - type: textarea
+    id: report
+    validations:
+      required: true
+    attributes:
+      label: Diagnostic report
+      placeholder: Paste the device profile's issue text here.
+      description: >-
+        The device profile from Diagnostics → "Create device profile" → "Open issue" (the text is
+        copied for you) or "Copy issue text", pasted unchanged.
+  - type: textarea
+    id: recording
+    attributes:
+      label: Learn recording (optional)
+      placeholder: Paste the recording's issue text here.
+      description: >-
+        A learn recording while you operated the unit, pasted unchanged. Note in it what you
+        did and what you observed.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional information
+      description: Screenshots of the ONECTA app, anything else that helps.

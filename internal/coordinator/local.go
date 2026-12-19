@@ -64,7 +64,7 @@ func (c *Coordinator) handleFaikinRestart(ctx context.Context, req writeReq) {
 	}
 	topic := faikin.RestartTopic(host)
 	if err := c.deps.FaikinMQTT.Publish(ctx, topic, []byte(faikin.RestartPayload), mqtt.QoS0, false); err != nil {
-		c.rejectWrite("coordinator.faikin_restart_failed", req, slog.String("err", err.Error()))
+		c.rejectWriteErr("coordinator.faikin_restart_failed", req, err)
 		return
 	}
 	c.deps.Logger.Info("coordinator.faikin_restart",
@@ -230,7 +230,7 @@ func (c *Coordinator) subscribeFaikin(ctx context.Context, deviceID, host, topic
 		st, err := parse(host, msg.Payload)
 		if err != nil {
 			c.deps.Logger.Warn("coordinator.local_parse_failed",
-				slog.String("topic", topic), slog.String("err", err.Error()))
+				slog.String("topic", topic), slog.String("device", deviceID), slog.String("err", err.Error()))
 			return
 		}
 		select {
@@ -263,6 +263,7 @@ func (c *Coordinator) drainLocalStates(ctx context.Context) error {
 // device must have been seen by at least one cloud poll (which also publishes
 // HA discovery) before its local state can be routed.
 func (c *Coordinator) publishLocalState(ctx context.Context, deviceID string, st *faikin.State) {
+	c.faikinState(deviceID, st)
 	// Faikin interleaves OS/heartbeat documents (no AC fields) on state/<host>;
 	// processing them would reset every entity to its zero value, so skip them.
 	// The one thing such a document can say is that the module itself is gone

@@ -159,6 +159,8 @@ fi
 # Store the rotated refresh token on the add-on's /data volume so it
 # survives add-on restarts and updates.
 export DAIKIN_TOKEN_STORE_PATH="/data/token-store.json"
+# The diagnostic reports (web UI → Diagnostics) live on the same volume.
+export DAIKIN_DATA_DIR="/data"
 # Same for the schedules, so they survive add-on updates.
 export DAIKIN_SCHEDULE_STORE_PATH="/data/schedules.json"
 

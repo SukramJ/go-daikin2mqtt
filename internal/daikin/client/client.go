@@ -260,16 +260,16 @@ func (c *Client) GetDevices(ctx context.Context) (json.RawMessage, error) {
 				refreshedOn401 = true
 				c.invalidateToken()
 				c.logger.Debug("got 401 on GET; forcing token refresh and retrying")
-				lastErr = errors.New("client: GET gateway-devices: status 401")
+				lastErr = statusErr(http.MethodGet, status, "", "client: GET gateway-devices: status 401")
 				continue
 			}
-			return nil, errors.New("client: GET gateway-devices: status 401 (re-authentication may be required)")
+			return nil, statusErr(http.MethodGet, status, "", "client: GET gateway-devices: status 401 (re-authentication may be required)")
 		case status >= 500:
-			lastErr = fmt.Errorf("client: GET gateway-devices: status %d", status)
+			lastErr = statusErr(http.MethodGet, status, "", fmt.Sprintf("client: GET gateway-devices: status %d", status))
 			c.recordFailure()
 			continue
 		default:
-			return nil, fmt.Errorf("client: GET gateway-devices: status %d", status)
+			return nil, statusErr(http.MethodGet, status, "", fmt.Sprintf("client: GET gateway-devices: status %d", status))
 		}
 	}
 
@@ -342,13 +342,31 @@ func (c *Client) Patch(ctx context.Context, deviceID, embeddedID, characteristic
 			continue
 		case resp.StatusCode >= 500:
 			c.recordFailure()
-			return fmt.Errorf("client: PATCH %s: status %d: %s", characteristic, resp.StatusCode, snippet(respBody))
+			return statusErr(http.MethodPatch, resp.StatusCode, snippet(respBody), fmt.Sprintf("client: PATCH %s: status %d: %s", characteristic, resp.StatusCode, snippet(respBody)))
 		default:
-			return fmt.Errorf("client: PATCH %s: status %d: %s", characteristic, resp.StatusCode, snippet(respBody))
+			return statusErr(http.MethodPatch, resp.StatusCode, snippet(respBody), fmt.Sprintf("client: PATCH %s: status %d: %s", characteristic, resp.StatusCode, snippet(respBody)))
 		}
 	}
-	return fmt.Errorf("client: PATCH %s: unauthorized after token refresh", characteristic)
+	return statusErr(http.MethodPatch, http.StatusUnauthorized, "", fmt.Sprintf("client: PATCH %s: unauthorized after token refresh", characteristic))
 }
+
+// StatusError is an ONECTA answer other than success, rate limiting and the
+// one 401 the client recovers from by refreshing the token.
+type StatusError struct {
+	// Method is the request's method (GET, PATCH).
+	Method string
+	// Status is the HTTP status.
+	Status int
+	// Body is the start of the response body (PATCH only).
+	Body string
+	text string
+}
+
+func statusErr(method string, status int, body, text string) *StatusError {
+	return &StatusError{Method: method, Status: status, Body: body, text: text}
+}
+
+func (e *StatusError) Error() string { return e.text }
 
 // doGet executes a single GET attempt. It returns the body, HTTP status,
 // whether the error is retryable, and any transport/token error.
