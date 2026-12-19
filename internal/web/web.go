@@ -36,6 +36,7 @@ import (
 	"time"
 
 	"github.com/SukramJ/go-bridgeui"
+	"github.com/SukramJ/go-bridgeui/diagreport"
 
 	"github.com/SukramJ/go-daikin2mqtt/internal/catalog"
 	"github.com/SukramJ/go-daikin2mqtt/internal/config"
@@ -113,6 +114,12 @@ type Deps struct {
 	// MQTTUp reports the broker connection; nil counts it as up.
 	MQTTUp func() bool
 	Logger *slog.Logger
+	// Reports are the diagnostic reports the diagnostics section lists;
+	// nil hides it.
+	Reports *diagreport.Store
+	// Onboarding offers the device profile and the learn recording; nil
+	// hides the device actions.
+	Onboarding bridgeui.Onboarding
 }
 
 // Bridge is the subset of the coordinator the dashboard needs.
@@ -180,6 +187,8 @@ func New(d Deps) *Server {
 		Layout:       dashboardLayout(cfg),
 		Translations: tr,
 		Routes:       s.register,
+		Reports:      d.Reports,
+		Onboarding:   d.Onboarding,
 	}, newAdapter(d, cfg))
 	return s
 }

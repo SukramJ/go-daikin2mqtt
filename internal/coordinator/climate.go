@@ -378,7 +378,7 @@ func (c *Coordinator) handleFanModeWrite(ctx context.Context, req writeReq) {
 	if host, ok := c.localHost(req.deviceID); ok {
 		if fv, ok := cloudFanToFaikin(payload); ok {
 			if err := c.faikinAux(ctx, host, "fan", fv); err != nil {
-				c.rejectWrite("coordinator.local_fan_failed", req, slog.String("err", err.Error()))
+				c.rejectWriteErr("coordinator.local_fan_failed", req, err)
 			}
 			return
 		}
@@ -412,7 +412,7 @@ func (c *Coordinator) handleSwingWrite(ctx context.Context, req writeReq, direct
 			h = daikinVal
 		}
 		if err := c.faikinAux(ctx, host, "swing", faikinSwingCombine(v, h)); err != nil {
-			c.rejectWrite("coordinator.local_swing_failed", req, slog.String("err", err.Error()))
+			c.rejectWriteErr("coordinator.local_swing_failed", req, err)
 		}
 		return
 	}
@@ -470,8 +470,8 @@ func (c *Coordinator) mode(req writeReq) string {
 // Faikin or cloud) and logs the outcome.
 func (c *Coordinator) patchClimate(ctx context.Context, req writeReq, characteristic, path string, value any) {
 	if err := c.setCharacteristic(ctx, req.deviceID, req.embeddedID, characteristic, value, path); err != nil {
-		c.rejectWrite("coordinator.patch_failed", req,
-			slog.String("characteristic", characteristic), slog.String("err", err.Error()))
+		c.rejectWriteErr("coordinator.patch_failed", req, err,
+			slog.String("characteristic", characteristic))
 		return
 	}
 	c.deps.Logger.Info("coordinator.patched",

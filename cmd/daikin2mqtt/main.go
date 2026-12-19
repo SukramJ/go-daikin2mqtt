@@ -16,6 +16,7 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -24,6 +25,7 @@ import (
 	// in carries no system tzdata.
 	_ "time/tzdata"
 
+	"github.com/SukramJ/go-bridgeui/diagreport"
 	"golang.org/x/sync/errgroup"
 
 	"sukramj.dev/go-hamqtt/publisher"
@@ -36,6 +38,7 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/coordinator"
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/auth"
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/client"
+	"github.com/SukramJ/go-daikin2mqtt/internal/diag"
 	"github.com/SukramJ/go-daikin2mqtt/internal/hass"
 	"github.com/SukramJ/go-daikin2mqtt/internal/layout"
 	"github.com/SukramJ/go-daikin2mqtt/internal/schedule"
@@ -58,11 +61,20 @@ func main() {
 	// One level variable behind the one handler, so DEBUG and the
 	// maintenance loglevel command change the level of the logger every
 	// component already holds instead of building a second one.
+	// It governs the console only: the capture keeps every debug record for
+	// the diagnostic reports, whatever the level. The redactor masks
+	// attributes keyed like secrets and every known secret value (the OAuth
+	// client secret, the tokens, the passwords) — on the console and in the
+	// reports alike.
 	level := new(slog.LevelVar)
-	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level}))
+	redactor := diagreport.NewRedactor()
+	redactor.AddSecretKey(diag.SecretKeys...)
+	console := slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: level, ReplaceAttr: redactAttr(redactor)})
+	capture := diagreport.NewCapture(console, diagreport.CaptureOptions{Redactor: redactor})
+	logger := slog.New(capture)
 	slog.SetDefault(logger)
 
-	if err := run(*configPath, *catalogPath, logger, level); err != nil {
+	if err := run(*configPath, *catalogPath, logger, level, capture); err != nil {
 		logger.Error("daikin2mqtt.fatal", slog.String("err", err.Error()))
 		os.Exit(1)
 	}
@@ -70,13 +82,22 @@ func main() {
 
 // run wires dependencies and blocks until the context is cancelled
 // (SIGINT/SIGTERM, or the maintenance restart command) or a component fails.
-func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelVar) error {
+func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelVar, capture *diagreport.Capture) (err error) {
 	logger.Info("daikin2mqtt.boot", slog.String("build", version.String()))
 
+	var cfgRef atomic.Pointer[config.Config]
+	reports := openReports(logger, capture, &cfgRef)
+	startup := reports.Begin(diagreport.KindStartup, diagreport.Begin{Trigger: "start", Global: true})
+	defer func() { startup.Finish(err) }()
+
+	step := startup.Step(diag.StepConfig)
 	cfg, err := loadConfig(configPath, logger)
+	step.End(err)
 	if err != nil {
 		return err
 	}
+	cfgRef.Store(cfg)
+	capture.Redactor().AddSecret(diag.Secrets(cfg)...)
 	if cfg.Debug {
 		level.Set(slog.LevelDebug)
 	}
@@ -92,9 +113,17 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	if !cfg.CredentialsConfigured() {
 		logger.Warn("daikin2mqtt.credentials_missing",
 			slog.String("hint", "set CLIENT_ID and CLIENT_SECRET (add-on options) from the Daikin Developer Portal; the bridge stays idle until then"))
+		startup.Finding(diagreport.Finding{
+			Check: diag.CheckCredentials, Result: diagreport.FindingWarn,
+			Detail: "CLIENT_ID or CLIENT_SECRET is not set; the bridge runs idle",
+		})
+	} else {
+		startup.Finding(diagreport.Finding{Check: diag.CheckCredentials, Result: diagreport.FindingOK})
 	}
 
+	step = startup.Step(diag.StepCatalog)
 	cat, err := catalog.LoadFile(catalogPath)
+	step.End(err)
 	if err != nil {
 		return err
 	}
@@ -112,10 +141,12 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	authCfg := auth.Config{ClientID: cfg.ClientID, ClientSecret: cfg.ClientSecret, RedirectURI: cfg.RedirectURI}
 	tokens := auth.NewTokenSource(authCfg, auth.NewStore(cfg.ResolveTokenStorePath(config.OSEnv{})), hc)
 	cloud := client.New(client.Options{
-		Tokens:     tokens,
+		// The redactor learns every token the client is handed.
+		Tokens:     redactingTokens{TokenSource: tokens, red: capture.Redactor()},
 		HTTPClient: hc,
 		ScanIgnore: cfg.ScanIgnoreDuration(),
-		Logger:     logger,
+		// The cloud's records name it, so a connection report finds them.
+		Logger: logger.With(slog.String("subject", diag.Subject)),
 	})
 
 	// --- MQTT ---
@@ -151,7 +182,10 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	}
 	mqttClient := mqtt.NewTCPClient(mainCfg)
 	lifecycle := mqtt.NewLifecycle(mqtt.LifecycleConfig{Logger: logger}, mqttClient)
-	if err := lifecycle.Start(ctx); err != nil {
+	step = startup.Step(diag.StepMQTT)
+	err = lifecycle.Start(ctx)
+	step.End(err)
+	if err != nil {
 		return fmt.Errorf("mqtt: %w", err)
 	}
 	// Circuit breaker between the bridge and the broker: during a
@@ -210,7 +244,10 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 				Logger:     logger,
 			})
 			flife := mqtt.NewLifecycle(mqtt.LifecycleConfig{Logger: logger}, fc)
-			if err := flife.Start(ctx); err != nil {
+			fstep := startup.Step(diag.StepFaikin)
+			err = flife.Start(ctx)
+			fstep.End(err)
+			if err != nil {
 				return fmt.Errorf("faikin mqtt: %w", err)
 			}
 			defer func() {
@@ -272,6 +309,7 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 		Catalog:      cat,
 		HASS:         discovery,
 		Logger:       logger,
+		Reports:      reports,
 		NewHARuntime: newHARuntime,
 		StatePlane:   statePlane,
 		Instance:     instance,
@@ -302,6 +340,7 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	var scheduleEngine *schedule.Engine
 	if cfg.ScheduleEnable {
 		storePath := cfg.ResolveScheduleStorePath(config.OSEnv{})
+		sstep := startup.Step(diag.StepSchedule)
 		scheduleEngine, err = schedule.NewEngine(schedule.Options{
 			Store:    schedule.NewStore(storePath),
 			Logger:   logger,
@@ -310,6 +349,7 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 			Applier:  coord,
 			States:   coord,
 		})
+		sstep.End(err)
 		if err != nil {
 			return fmt.Errorf("schedule: %w", err)
 		}
@@ -318,6 +358,8 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 			slog.String("store", storePath),
 			slog.String("timezone", scheduleEngine.Location().String()))
 	}
+
+	startup.Finish(nil)
 
 	logger.Info("daikin2mqtt.starting",
 		slog.String("mqtt", cfg.MQTTServer), slog.Bool("hass", cfg.HASSEnable),
@@ -345,6 +387,9 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 			Bridge:   coord,
 			MQTTUp:   mqttClient.IsConnected,
 			Logger:   logger,
+
+			Reports:    reports,
+			Onboarding: coord.Onboarding(),
 		})
 		g.Go(func() error { return srv.Run(gctx) })
 	}
@@ -506,4 +551,65 @@ func loadConfig(configPath string, logger *slog.Logger) (*config.Config, error) 
 // announcements of the reconnect already go through a closed circuit.
 func resetBreakerOnConnect(lc *mqtt.Lifecycle, b *mqtt.Breaker) {
 	lc.OnConnect(func(context.Context) { b.Reset() })
+}
+
+// openReports opens the diagnostic report store in diag.Dir; a directory
+// that cannot be created is no reason not to run: the reports then stay in
+// memory.
+func openReports(logger *slog.Logger, capture *diagreport.Capture, cfg *atomic.Pointer[config.Config]) *diagreport.Store {
+	opts := diagreport.Options{
+		Dir:         diag.Dir(os.Getenv),
+		Bridge:      diag.Bridge(),
+		Capture:     capture,
+		Catalog:     diag.Catalog(),
+		Classifiers: []diagreport.Classifier{diag.Classify},
+		Describe:    diag.Describe,
+		Environment: diag.Environment(cfg.Load),
+		Logger:      logger,
+	}
+	reports, err := diagreport.Open(opts)
+	if err == nil {
+		return reports
+	}
+	logger.Warn("diagreport.open", slog.String("err", err.Error()),
+		slog.String("note", "diagnostic reports are kept in memory only"))
+	opts.Dir = ""
+	reports, err = diagreport.Open(opts)
+	if err != nil {
+		// Open fails only on its directory; without one it cannot.
+		panic("diagreport: " + err.Error())
+	}
+	return reports
+}
+
+// redactAttr masks a log attribute keyed like a secret and every known
+// secret value in a string attribute, for the console.
+func redactAttr(r *diagreport.Redactor) func([]string, slog.Attr) slog.Attr {
+	return func(_ []string, a slog.Attr) slog.Attr {
+		if r.SecretKey(a.Key) {
+			return slog.String(a.Key, diagreport.Redacted)
+		}
+		if a.Value.Kind() == slog.KindString {
+			if s := a.Value.String(); s != "" {
+				if red := r.Text(s); red != s {
+					return slog.String(a.Key, red)
+				}
+			}
+		}
+		return a
+	}
+}
+
+// redactingTokens hands the cloud client its tokens and tells the redactor
+// each one, so no log line and no report can carry it. Invalidate and the
+// rest of the token source stay as they are.
+type redactingTokens struct {
+	*auth.TokenSource
+	red *diagreport.Redactor
+}
+
+func (t redactingTokens) Token(ctx context.Context) (string, error) {
+	tok, err := t.TokenSource.Token(ctx)
+	t.red.AddSecret(tok)
+	return tok, err
 }

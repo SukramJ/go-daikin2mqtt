@@ -221,3 +221,18 @@ not scan, e.g. **`homeassistant_disabled`**. The state feed keeps working and th
 duplicate entities disappear. Then delete the leftover Faikin devices in Home
 Assistant (their old retained configs persist until removed). Full walkthrough:
 [docs/faikin-home-assistant.md](https://github.com/SukramJ/go-daikin2mqtt/blob/main/docs/faikin-home-assistant.md).
+
+## Diagnostic reports
+
+The web UI's **Diagnostics** section lists a report for every start, every
+cloud poll that fails twice in a row (a dead authorization or a spent quota
+at once), every Faikin module that drops off or loses its indoor unit, and
+every refused command — with the debug log of exactly that operation,
+whether or not debug logging is on, the rate-limit counters and a diagnosis
+with what to try. "Open issue" opens the bug form prefilled and copies the
+report; with it, the debug log and the device data are not needed. For a
+unit with missing values, "Create device profile" and a learn recording go
+into the *Device support* form. The client secret, the tokens and the
+passwords are never in a report; the public variant hashes device IDs,
+serial numbers, addresses and names. The newest 20 reports per kind are kept
+in `/data/diagreports`.
