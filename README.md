@@ -150,6 +150,52 @@ tree, the weekly-schedule calendar, the manual PATCH test and the
 rate-limit budget. The same server hosts the OAuth `/callback`, so no
 inbound port forwarding is required.
 
+## Diagnostic reports
+
+Every start, every cloud poll that fails twice in a row (a dead
+authorization or a spent quota at once), every Faikin module that drops off
+its broker or loses the indoor unit, and every refused or failed `set`
+leaves a **diagnostic report**: the steps with their typed errors (the
+HTTP status and ONECTA's answer, the broker's reason code), the rate-limit
+counters, and the debug log of exactly that operation — whatever `DEBUG` is
+set to. A fixed table of codes reads it into a diagnosis with who acts and
+what to try. The web UI lists the reports under **Diagnostics**; "Open issue"
+opens the bug form prefilled and copies the report for pasting. No variant
+carries the OAuth client secret, an access or refresh token or a password —
+they are masked on the console log too; the public one also hashes device
+IDs, serial numbers, MAC addresses and names.
+
+For a unit with missing or wrong values, **Create device profile** lists
+every characteristic of every management point in the last cloud poll with
+what the bridge makes of it (curated by `characteristics.yaml`, disabled or
+not resolving there, or unknown to the catalog), and a **learn recording**
+captures every value that changes while you operate the unit, with your
+notes. It only listens, so it sees a change at the next poll. Both go into
+the *Device support* issue form.
+
+The newest 20 reports per kind are kept in `$DAIKIN_DATA_DIR/diagreports`
+(the add-on: `/data/diagreports`), else
+`$XDG_STATE_HOME/daikin2mqtt/diagreports` or
+`~/.local/state/daikin2mqtt/diagreports`; without a writable directory they
+stay in memory. In a container, mount a volume and set `DAIKIN_DATA_DIR`.
+
+| Code | Who acts | Meaning |
+| --- | --- | --- |
+| `oauth-client-missing` | you | `CLIENT_ID` / `CLIENT_SECRET` are not set; the bridge runs idle |
+| `oauth-reauth-required` | you | no valid authorization: connect to Daikin again |
+| `cloud-rate-limited` | Daikin | ONECTA's request quota is spent (counters in the report) |
+| `cloud-circuit-open` | Daikin | ONECTA failed repeatedly; the bridge pauses its requests |
+| `cloud-unreachable` | network | ONECTA did not answer two polls in a row |
+| `cloud-server-error` | Daikin | ONECTA answered with a 5xx |
+| `cloud-bad-response` | bridge | ONECTA's answer could not be used |
+| `faikin-unreachable` | network | the Faikin module is gone from its broker (Last Will) |
+| `faikin-unit-offline` | unit | the Faikin module cannot reach the indoor unit |
+| `faikin-write-failed` | network | a command could not be sent to the Faikin module |
+| `write-refused` | Daikin | ONECTA refused a change (its answer is in the report) |
+| `characteristic-not-settable`, `write-queue-full` | you | a `set` names a read-only value, or too many arrived at once |
+| `catalog-invalid`, `schedule-invalid` | you | `characteristics.yaml` or the schedules could not be loaded |
+| `config-invalid`, `command-unroutable`, `mqtt-*`, `internal` | — | shared by all bridges (go-bridgeui) |
+
 ## Helper CLI (`daikin2mqtt-util`)
 
 ```bash
@@ -304,6 +350,8 @@ On by default (mqtt-smarthome 2.0 §7):
 | `daikin/maintenance/set/loglevel` | `error`, `warn`, `info` or `debug`; changes the daemon's log level until the next start |
 | `daikin/maintenance/set/restart` | any payload: graceful shutdown (`daikin/connected` → `0`) and exit 0 — **only** where something restarts the process; otherwise refused with a `warn` line |
 | `daikin/maintenance/stats` | retained process stats every `MQTT_STATS_INTERVAL` seconds: `rss`, `heapUsed`, `heapTotal`, `cpu`, `uptime`, `ts` |
+| `daikin/maintenance/set/report` | a device id, as in its topics and the web UI: cuts its device profile report (see [Diagnostic reports](#diagnostic-reports)) in the background; a request while one runs is dropped |
+| `daikin/maintenance/report` | retained head of the newest diagnostic report (`id`, `kind`, `subject`, `model`, `trigger`, `start`, `end`, `outcome`, `code`, `responsibility`, `summary`), published when a report is kept — for a Home Assistant notification |
 
 | Key | Default | |
 | --- | --- | --- |

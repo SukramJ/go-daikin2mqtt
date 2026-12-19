@@ -10,6 +10,7 @@ import (
 
 	"sukramj.dev/go-mqtt"
 
+	"github.com/SukramJ/go-daikin2mqtt/internal/diag"
 	"github.com/SukramJ/go-daikin2mqtt/internal/faikin"
 )
 
@@ -34,7 +35,10 @@ func (c *Coordinator) applySet(ctx context.Context, deviceID, embeddedID, charac
 	if host, ok := c.localHost(deviceID); ok {
 		if suffix, payload, ok := faikinCommand(characteristic, value); ok {
 			topic := faikin.CommandTopic(host, suffix)
-			return c.deps.FaikinMQTT.Publish(ctx, topic, []byte(payload), mqtt.QoS0, false)
+			if err := c.deps.FaikinMQTT.Publish(ctx, topic, []byte(payload), mqtt.QoS0, false); err != nil {
+				return diag.FaikinWrite(err)
+			}
+			return nil
 		}
 		// Not locally controllable → fall through to the cloud below.
 	}

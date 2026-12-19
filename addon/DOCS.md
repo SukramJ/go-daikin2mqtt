@@ -37,7 +37,7 @@ Everything else has sensible defaults; use the reference below to fine-tune.
 | `mqtt_tls_insecure` | bool | `false` | **Dangerous.** Skip verification of the broker certificate — the connection is then open to a man-in-the-middle. Explicit opt-in only, logged as a warning at startup. Cannot be combined with `mqtt_tls_ca`. |
 | `mqtt_topic` | str | `daikin` | Instance name every MQTT topic starts with (`daikin/status/…`, `daikin/set/…`, `daikin/connected`, `daikin/info`). **It is the only thing that keeps two instances apart on one broker** — a second go-daikin2mqtt against the same broker needs a different name, or both write the same topics. No `+`, `#` or leading `$`. |
 | `mqtt_client_id` | str? | `daikin2mqtt` | MQTT client identifier. A broker disconnects the session it already holds when a second client presents the same id, so two instances on one broker must differ here. Leave empty unless you run more than one. |
-| `mqtt_maintenance` | bool | `true` | Maintenance topics: `<mqtt_topic>/maintenance/set/loglevel` (`error`/`warn`/`info`/`debug`), the periodic `<mqtt_topic>/maintenance/stats`, and `…/set/restart`, which the add-on refuses (the Supervisor does not restart an add-on that exits cleanly). **Anyone who may publish on the broker can change the log level** — keep the broker's ACLs tight or turn this off. |
+| `mqtt_maintenance` | bool | `true` | Maintenance topics: `<mqtt_topic>/maintenance/set/loglevel` (`error`/`warn`/`info`/`debug`), the periodic `<mqtt_topic>/maintenance/stats`, and `…/set/restart`, which the add-on refuses (the Supervisor does not restart an add-on that exits cleanly). `…/set/report` with a device id cuts its device profile report, and the retained `<mqtt_topic>/maintenance/report` carries the head of the newest diagnostic report for a notification. **Anyone who may publish on the broker can change the log level** — keep the broker's ACLs tight or turn this off. |
 | `mqtt_stats_interval` | int | `60` | Seconds between `<mqtt_topic>/maintenance/stats` publishes; `0` switches them off. |
 | `hass_enable` | bool | `true` | Publish Home Assistant MQTT discovery so devices and entities appear automatically. On by default — leave enabled for the normal HA experience; disable only to manage entities manually. |
 | `language` | list(en\|de) | `en` | UI / entity naming language. |
@@ -221,3 +221,18 @@ not scan, e.g. **`homeassistant_disabled`**. The state feed keeps working and th
 duplicate entities disappear. Then delete the leftover Faikin devices in Home
 Assistant (their old retained configs persist until removed). Full walkthrough:
 [docs/faikin-home-assistant.md](https://github.com/SukramJ/go-daikin2mqtt/blob/main/docs/faikin-home-assistant.md).
+
+## Diagnostic reports
+
+The web UI's **Diagnostics** section lists a report for every start, every
+cloud poll that fails twice in a row (a dead authorization or a spent quota
+at once), every Faikin module that drops off or loses its indoor unit, and
+every refused command — with the debug log of exactly that operation,
+whether or not debug logging is on, the rate-limit counters and a diagnosis
+with what to try. "Open issue" opens the bug form prefilled and copies the
+report; with it, the debug log and the device data are not needed. For a
+unit with missing values, "Create device profile" and a learn recording go
+into the *Device support* form. The client secret, the tokens and the
+passwords are never in a report; the public variant hashes device IDs,
+serial numbers, addresses and names. The newest 20 reports per kind are kept
+in `/data/diagreports`.

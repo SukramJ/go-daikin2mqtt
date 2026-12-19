@@ -1,0 +1,71 @@
+name: Geräteunterstützung (Deutsch)
+description: Ein Gerät wird nicht oder nur teilweise unterstützt — ein Wert oder eine Einstellung fehlt oder stimmt nicht.
+labels: [device-support]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dieses Formular ist für Geräte, die die Bridge noch nicht gut abbildet. Am meisten hilft
+        der **Gerätesteckbrief** aus der Web-Oberfläche der Bridge: Diagnose → Gerät wählen →
+        „Gerätesteckbrief erstellen“ → „Issue öffnen“. Er listet jedes Merkmal jedes Management-Points, das die
+        Cloud meldet, seinen aktuellen Wert und was die Bridge daraus macht — die Arbeitsliste für
+        das Mapping.
+
+        Ein **Mitschnitt** ergänzt, wie sich das Gerät verhält, während Du es bedienst: Diagnose →
+        „Mitschnitt starten“, dann das Gerät, die Fernbedienung oder die ONECTA-App bedienen und jeden Schritt
+        notieren („auf Heizen umgestellt“) und was die Bridge nicht sehen kann („Fernbedienung zeigt
+        22 °C“). Die Bridge sieht die Cloud nur bei jedem Abruf
+        (REFRESH_DAY_INTERVAL); warte nach jedem Schritt bis zum nächsten Abruf. Beenden und seinen
+        Issue-Text unten einfügen.
+
+        Beides zeichnet die Bridge selbst auf, ohne Client-Secret, Tokens, Passwörter, Geräte-IDs,
+        Seriennummern und Namen. Es sind Rohdaten, keine Analyse: bitte keine KI-generierten Analysen oder
+        Mapping-Vorschläge beifügen; siehe
+        [AI_POLICY.md](https://github.com/SukramJ/go-daikin2mqtt/blob/main/AI_POLICY.md).
+  - type: input
+    id: model
+    validations:
+      required: true
+    attributes:
+      label: Gerät
+      placeholder: "z. B.: Perfera FTXM25R mit BRP069C4x"
+      description: Innengerät und WLAN-Adapter, wie die ONECTA-App oder das Typenschild sie zeigen; mit oder ohne Faikin-Modul.
+  - type: textarea
+    id: problem
+    validations:
+      required: true
+    attributes:
+      label: Was fehlt oder falsch ist
+      description: >-
+        In eigenen Worten: welcher Wert oder welche Einstellung fehlt, welcher Wert falsch ist, was
+        Du erwartet hast. Wenn Du weißt, wie die ONECTA-App es zeigt, schreib es dazu.
+  - type: input
+    id: version
+    validations:
+      required: true
+    attributes:
+      label: go-daikin2mqtt-Version
+      placeholder: 0.20.0
+  - type: textarea
+    id: report
+    validations:
+      required: true
+    attributes:
+      label: Diagnosebericht
+      placeholder: Füge hier den Issue-Text des Gerätesteckbriefs ein.
+      description: >-
+        Der Gerätesteckbrief aus Diagnose → „Gerätesteckbrief erstellen“ → „Issue öffnen“ (der
+        Text wird für Dich kopiert) oder „Issue-Text kopieren“, unverändert eingefügt.
+  - type: textarea
+    id: recording
+    attributes:
+      label: Mitschnitt (optional)
+      placeholder: Füge hier den Issue-Text des Mitschnitts ein.
+      description: >-
+        Ein Mitschnitt, während Du das Gerät bedient hast, unverändert eingefügt. Notiere darin,
+        was Du getan und was Du beobachtet hast.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Weitere Angaben
+      description: Screenshots der ONECTA-App, alles Weitere, was hilft.

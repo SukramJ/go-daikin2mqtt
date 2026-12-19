@@ -22,6 +22,7 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
+	"github.com/SukramJ/go-bridgeui/diagreport"
 	"sukramj.dev/go-hamqtt/discovery"
 	hamodel "sukramj.dev/go-hamqtt/model"
 	"sukramj.dev/go-hamqtt/publisher"
@@ -36,6 +37,7 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/auth"
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/client"
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/model"
+	"github.com/SukramJ/go-daikin2mqtt/internal/diag"
 	"github.com/SukramJ/go-daikin2mqtt/internal/faikin"
 	"github.com/SukramJ/go-daikin2mqtt/internal/hass"
 	"github.com/SukramJ/go-daikin2mqtt/internal/process"
@@ -58,6 +60,9 @@ type Deps struct {
 	HASS    *hass.Discovery // optional; nil disables discovery
 	Logger  *slog.Logger
 	Clock   func() time.Time
+	// Reports receives the connection and command reports; nil records
+	// none.
+	Reports *diagreport.Store
 	// FaikinMQTT is the connection to the indoor units' local Faikin broker,
 	// used for local-first reads/writes. Optional; nil disables local mode
 	// regardless of LOCAL_MODE.
@@ -102,6 +107,9 @@ type Deps struct {
 
 // Coordinator owns the poll/publish/write loops.
 type Coordinator struct {
+	// diag is the coordinator's part of the diagnostic reports.
+	diag diagState
+
 	deps      Deps
 	topicRoot layout.Root
 
@@ -258,6 +266,7 @@ func New(d Deps) *Coordinator {
 		econoSuspend:    map[string]econoSuspendState{},
 		econoLatch:      map[string]bool{},
 		bounds:          map[string]numberBounds{},
+		diag:            newDiagState(d.Reports),
 	}
 	if d.NewHARuntime != nil {
 		rt := d.NewHARuntime()
@@ -414,13 +423,19 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 	c.lastPoll = c.deps.Clock()
 	c.mu.Unlock()
 
+	// The cloud's records name it, so a connection report finds them.
+	log := c.deps.Logger.With(slog.String("subject", diag.Subject))
+	done := c.diag.cloud.Attempt(diag.Attempt{Subject: diag.Subject, Step: diag.StepPoll})
 	data, err := c.deps.Client.GetDevices(ctx)
 	if err != nil {
+		if !errors.Is(err, client.ErrScanIgnore) {
+			defer func() { done(err, c.rateAttrs()...) }()
+		}
 		switch {
 		case errors.Is(err, client.ErrScanIgnore):
 			// A deliberate skip after a write, not a statement about the
 			// cloud: the level stays where the last real answer put it.
-			c.deps.Logger.Debug("coordinator.scan_ignored")
+			log.Debug("coordinator.scan_ignored")
 			return
 		case errors.Is(err, client.ErrRateLimited):
 			// The cloud answered, it just will not serve this request: the
@@ -428,16 +443,16 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 			// alone, which is what 0.13 did with availability — the retained
 			// values stay on screen, last known, rather than a whole
 			// installation going unavailable until the quota resets.
-			c.deps.Logger.Warn("coordinator.rate_limited")
+			log.Warn("coordinator.rate_limited")
 			return
 		case errors.Is(err, auth.ErrReauthRequired):
-			c.deps.Logger.Error("coordinator.reauth_required",
+			log.Error("coordinator.reauth_required",
 				slog.String("hint", "run `daikin2mqtt-util auth` or use the web UI to re-authorize"))
 			// Definitive: no later poll recovers without the operator.
 			c.noteCloudFailure(ctx, true)
 			return
 		default:
-			c.deps.Logger.Warn("coordinator.poll_failed", slog.String("err", err.Error()))
+			log.Warn("coordinator.poll_failed", slog.String("err", err.Error()))
 		}
 		c.noteCloudFailure(ctx, false)
 		return
@@ -445,10 +460,13 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 
 	devices, err := model.ParseDevices(data)
 	if err != nil {
-		c.deps.Logger.Warn("coordinator.parse_failed", slog.String("err", err.Error()))
+		log.Warn("coordinator.parse_failed", slog.String("err", err.Error()))
+		done(diag.BadData(err), c.rateAttrs()...)
 		c.noteCloudFailure(ctx, false)
 		return
 	}
+	done(nil, c.rateAttrs()...)
+	c.noteSnapshot(devices)
 	c.noteCloud(ctx, true)
 
 	c.updateModeCache(devices)
@@ -793,7 +811,9 @@ func (c *Coordinator) subscribeWrites(ctx context.Context) error {
 		case c.writes <- req:
 		default:
 			c.deps.Logger.Warn("coordinator.write_queue_full",
-				slog.String("topic", cmd.Topic), slog.String("payload", string(cmd.Payload)))
+				slog.String("topic", cmd.Topic), slog.String("payload", string(cmd.Payload)),
+				slog.String("device", req.deviceID))
+			c.reportCommand("coordinator.write_queue_full", req, &diag.Refusal{Event: "coordinator.write_queue_full"})
 		}
 	}); err != nil && !errors.Is(err, publisher.ErrDuplicateRoute) {
 		return err
@@ -926,12 +946,23 @@ func (c *Coordinator) setTopic(req writeReq) string {
 	return c.topicRoot.Slot(req.deviceID, req.embeddedID, req.topic).Command()
 }
 
-// rejectWrite logs a rejected or failed set at warn with its topic and payload
-// (spec §3.3), plus whatever the caller adds.
-func (c *Coordinator) rejectWrite(event string, req writeReq, attrs ...any) {
-	c.deps.Logger.Warn(event, append([]any{
+// rejectWrite logs a set the bridge refused at warn with its topic and
+// payload (spec §3.3) and records it in a command report.
+func (c *Coordinator) rejectWrite(event string, req writeReq) {
+	c.deps.Logger.Warn(event,
 		slog.String("topic", c.setTopic(req)), slog.String("payload", req.payload),
-	}, attrs...)...)
+		slog.String("device", req.deviceID))
+	c.reportCommand(event, req, &diag.Refusal{Event: event})
+}
+
+// rejectWriteErr logs a set that failed with err like rejectWrite, with err
+// as the last attribute, and records it in a command report.
+func (c *Coordinator) rejectWriteErr(event string, req writeReq, err error, attrs ...any) {
+	c.deps.Logger.Warn(event, append(append([]any{
+		slog.String("topic", c.setTopic(req)), slog.String("payload", req.payload),
+		slog.String("device", req.deviceID),
+	}, attrs...), slog.String("err", err.Error()))...)
+	c.reportCommand(event, req, err)
 }
 
 func (c *Coordinator) drainWrites(ctx context.Context) error {
@@ -1013,7 +1044,7 @@ func (c *Coordinator) handleWrite(ctx context.Context, req writeReq) {
 	}
 
 	if err := c.setCharacteristic(ctx, req.deviceID, req.embeddedID, entry.Match.Characteristic, value, path); err != nil {
-		c.rejectWrite("coordinator.patch_failed", req, slog.String("err", err.Error()))
+		c.rejectWriteErr("coordinator.patch_failed", req, err)
 		return
 	}
 	c.deps.Logger.Info("coordinator.patched",
@@ -1059,8 +1090,8 @@ func (c *Coordinator) handleHVACModeWrite(ctx context.Context, req writeReq) {
 	ha := strings.ToLower(strings.TrimSpace(req.payload))
 	patch := func(characteristic string, value any) bool {
 		if err := c.setCharacteristic(ctx, req.deviceID, req.embeddedID, characteristic, value, ""); err != nil {
-			c.rejectWrite("coordinator.patch_failed", req,
-				slog.String("characteristic", characteristic), slog.String("err", err.Error()))
+			c.rejectWriteErr("coordinator.patch_failed", req, err,
+				slog.String("characteristic", characteristic))
 			return false
 		}
 		return true

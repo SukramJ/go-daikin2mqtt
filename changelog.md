@@ -1,3 +1,47 @@
+# Unreleased
+
+## Added
+
+- **Reports over MQTT** (go-hamqtt v0.45.0, go-bridgeui v0.6.0):
+  `<name>/maintenance/set/report` with a device id cuts its device
+  profile without the web UI, and `<name>/maintenance/report` carries the
+  retained head of the newest report (code, who acts, summary) for a Home
+  Assistant notification. Both follow `MQTT_MAINTENANCE`.
+- **Diagnostic reports** (go-bridgeui `diagreport`). Every start, every
+  cloud poll that fails twice in a row (a dead authorization or a spent
+  quota at once), every Faikin module that drops off its broker or loses
+  the indoor unit, and every refused or failed `set` leaves a report: steps
+  with typed errors (the HTTP status and ONECTA's answer, the broker's
+  reason code), the rate-limit counters and the debug log of exactly that
+  operation, whatever `DEBUG` says. A diagnosis reads it into a stable code
+  with who acts and what to try (15 Daikin codes, e.g.
+  `oauth-reauth-required`, `cloud-rate-limited`, `faikin-unit-offline`;
+  README *Diagnostic reports*). A start without `CLIENT_ID` /
+  `CLIENT_SECRET` is reported as `oauth-client-missing`. The web UI's new
+  **Diagnostics** section lists them, downloads both variants and opens the
+  issue form prefilled. The client secret, the access and refresh tokens
+  and the passwords are in no variant — and are now masked on the console
+  log too; the public variant hashes device IDs, serials, MAC addresses and
+  names. Kept: the newest 20 per kind in `$DAIKIN_DATA_DIR/diagreports`
+  (add-on `/data/diagreports`), else the XDG state directory.
+- **Device profile and learn recording** for units with missing or wrong
+  values: every characteristic of every management point in the last cloud
+  poll with what the bridge makes of it (curated by `characteristics.yaml`,
+  disabled or not resolving there, or unknown to the catalog), and a
+  recording of every value that changes at the polls while you operate the
+  unit, with your notes. New issue form *Device support*
+  (`device_support.yml`, also in German).
+- Bug report form: a *Diagnostic report* field; with the pasted report the
+  debug log and the device data are not needed (AI_POLICY.md updated).
+
+## Changed
+
+- Dependency: `github.com/SukramJ/go-bridgeui` 0.5.0 (was 0.4.1).
+- The cloud client's and the poll's log records carry `subject=cloud`; a
+  refused `set` names its `device`.
+- Issue guard pinned to `SukramJ/.github` v1.1.0, which accepts the
+  diagnostic report instead of the two files.
+
 # Version 0.20.0 (2026-12-13)
 
 ## Changed

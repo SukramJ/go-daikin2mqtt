@@ -219,8 +219,8 @@ func (c *Coordinator) handleSchedulerWrite(req writeReq) {
 		return
 	}
 	if err := eng.SetEnabled(req.embeddedID, enabled); err != nil {
-		c.rejectWrite("coordinator.schedule_toggle_failed", req,
-			slog.String("schedule", req.embeddedID), slog.String("err", err.Error()))
+		c.rejectWriteErr("coordinator.schedule_toggle_failed", req, err,
+			slog.String("schedule", req.embeddedID))
 		return
 	}
 	c.deps.Logger.Info("coordinator.schedule_toggled",
