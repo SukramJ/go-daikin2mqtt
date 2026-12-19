@@ -350,6 +350,8 @@ On by default (mqtt-smarthome 2.0 §7):
 | `daikin/maintenance/set/loglevel` | `error`, `warn`, `info` or `debug`; changes the daemon's log level until the next start |
 | `daikin/maintenance/set/restart` | any payload: graceful shutdown (`daikin/connected` → `0`) and exit 0 — **only** where something restarts the process; otherwise refused with a `warn` line |
 | `daikin/maintenance/stats` | retained process stats every `MQTT_STATS_INTERVAL` seconds: `rss`, `heapUsed`, `heapTotal`, `cpu`, `uptime`, `ts` |
+| `daikin/maintenance/set/report` | a device id, as in its topics and the web UI: cuts its device profile report (see [Diagnostic reports](#diagnostic-reports)) in the background; a request while one runs is dropped |
+| `daikin/maintenance/report` | retained head of the newest diagnostic report (`id`, `kind`, `subject`, `model`, `trigger`, `start`, `end`, `outcome`, `code`, `responsibility`, `summary`), published when a report is kept — for a Home Assistant notification |
 
 | Key | Default | |
 | --- | --- | --- |

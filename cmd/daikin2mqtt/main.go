@@ -25,6 +25,7 @@ import (
 	// in carries no system tzdata.
 	_ "time/tzdata"
 
+	"github.com/SukramJ/go-bridgeui"
 	"github.com/SukramJ/go-bridgeui/diagreport"
 	"golang.org/x/sync/errgroup"
 
@@ -86,7 +87,11 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	logger.Info("daikin2mqtt.boot", slog.String("build", version.String()))
 
 	var cfgRef atomic.Pointer[config.Config]
-	reports := openReports(logger, capture, &cfgRef)
+	// heads carries each kept report's head to `<name>/maintenance/report`
+	// once the broker is up, without holding up the operation.
+	heads := diagreport.NewHeads()
+	heads.Logger = logger
+	reports := openReports(logger, capture, &cfgRef, heads.Offer)
 	startup := reports.Begin(diagreport.KindStartup, diagreport.Begin{Trigger: "start", Global: true})
 	defer func() { startup.Finish(err) }()
 
@@ -276,6 +281,10 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	// `<name>/connected` = 0 and returns nil, so the process exits 0. It is
 	// refused unless something will start it again (DAIKIN_SUPERVISED, else
 	// systemd, Kubernetes or a container marker).
+	//
+	// `maintenance/set/report` cuts a device report; the profile reader is
+	// the coordinator's, set below before the router starts.
+	deviceReports := &bridgeui.DeviceReports{Store: reports, Logger: logger}
 	instance := publisher.NewInstance(haLink, publisher.InstanceConfig{
 		Layout:              hass.Layout(cfg.MQTTTopic),
 		Name:                hass.OriginName,
@@ -286,6 +295,7 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 		Supervised:          publisher.DetectSupervised("DAIKIN_SUPERVISED"),
 		Shutdown:            cancel,
 		StatsInterval:       publisher.StatsInterval(cfg.StatsIntervalSeconds()),
+		Commands:            map[string]publisher.MaintenanceHandler{"report": reportCommand(ctx, deviceReports)},
 		Logger:              logger,
 	})
 
@@ -328,6 +338,7 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 		BrokerMaxPacketSize: brokerMaxPacketSize(mqttClient),
 		PublishSize:         clientPublishSize(mqttClient),
 	})
+	deviceReports.Onboarding = coord.Onboarding()
 	// Re-announce the connected level, the info and the retained status
 	// after every (re)connect.
 	lifecycle.OnConnect(func(cctx context.Context) { coord.PublishOnline(cctx) })
@@ -368,6 +379,13 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 
 	g, gctx := errgroup.WithContext(ctx)
 	g.Go(func() error { return coord.Run(gctx) })
+	if instance.Maintenance() {
+		go func() {
+			_ = heads.Run(gctx, func(pctx context.Context, body []byte) error {
+				return instance.PublishMaintenance(pctx, body, "report")
+			})
+		}()
+	}
 	if scheduleEngine != nil {
 		g.Go(func() error { return scheduleEngine.Run(gctx) })
 	}
@@ -553,10 +571,18 @@ func resetBreakerOnConnect(lc *mqtt.Lifecycle, b *mqtt.Breaker) {
 	lc.OnConnect(func(context.Context) { b.Reset() })
 }
 
+// reportCommand is `<name>/maintenance/set/report`: the payload names a
+// device as the web UI does, and its device report is cut in the background
+// under the daemon's ctx — the handler's own ends when it returns — one at
+// a time.
+func reportCommand(ctx context.Context, reports *bridgeui.DeviceReports) publisher.MaintenanceHandler {
+	return func(_ context.Context, v publisher.SetValue) { reports.Request(ctx, v.Text) }
+}
+
 // openReports opens the diagnostic report store in diag.Dir; a directory
 // that cannot be created is no reason not to run: the reports then stay in
 // memory.
-func openReports(logger *slog.Logger, capture *diagreport.Capture, cfg *atomic.Pointer[config.Config]) *diagreport.Store {
+func openReports(logger *slog.Logger, capture *diagreport.Capture, cfg *atomic.Pointer[config.Config], onReport func(diagreport.Summary)) *diagreport.Store {
 	opts := diagreport.Options{
 		Dir:         diag.Dir(os.Getenv),
 		Bridge:      diag.Bridge(),
@@ -565,6 +591,7 @@ func openReports(logger *slog.Logger, capture *diagreport.Capture, cfg *atomic.P
 		Classifiers: []diagreport.Classifier{diag.Classify},
 		Describe:    diag.Describe,
 		Environment: diag.Environment(cfg.Load),
+		OnReport:    onReport,
 		Logger:      logger,
 	}
 	reports, err := diagreport.Open(opts)
