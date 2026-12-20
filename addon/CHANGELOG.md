@@ -4,6 +4,19 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
+# 0.21.0 (2026-12-20)
+
+- Diagnostic reports: every failed start, cloud poll, Faikin connection or
+  `set` leaves a report with a stable code, who acts and what to try,
+  without the client secret, tokens or passwords; kept in
+  `/data/diagreports`.
+- Web UI: new Diagnostics section (download, "Open issue" with the form
+  prefilled), device profile and learn recording for units with missing
+  values.
+- MQTT: `maintenance/set/report` cuts a device profile,
+  `maintenance/report` carries the newest report's head.
+- Library updates (go-bridgeui 0.7.0, go-hamqtt 0.45.0).
+
 # 0.20.0 (2026-12-13)
 
 - Library updates (go-hamqtt 0.44.0, go-ha-catalog 0.6.1 for Home Assistant
