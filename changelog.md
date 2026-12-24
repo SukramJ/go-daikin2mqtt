@@ -1,4 +1,4 @@
-# Unreleased
+# Version 0.22.0 (2026-12-24)
 
 ## Fixed
 
@@ -61,6 +61,10 @@
 - **Comments and pages**: statements about ONECTA, the Faikin firmware, Home
   Assistant and this bridge checked and corrected, among them which readings
   of a multi-split appear per indoor unit.
+- Library updates: go-bridgeui v0.7.1: a diagnostic report that could not be
+  written to disk opens all the same, and the page gives the right advice for a
+  command the bridge cannot route and for a finished recording;
+  go-hamqtt v0.45.1, go-ha-catalog v0.6.2, go-mqtt v1.9.2.
 
 # Version 0.21.0 (2026-12-20)
 

@@ -48,7 +48,7 @@ body:
       required: true
     attributes:
       label: go-daikin2mqtt-Version
-      placeholder: 0.21.0
+      placeholder: 0.22.0
   - type: textarea
     id: report
     validations:

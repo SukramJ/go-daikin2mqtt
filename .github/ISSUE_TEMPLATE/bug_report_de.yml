@@ -64,7 +64,7 @@ body:
       required: true
     attributes:
       label: Version von go-daikin2mqtt
-      placeholder: 0.21.0
+      placeholder: 0.22.0
       description: >-
         `daikin2mqtt --version`, die Add-on-Version in Home Assistant oder die Zeile
         `daikin2mqtt.boot` am Anfang des Logs.

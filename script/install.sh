@@ -348,7 +348,7 @@ install -m 0644 -o root -g root "${STAGE}/config-template.yaml" "${PREFIX}/confi
 install -m 0644 -o root -g root "${STAGE}/README.md"           "${PREFIX}/README.md"
 install -m 0644 -o root -g root "${STAGE}/LICENSE"            "${PREFIX}/LICENSE"
 install -m 0644 -o root -g root "${STAGE}/changelog.md"       "${PREFIX}/changelog.md"
-# An older VERSION has an archive without this page.
+# The notices page, where the archive has it.
 if [ -f "${STAGE}/THIRD-PARTY-NOTICES.md" ]; then
 	install -m 0644 -o root -g root "${STAGE}/THIRD-PARTY-NOTICES.md" "${PREFIX}/THIRD-PARTY-NOTICES.md"
 fi

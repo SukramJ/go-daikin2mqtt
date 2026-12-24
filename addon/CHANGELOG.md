@@ -4,7 +4,7 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
-# Unreleased
+# 0.22.0 (2026-12-24)
 
 - Fixed: schedules of a heat pump or boiler with a hot water tank switched the
   tank instead of the room heating. Check the schedules of such a device after
@@ -20,6 +20,10 @@ top-level changelog.md. Newest version first.
   which once per outdoor unit; the cleanup topics of Faikin's own discovery.
 - The heads of the files name the project's authors;
   `THIRD-PARTY-NOTICES.md` replaces `NOTICE`.
+- Library updates (go-bridgeui 0.7.1, go-hamqtt 0.45.1, go-ha-catalog 0.6.2,
+  go-mqtt 1.9.2): a diagnostic report that could not be written to disk opens
+  all the same, and the page gives the right advice for a command the bridge
+  cannot route and for a finished recording.
 
 # 0.21.0 (2026-12-20)
 
