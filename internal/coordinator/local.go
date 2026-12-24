@@ -75,11 +75,13 @@ func (c *Coordinator) handleFaikinRestart(ctx context.Context, req writeReq) {
 // app mode back to the ONECTA operationMode code, so a local state update
 // publishes the same token the cloud path does.
 var faikinToDaikinMode = map[string]string{
-	"cool": "cooling",
-	"heat": "heating",
-	"auto": "auto",
-	"dry":  "dry",
-	"fan":  "fanOnly",
+	"cool":      "cooling",
+	"heat":      "heating",
+	"heat_cool": "auto",
+	"auto":      "auto",
+	"dry":       "dry",
+	"fan_only":  "fanOnly",
+	"fan":       "fanOnly",
 }
 
 // localTopics is the set of per-unit state topics the local Faikin path
@@ -106,6 +108,18 @@ func (c *Coordinator) localActiveFor(deviceID string) bool {
 	return ok
 }
 
+// localServes reports whether the Faikin module serves this management point: a
+// module speaks for the indoor unit, so for the device's climateControl point
+// and no other. A hot water tank of the same device stays with the cloud. While
+// no poll has named the climateControl point, the module serves any.
+func (c *Coordinator) localServes(deviceID, embeddedID string) bool {
+	if !c.localActiveFor(deviceID) {
+		return false
+	}
+	emb, ok := c.climateEmbeddedID(deviceID)
+	return !ok || emb == embeddedID
+}
+
 // localOwnedTopic reports whether the local Faikin read path publishes this
 // topic's state (so its data source is "local" for a locally-active device).
 func localOwnedTopic(topic string) bool {
@@ -121,8 +135,8 @@ func localOwnedTopic(topic string) bool {
 
 // dataSource reports where an entity's value comes from: the local Faikin
 // interface for a locally-controlled, locally-owned topic, else the ONECTA cloud.
-func (c *Coordinator) dataSource(deviceID, topic string) string {
-	if c.localActiveFor(deviceID) && localOwnedTopic(topic) {
+func (c *Coordinator) dataSource(deviceID, embeddedID, topic string) string {
+	if c.localServes(deviceID, embeddedID) && localOwnedTopic(topic) {
 		return "local"
 	}
 	return "cloud"
@@ -190,10 +204,9 @@ func (c *Coordinator) localOnlyPoints(devices []model.Device, resolved []process
 				Unit:       entry.Unit,
 			}
 			// demand_control is a number; give HA sensible bounds (a limit in
-			// percent, offered here in 5 % steps from 40 %; the firmware also
-			// takes 30 % and 35 %).
+			// percent, in the firmware's own range and steps).
 			if entry.Platform == "number" {
-				mn, mx, st := 40.0, 100.0, 5.0
+				mn, mx, st := 30.0, 100.0, 5.0
 				p.Min, p.Max, p.Step = &mn, &mx, &st
 			}
 			out = append(out, p)
@@ -342,7 +355,9 @@ func (c *Coordinator) publishOutdoorShared(ctx context.Context, deviceID string)
 		"outdoor_power": agg.powerW,
 		// Shared outdoor values (identical on every unit) → one entity.
 		"compressor_frequency": agg.compHz,
-		"outdoor_temperature":  agg.outsideC,
+	}
+	if agg.outsideC != nil {
+		vals["outdoor_temperature"] = *agg.outsideC
 	}
 	// Energy is a lifetime total (total_increasing); never publish 0 — when no
 	// member currently reports it (all idle), keep the retained last value
@@ -434,9 +449,10 @@ type outdoorAggregate struct {
 	econo                                bool // econo on if any RUNNING member reports it, else the group latch
 	powerful                             bool // any member boosting (drives econo save/restore)
 	demand                               int
-	powerW                               int     // sum across units (system total)
-	compHz, outsideC                     float64 // shared outdoor values (max)
-	energyWh, energyHeatWh, energyCoolWh int64   // sum across units (system total)
+	powerW                               int      // sum across units (system total)
+	compHz                               float64  // shared outdoor value (max)
+	outsideC                             *float64 // shared outdoor value (max); nil when no member reports it
+	energyWh, energyHeatWh, energyCoolWh int64    // sum across units (system total)
 }
 
 // heldEnergy returns the per-unit held lifetime energy counters (see lastEnergy).
@@ -466,6 +482,8 @@ func (c *Coordinator) heldEnergy(deviceID string) energyTotals {
 //     reports the same counter (a single shared meter rather than per-unit).
 //   - Compressor frequency is a single outdoor value every member reports
 //     identically, so it is the MAX (any reporting member).
+//   - Outdoor temperature is shared too: the MAX over the members that report
+//     one. It may be below zero, so a member without it does not count as 0.
 func (c *Coordinator) localOutdoorAgg(deviceID string) outdoorAggregate {
 	members := c.groupMembers(deviceID)
 	c.mu.Lock()
@@ -495,7 +513,9 @@ func (c *Coordinator) localOutdoorAgg(deviceID string) outdoorAggregate {
 		}
 		agg.powerW += st.Consumption
 		agg.compHz = max(agg.compHz, st.Comp)
-		agg.outsideC = max(agg.outsideC, st.Outside)
+		if st.Outside != nil && (agg.outsideC == nil || *st.Outside > *agg.outsideC) {
+			agg.outsideC = st.Outside
+		}
 		e := c.lastEnergy[m]
 		totals = append(totals, e.total)
 		heats = append(heats, e.heat)
@@ -622,7 +642,8 @@ func (c *Coordinator) localStateMessages(deviceID string, st *faikin.State) map[
 	return out
 }
 
-// climateEmbeddedID returns the cached climateControl embeddedID for a device.
+// climateEmbeddedID returns the cached climateControl embeddedID for a device
+// (see [climatePoint]).
 func (c *Coordinator) climateEmbeddedID(deviceID string) (string, bool) {
 	c.mu.Lock()
 	defer c.mu.Unlock()

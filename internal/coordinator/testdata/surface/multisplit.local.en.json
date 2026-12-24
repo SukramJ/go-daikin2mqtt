@@ -2024,7 +2024,7 @@
         },
         "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/demand_control/attributes",
         "max": 100,
-        "min": 40,
+        "min": 30,
         "name": "Demand limit",
         "payload_available": "online",
         "payload_not_available": "offline",

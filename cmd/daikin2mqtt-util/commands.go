@@ -209,7 +209,7 @@ func runCatalogCheck(args []string) error {
 	pos, rest := splitPositionals(args)
 	_ = pos
 	fs, configPath := newFlags("catalog-check")
-	catalogPath := fs.String("catalog", "characteristics.yaml", "path to the characteristics catalog")
+	catalogPath := fs.String("catalog", catalog.Locate(), "path to the characteristics catalog")
 	_ = fs.Parse(rest)
 
 	cfg, err := loadConfig(*configPath)

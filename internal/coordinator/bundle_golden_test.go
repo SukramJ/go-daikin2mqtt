@@ -61,13 +61,13 @@ var bundleDigests = map[string]string{
 	"split-bedroom.de":        "53f95cdc449bc1ede429fe4fe10805fe4ee52a710d2e6b7eeeda9633b142af8b",
 	"purifier-study.en":       "25edf7577bc74c55188b8beb5c9ea9be58c0ce4a764fc7bc5a28f56ed438f77f",
 	"purifier-study.de":       "d2bfbe3e53d2daa02de4f61554cf57e7603df4e6500f40490d37358b3a2c4e89",
-	"heatpump-tank.en":        "361ee84c8e7326c3a48064fb218391a0c9b0a29a8c8211dcc84b61e65c6bcefe",
-	"heatpump-tank.de":        "d148980e0f9a7bda0d97a32f8214cb0475b81b6bfac149b0d4253baab27cbc2a",
-	"boiler-basement.en":      "ea869099cad6ad4bb9adfe828ea5b240ba46c0edc0d33cd53b8e82d4fa7ff42c",
-	"boiler-basement.de":      "c316db88413e82f39567996a1a89db42c35b0506d8605812a8430da037d3bf99",
+	"heatpump-tank.en":        "18c642f2dc585e33af20de8bcab0a6f453bc1c08f6aad929330e060f1383daaa",
+	"heatpump-tank.de":        "9a69f44db1d5dea84e867a446806fa91c5adfa2113440c1efc3ececda90e965e",
+	"boiler-basement.en":      "0a1b6189c475c7a884a9669ec81255a995f265949ab51f11090460d80f51fe04",
+	"boiler-basement.de":      "2798e583db5dc9c79bdc71cc8d6721894caa1ae4f34c5df59babdb2e20895d43",
 	"multisplit.en":           "7b7f868ebc569b99cdfd7d2d95d164a0651f38b6a17e1c7811dada0607ea431c",
 	"multisplit.de":           "b60c3c32fd9970153bac7308a4569c97f9512f3ac50e1f769b0f39315b57bb15",
-	"multisplit.local.en":     "ac05eebc0cb6cac091c92a9487b029224d67e65d4cb0f693776eb808cc4f90c1",
+	"multisplit.local.en":     "2d64cfc19915d30aa8fc1408c1b8d1cdcd1f68afbc4d0ea75404e4a9ee0cacc4",
 	"multisplit.scheduler.en": "58989f84d2675ebb6eb1742ffc68f4b628fbfa04c78d7b84822cf45f37de5252",
 }
 

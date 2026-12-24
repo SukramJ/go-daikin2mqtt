@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: MIT
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
+
+// Package installcheck_test runs the functions of install.sh without
+// installing anything.
+package installcheck_test
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/SukramJ/go-daikin2mqtt/internal/config"
+)
+
+// sourced runs commands in a bash that has read install.sh, with input as the
+// answers typed into the wizard and args as $1 and on. It returns what they
+// print on stdout and on stderr.
+func sourced(t *testing.T, input, commands string, args ...string) (stdout, stderr string) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the installer is for Linux")
+	}
+	bash, err := exec.LookPath("bash")
+	if err != nil {
+		t.Skip("no bash")
+	}
+	// Go keeps a test's result until a file the test itself looked at changes;
+	// it does not see what bash reads.
+	for _, file := range []string{"../install.sh", "../../config-template.yaml"} {
+		if _, err := os.Stat(file); err != nil {
+			t.Fatal(err)
+		}
+	}
+	argv := append([]string{"-c", ". ../install.sh; TTY=/dev/stdin\n" + commands, "test"}, args...)
+	cmd := exec.CommandContext(t.Context(), bash, argv...)
+	cmd.Stdin = strings.NewReader(input)
+	cmd.Env = append(os.Environ(), "PREFIX=/opt/d", "CONFIG_DIR=/etc/d", "REPO=owner/repo", "SERVICE_NAME=d-service")
+	var out, errOut strings.Builder
+	cmd.Stdout, cmd.Stderr = &out, &errOut
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("%v\n%s", err, errOut.String())
+	}
+	return out.String(), errOut.String()
+}
+
+// TestReleaseAddressHasTheTag: the tag of a release has a "v", the names of its
+// files do not.
+func TestReleaseAddressHasTheTag(t *testing.T) {
+	out, _ := sourced(t, "", `
+curl() {
+	case "$*" in
+		*api.github.com*) printf '{\n  "tag_name": "v1.2.3",\n  "name": "v1.2.3"\n}\n' ;;
+		*) printf '%s\n' "${*: -1}" ;;
+	esac
+}
+TAG="$(resolve_latest_tag)"
+fetch_release_assets "$TAG" "go-daikin2mqtt-${TAG#v}-linux-amd64.tar.gz" /nowhere`)
+	want := []string{
+		"https://github.com/owner/repo/releases/download/v1.2.3/go-daikin2mqtt-1.2.3-linux-amd64.tar.gz",
+		"https://github.com/owner/repo/releases/download/v1.2.3/SHA256SUMS",
+	}
+	if got := strings.Fields(out); !slices.Equal(got, want) {
+		t.Errorf("downloads\n%q, want\n%q", got, want)
+	}
+}
+
+// TestWizardWritesAConfigurationTheDaemonReads gives the answers a user types
+// and loads the file that comes out of them as the daemon does.
+func TestWizardWritesAConfigurationTheDaemonReads(t *testing.T) {
+	for _, tc := range []struct {
+		name, input        string
+		id, secret, server string
+		hass               bool
+	}{
+		{
+			name: "every question answered", input: "client\n" + `a"b\n&c` + "\nbroker.local\nNo\n",
+			id: "client", secret: `a"b\n&c`, server: "broker.local",
+		},
+		{name: "nothing answered", server: "localhost", hass: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			file, _ := sourced(t, tc.input, "ask_config; render_config ../../config-template.yaml")
+			cfg, err := config.Load(strings.NewReader(file), nil)
+			if err != nil {
+				t.Fatalf("Load: %v\n%s", err, file)
+			}
+			if cfg.ClientID != tc.id || cfg.ClientSecret != tc.secret || cfg.MQTTServer != tc.server || cfg.HASSEnable != tc.hass {
+				t.Errorf("id %q, secret %q, server %q, hass %v; want %q, %q, %q, %v",
+					cfg.ClientID, cfg.ClientSecret, cfg.MQTTServer, cfg.HASSEnable, tc.id, tc.secret, tc.server, tc.hass)
+			}
+		})
+	}
+}
+
+// TestUnitNamesTheCatalogAndAWritablePlace: a service starts in the root
+// directory, where no catalog is, and its user has no home directory to write
+// the token to.
+func TestUnitNamesTheCatalogAndAWritablePlace(t *testing.T) {
+	unit, _ := sourced(t, "", "render_unit")
+	lines := strings.Split(unit, "\n")
+	for _, want := range []string{
+		"ExecStart=/opt/d/daikin2mqtt --config /etc/d/config.yaml --catalog /opt/d/characteristics.yaml",
+		"StateDirectory=d-service",
+		"StateDirectoryMode=0700",
+		"Environment=XDG_CONFIG_HOME=/var/lib/d-service",
+		"Environment=XDG_STATE_HOME=/var/lib/d-service",
+	} {
+		if !slices.Contains(lines, want) {
+			t.Errorf("the unit lacks %q", want)
+		}
+	}
+}
+
+// asServiceUser stands in for what only root can do.
+const asServiceUser = `
+runuser() { shift 3; "$@"; }
+install() { mkdir -p "${*: -1}"; }
+`
+
+// TestStateOfAHomeDirectoryIsKept: a token that is lost costs a new
+// authorization, and one the service has rotated since must not be replaced by
+// its older copy.
+func TestStateOfAHomeDirectoryIsKept(t *testing.T) {
+	home, state := t.TempDir(), filepath.Join(t.TempDir(), "state")
+	kept := filepath.Join(state, "daikin2mqtt")
+	write(t, filepath.Join(home, "token-store.json"), "old token")
+	write(t, filepath.Join(home, "schedules.json"), "old schedules")
+	write(t, filepath.Join(kept, "token-store.json"), "new token")
+
+	sourced(t, "", asServiceUser+`STATE_DIR="$2"; keep_state "$1" "$2/daikin2mqtt"`, home, state)
+
+	for file, want := range map[string]string{"token-store.json": "new token", "schedules.json": "old schedules"} {
+		got, err := os.ReadFile(filepath.Join(kept, file)) //nolint:gosec // a path of this test
+		if err != nil || string(got) != want {
+			t.Errorf("%s = %q, %v; want %q", file, got, err, want)
+		}
+	}
+	if st, err := os.Stat(filepath.Join(kept, "schedules.json")); err == nil && st.Mode().Perm() != 0o600 {
+		t.Errorf("schedules.json has mode %o, want 600", st.Mode().Perm())
+	}
+}
+
+// TestStorePathWithoutWriteAccessIsNamed: the daemon goes on with a token it
+// could not store and asks for a new authorization after the next restart, so
+// the installer says it.
+func TestStorePathWithoutWriteAccessIsNamed(t *testing.T) {
+	writable := t.TempDir()
+	file := filepath.Join(t.TempDir(), "config.yaml")
+	write(t, file, "TOKEN_STORE_PATH: \"/no/such/dir/token.json\"   # here\n"+
+		"SCHEDULE_STORE_PATH: "+filepath.Join(writable, "schedules.json")+"\n")
+	_, warnings := sourced(t, "", asServiceUser+`CONFIG_FILE="$1"; check_store_paths`, file)
+	if !strings.Contains(warnings, "TOKEN_STORE_PATH is /no/such/dir/token.json,") {
+		t.Errorf("no warning for TOKEN_STORE_PATH: %q", warnings)
+	}
+	if strings.Contains(warnings, "SCHEDULE_STORE_PATH") {
+		t.Errorf("a warning for a directory that is writable: %q", warnings)
+	}
+}
+
+func write(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}

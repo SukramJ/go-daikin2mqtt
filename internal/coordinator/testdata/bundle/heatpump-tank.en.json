@@ -540,11 +540,11 @@
               }
             ],
             "availability_mode": "all",
-            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/2/refresh",
+            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/1/refresh",
             "default_entity_id": "button.heizkreis_eg_refresh",
             "icon": "mdi:cloud-refresh",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/refresh/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/refresh/attributes",
             "name": "Refresh from cloud",
             "payload_press": "PRESS",
             "platform": "button",

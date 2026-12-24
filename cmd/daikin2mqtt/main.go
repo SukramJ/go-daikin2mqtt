@@ -50,7 +50,7 @@ import (
 
 func main() {
 	configPath := flag.String("config", "", "path to config.yaml (default: search standard locations)")
-	catalogPath := flag.String("catalog", "characteristics.yaml", "path to the characteristics catalog")
+	catalogPath := flag.String("catalog", catalog.Locate(), "path to the characteristics catalog")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	flag.Parse()
 

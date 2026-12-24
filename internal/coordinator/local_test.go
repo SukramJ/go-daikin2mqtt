@@ -206,8 +206,8 @@ func TestLocalOnlyPoints(t *testing.T) {
 		}
 	}
 	// demand_control (number) gets HA bounds.
-	if d := got["demand_control"]; d.Min == nil || d.Max == nil || *d.Min != 40 || *d.Max != 100 {
-		t.Errorf("demand_control bounds = %v/%v, want 40/100", d.Min, d.Max)
+	if d := got["demand_control"]; d.Min == nil || d.Max == nil || *d.Min != 30 || *d.Max != 100 {
+		t.Errorf("demand_control bounds = %v..%v, want 30..100", deref(d.Min, -1), deref(d.Max, -1))
 	}
 	// Unmapped device → nothing.
 	if n := len(c.localOnlyPoints([]model.Device{{ID: "other"}}, nil)); n != 0 {
@@ -442,6 +442,68 @@ func TestOutdoorTelemetryAggregate(t *testing.T) {
 	}
 }
 
+// TestOutdoorTemperatureBelowZero holds that frost is reported as frost, also
+// when a unit of the group does not report the outdoor temperature, and that
+// nothing is published while none does.
+func TestOutdoorTemperatureBelowZero(t *testing.T) {
+	const topic = "daikin/status/a/climateControl/outdoor_temperature"
+	for _, tc := range []struct {
+		name, a, b string
+		want       any
+	}{
+		{"both report", `{"power":true,"outside":-7.00}`, `{"power":true,"outside":-7.00}`, -7.0},
+		{"one reports", `{"power":true,"outside":-7.00}`, `{"power":true}`, -7.0},
+		{"zero", `{"power":true,"outside":0.00}`, `{"power":true}`, 0.0},
+		{"none reports", `{"power":true}`, `{"power":true}`, nil},
+	} {
+		main := newStubMQTT()
+		cfg := &config.Config{
+			MQTTTopic: "daikin", LocalMode: true,
+			LocalDeviceMap: map[string]string{"a": "Klima A", "b": "Klima B"},
+		}
+		c := New(Deps{
+			Cfg: cfg, Client: &stubCloud{}, MQTT: main, FaikinMQTT: newStubMQTT(),
+			Catalog: loadTestCatalog(t), Logger: slog.New(slog.DiscardHandler), Clock: fixedClock(),
+		})
+		c.outdoorSerial = map[string]string{"a": "OD1", "b": "OD1"}
+		c.climateEmbedded = map[string]string{"a": "climateControl", "b": "climateControl"}
+		for dev, doc := range map[string]string{"a": tc.a, "b": tc.b} {
+			st, err := faikin.ParseState("Klima", []byte(doc))
+			if err != nil {
+				t.Fatal(err)
+			}
+			c.publishLocalState(context.Background(), dev, st)
+		}
+		if got, ok := main.val(t, topic); got != tc.want || ok != (tc.want != nil) {
+			t.Errorf("%s: outdoor_temperature = %v (published %v), want %v", tc.name, got, ok, tc.want)
+		}
+	}
+}
+
+// TestLocalModeWordsReachTheModeItem holds that automatic and fan-only
+// operation reach the operating mode under the cloud's codes.
+func TestLocalModeWordsReachTheModeItem(t *testing.T) {
+	for word, want := range map[string]struct{ mode, hvac string }{
+		"heat_cool": {"auto", "heat_cool"},
+		"fan_only":  {"fanOnly", "fan_only"},
+	} {
+		main := newStubMQTT()
+		c := localCoordinator(&stubCloud{}, main, newStubMQTT())
+		c.climateEmbedded["dev1"] = "climateControl"
+		c.publishLocalState(context.Background(), "dev1", &faikin.State{HasAC: true, Power: true, Mode: word})
+		const base = "daikin/status/dev1/climateControl/"
+		if got, _ := main.val(t, base+"operation_mode"); got != want.mode {
+			t.Errorf("%s: operation_mode = %v, want %s", word, got, want.mode)
+		}
+		if got, _ := main.val(t, base+"hvac_mode"); got != want.hvac {
+			t.Errorf("%s: hvac_mode = %v, want %s", word, got, want.hvac)
+		}
+		if got, _ := c.cachedMode("dev1", "climateControl"); got != want.mode {
+			t.Errorf("%s: mode for the next write = %q, want %s", word, got, want.mode)
+		}
+	}
+}
+
 func TestOutdoorEnergyNotResetToZero(t *testing.T) {
 	main := newStubMQTT()
 	c := newCoordinator(t, &stubCloud{}, main)
@@ -568,7 +630,7 @@ func TestDataSource(t *testing.T) {
 		{"other", "room_temperature", "cloud"},  // device not mapped to Faikin
 	}
 	for _, tc := range cases {
-		if got := c.dataSource(tc.dev, tc.topic); got != tc.want {
+		if got := c.dataSource(tc.dev, "climateControl", tc.topic); got != tc.want {
 			t.Errorf("dataSource(%q, %q) = %q, want %q", tc.dev, tc.topic, got, tc.want)
 		}
 	}

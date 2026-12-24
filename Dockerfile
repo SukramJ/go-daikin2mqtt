@@ -47,6 +47,7 @@ WORKDIR /app
 # so the daemon's locator picks it up via os.Executable.
 COPY --from=builder /out/daikin2mqtt /out/daikin2mqtt-util /app/
 COPY --from=builder /src/characteristics.yaml /src/config-template.yaml /app/
+COPY --from=builder /src/LICENSE /src/THIRD-PARTY-NOTICES.md /app/
 
 # /config is the canonical mount point for the operator's config.yaml.
 # XDG_CONFIG_HOME steers config.Locate at the mount so a `docker run -v

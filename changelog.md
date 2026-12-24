@@ -1,10 +1,63 @@
 # Unreleased
 
+## Fixed
+
+- **Schedules of a heat pump or boiler with a hot water tank switched the
+  tank.** An indoor schedule sent its on/off, mode and temperature to the hot
+  water tank instead of the room heating. It now drives the room heating.
+  Check the schedules of such a device after the update: they start to act on
+  the heating, and they no longer switch the tank. For the same reason a tank
+  that is off no longer counts as the unit being off, and in local mode the
+  Faikin module's values appear on the room heating and **Domestic hot
+  water** goes to the cloud instead of switching the whole unit.
+  For such a device the topics of the refresh button and of the schedule
+  sensors move from the tank's point to the room heating's
+  (`daikin/set/<device>/2/refresh` becomes `…/1/refresh`, `2` and `1` being
+  the device's own numbers). Entities, their ids and their history stay, and
+  the daemon removes what it left on the old topics after its first poll. Only
+  somebody who reads these topics outside Home Assistant has to follow; the
+  old refresh topic still works. Other devices are not affected.
+- **Outdoor temperature below zero shown as 0 °C** in local mode. Frost is now
+  reported as such, and while no unit reports an outdoor temperature nothing
+  is published instead of 0 °C.
+- **Automatic and fan-only shown as "off"** in local mode: the climate entity
+  and the operating mode now follow the unit in these two modes.
+- **Fan speed not shown** in local mode for the speeds 1 to 5 and for quiet
+  on units with five speeds. They are shown again.
+- **Compressor frequency stuck at 0** with Faikin firmware from December 2026
+  on, which reports it under another name. Both names are read.
+- **Comfort airflow together with horizontal swing** shown as "stop" in local
+  mode with newer Faikin firmware. Both are shown now, and changing one of
+  them leaves the other alone.
+- **Demand control from 30 %** in local mode: the lowest limit was 40 %,
+  although the Faikin firmware takes 30 % and 35 % as well.
+- **`script/install.sh` finds the release**: it asked for an address without
+  the `v` of the release tags and stopped with "download failed … 404".
+- **The installed service starts and keeps its data**: the systemd unit did not
+  name `characteristics.yaml`, and the daemon stopped at the start with "no
+  such file or directory". The service also had no place to write to: the
+  rotated OAuth token was not stored, so that Daikin asked for a new
+  authorization after a restart, the diagnostic reports were lost, and with
+  `SCHEDULE_ENABLE` the daemon did not start. All three are now in
+  `/var/lib/go-daikin2mqtt`; `config.yaml` stays read-only for the service.
+  **For an existing installation run the installer again.** It rewrites the
+  unit, copies a token and schedules from the service user's home directory if
+  there are any, and names a `TOKEN_STORE_PATH` or `SCHEDULE_STORE_PATH` the
+  service may not write to. At its end it prints the command that connects the
+  bridge to your Daikin account.
+- **The installer without a terminal** no longer writes its questions into
+  `config.yaml` as the answers. A `"` or `\` in an answer is written correctly.
+- **`daikin2mqtt` and `daikin2mqtt-util` find `characteristics.yaml` from any
+  directory**: without `--catalog` they look in the working directory first and
+  then beside the program.
+
 ## Changed
 
 - **Heads and notices**: the heads of the files name "The go-daikin2mqtt
   Authors" (`AUTHORS`); `THIRD-PARTY-NOTICES.md` replaces `NOTICE`,
   `docs/provenance.md` has the rules and `script/headercheck` checks them.
+  The release archives, the images and the installer carry the page and
+  `LICENSE`.
 - **Comments and pages**: statements about ONECTA, the Faikin firmware, Home
   Assistant and this bridge checked and corrected, among them which readings
   of a multi-split appear per indoor unit.

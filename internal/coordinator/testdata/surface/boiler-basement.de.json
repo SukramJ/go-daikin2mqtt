@@ -212,6 +212,18 @@
       }
     },
     {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/refresh/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
       "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/room_temperature",
       "qos": 0,
       "retain": true,
@@ -278,18 +290,6 @@
       }
     },
     {
-      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/climate/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
       "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/dhw_error_state",
       "qos": 0,
       "retain": true,
@@ -345,18 +345,6 @@
     },
     {
       "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/dhw_tank_temperature/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/refresh/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -532,7 +520,7 @@
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/refresh/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/refresh/set",
         "default_entity_id": "button.heizung_keller_refresh",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
@@ -546,7 +534,7 @@
           "sw_version": "GAS-1.1"
         },
         "icon": "mdi:cloud-refresh",
-        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/refresh/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/refresh/attributes",
         "name": "Aus Cloud aktualisieren",
         "payload_available": "online",
         "payload_not_available": "offline",

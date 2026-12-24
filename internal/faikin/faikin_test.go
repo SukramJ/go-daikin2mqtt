@@ -28,7 +28,7 @@ func TestParseState(t *testing.T) {
 		"target":      {s.Target, 22.5},
 		"temp":        {s.Temp, 21.0},
 		"hum":         {s.Hum, 66.0},
-		"outside":     {s.Outside, 28.0},
+		"outside":     {*s.Outside, 28.0},
 		"fan":         {s.Fan, "auto"},
 		"swing":       {s.Swing, "off"},
 		"quiet":       {s.Quiet, false},
@@ -50,6 +50,20 @@ func TestParseState(t *testing.T) {
 	}
 }
 
+// TestCompressorFrequencyUnderEitherKey holds that the compressor frequency is
+// read from the key of older firmware and from that of newer.
+func TestCompressorFrequencyUnderEitherKey(t *testing.T) {
+	for _, key := range []string{"comp", "compfreq"} {
+		s, err := ParseState("Klima SZ", []byte(`{"power":true,"`+key+`":42}`))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s.Comp != 42 {
+			t.Errorf("key %q: compressor frequency = %v, want 42", key, s.Comp)
+		}
+	}
+}
+
 func TestHAMode(t *testing.T) {
 	cases := []struct {
 		power bool
@@ -61,6 +75,9 @@ func TestHAMode(t *testing.T) {
 		{true, "auto", "heat_cool"},
 		{true, "dry", "dry"},
 		{true, "fan", "fan_only"},
+		// The words the firmware's state document uses for the two.
+		{true, "heat_cool", "heat_cool"},
+		{true, "fan_only", "fan_only"},
 		{false, "cool", "off"}, // power off wins
 		{true, "weird", "off"}, // unknown mode
 	}

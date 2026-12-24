@@ -329,11 +329,11 @@
               }
             ],
             "availability_mode": "all",
-            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a005/2/refresh",
+            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a005/1/refresh",
             "default_entity_id": "button.heizung_keller_refresh",
             "icon": "mdi:cloud-refresh",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/refresh/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/refresh/attributes",
             "name": "Aus Cloud aktualisieren",
             "payload_press": "PRESS",
             "platform": "button",

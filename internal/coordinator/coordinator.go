@@ -528,7 +528,7 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 		}
 		// In local mode the Faikin path owns these per-unit topics for mapped
 		// devices; skip them here to avoid redundant (and slower) cloud writes.
-		if localTopics[p.Topic] && c.localActiveFor(p.DeviceID) {
+		if localTopics[p.Topic] && c.localServes(p.DeviceID, p.EmbeddedID) {
 			continue
 		}
 		// A point with no value at all is a discovery-only point synthesized
@@ -701,39 +701,70 @@ func roundTo(v float64, prec int) float64 {
 	return r
 }
 
-// updateModeCache records each climate point's current operationMode (resolves
-// mode-scoped PATCH paths) and onOffMode (mode sync must not touch units that
-// are off). For locally-controlled devices the cloud values only bootstrap a
-// missing entry: the Faikin read path and the write path feed fresher values,
-// and the lagging cloud snapshot must not overwrite them — a stale "on" would
-// let the mode sync write to (and thereby wake) a unit just switched off.
+// updateModeCache records each management point's current operationMode
+// (resolves mode-scoped PATCH paths) and, from the climateControl point, the
+// device's onOffMode (mode sync must not touch units that are off) and the
+// point's embeddedID, which is where the device's own controls, its schedules
+// and the Faikin module's values go. For the point a Faikin module serves the
+// cloud values only bootstrap a missing entry: the Faikin read path and the
+// write path feed fresher values, and the lagging cloud snapshot must not
+// overwrite them — a stale "on" would let the mode sync write to (and thereby
+// wake) a unit just switched off.
 func (c *Coordinator) updateModeCache(devices []model.Device) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	for _, d := range devices {
-		local := c.localActiveFor(d.ID)
+		climate, ok := climatePoint(d)
+		if !ok {
+			continue
+		}
+		c.climateEmbedded[d.ID] = climate
 		for _, mp := range d.ManagementPoints {
 			ch, ok := mp.Characteristics["operationMode"]
 			if !ok {
 				continue
 			}
+			local := mp.EmbeddedID == climate && c.localActiveFor(d.ID)
 			if s, ok := ch.String(); ok {
 				key := d.ID + "/" + mp.EmbeddedID
 				if _, have := c.modeCache[key]; !have || !local {
 					c.modeCache[key] = s
 				}
 			}
+			if mp.EmbeddedID != climate {
+				continue
+			}
 			if s, ok := mp.Characteristics["onOffMode"].String(); ok {
 				if _, have := c.powerCache[d.ID]; !have || !local {
 					c.powerCache[d.ID] = s == "on"
 				}
 			}
-			// The presence of operationMode marks the climateControl point;
-			// remember its embeddedID so the local read path can route
-			// Faikin state onto the same per-unit topics.
-			c.climateEmbedded[d.ID] = mp.EmbeddedID
 		}
 	}
+}
+
+// climatePoint returns the embeddedID of the management point that stands for
+// the device: the climateControl point with an operationMode, the last one when
+// there are several. A hot water tank has an operationMode too, so the
+// characteristic alone does not tell the two apart; the tank stands for the
+// device only when it has no such climateControl point.
+func climatePoint(d model.Device) (string, bool) {
+	var climate, other string
+	var hasClimate, hasOther bool
+	for _, mp := range d.ManagementPoints {
+		if _, ok := mp.Characteristics["operationMode"]; !ok {
+			continue
+		}
+		if mp.Type == "climateControl" {
+			climate, hasClimate = mp.EmbeddedID, true
+		} else {
+			other, hasOther = mp.EmbeddedID, true
+		}
+	}
+	if hasClimate {
+		return climate, true
+	}
+	return other, hasOther
 }
 
 // reconcileCollectWindow is how long a snapshot subscription listens before it
@@ -754,7 +785,7 @@ func (c *Coordinator) publishDataSources(ctx context.Context, points []process.P
 	climateSeen := map[string]bool{}
 	for i := range points {
 		p := points[i]
-		c.publishAttrs(ctx, c.deps.HASS.AttributesTopic(p), c.dataSource(p.DeviceID, p.Topic))
+		c.publishAttrs(ctx, c.deps.HASS.AttributesTopic(p), c.dataSource(p.DeviceID, p.EmbeddedID, p.Topic))
 		if p.MPType != "climateControl" {
 			continue
 		}
@@ -764,7 +795,7 @@ func (c *Coordinator) publishDataSources(ctx context.Context, points []process.P
 		}
 		climateSeen[key] = true
 		src := "cloud"
-		if c.localActiveFor(p.DeviceID) {
+		if c.localServes(p.DeviceID, p.EmbeddedID) {
 			src = "local"
 		}
 		c.publishAttrs(ctx, c.deps.HASS.ClimateAttributesTopic(p.DeviceID, p.EmbeddedID), src)

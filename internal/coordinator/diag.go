@@ -249,7 +249,7 @@ func (c *Coordinator) reportCommand(event string, req writeReq, err error) {
 // writePath names where the write goes: the local Faikin module or the
 // cloud.
 func (c *Coordinator) writePath(req writeReq) string {
-	if _, ok := c.localHost(req.deviceID); ok {
+	if c.localServes(req.deviceID, req.embeddedID) {
 		return "faikin (cloud for what the module cannot set)"
 	}
 	return "cloud"

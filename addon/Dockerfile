@@ -70,6 +70,7 @@ FROM ${BUILD_FROM}
 # and make /app the WORKDIR below.
 COPY --from=builder /out/daikin2mqtt /usr/bin/daikin2mqtt
 COPY --from=builder /src/characteristics.yaml /app/characteristics.yaml
+COPY --from=builder /src/LICENSE /src/THIRD-PARTY-NOTICES.md /app/
 
 # Run from /app so the default relative catalog path resolves; the daemon
 # itself otherwise needs no writable working directory (state lives in /data).

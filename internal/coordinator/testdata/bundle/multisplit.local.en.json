@@ -1545,7 +1545,7 @@
             "json_attributes_template": "{{ value_json.val | tojson }}",
             "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/demand_control/attributes",
             "max": 100,
-            "min": 40,
+            "min": 30,
             "name": "Demand limit",
             "platform": "number",
             "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/demand_control",
