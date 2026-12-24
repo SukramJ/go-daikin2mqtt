@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package hass builds and publishes Home Assistant MQTT discovery configs
 // for the resolved Daikin data points, so entities appear automatically.
@@ -211,16 +211,16 @@ func (d *Discovery) sharedSubDevice(identifier, viaDevice, labelEN, labelDE, bas
 //
 // seed is returned separately from dev.Name because the two auxiliary device
 // kinds compose their display name from a TRANSLATED label, and seeding an
-// entity id from that makes the entity id move with LANGUAGE (F2). For a main
-// device the two are the same string: its name is the operator's own text.
+// entity id from that makes the entity id move with LANGUAGE. For a main device
+// the two are the same string: its name is the operator's own text.
 func (d *Discovery) entityIdentity(p process.Point, info DeviceInfo) (uid string, dev device, seed string) {
 	base, dev, seed := d.entityIDBase(p, info)
 	return sanitize(base + "_" + p.Topic), dev, seed
 }
 
-// entityIDBase is [Discovery.entityIdentity] without the final composition:
-// it returns the unique-id NAMESPACE the entity key hangs off, rather than the
-// finished unique id, so that the ADR 0070 phase 8 step 4 rendering path can
+// entityIDBase is [Discovery.entityIdentity] without the final composition: it
+// returns the unique-id NAMESPACE the entity key hangs off, rather than the
+// finished unique id, so that the library rendering path (hamqtt.go) can
 // compose the same string through a go-hamqtt discovery.Context instead of
 // being handed a ready-made one. entityIdentity is sanitize(base + "_" +
 // p.Topic) and nothing else, which is what keeps the two spellings one
@@ -319,7 +319,7 @@ func (d *Discovery) OnlineTopic(deviceID string) string { return d.state.Online(
 
 // slot is the point's item. Every state / command / attributes topic this
 // package advertises goes through it, so the retained config can only name
-// topics composed exactly the way the coordinator composes them (F3).
+// topics composed exactly the way the coordinator composes them.
 func (d *Discovery) slot(p process.Point) layout.Slot {
 	return d.state.Slot(p.DeviceID, p.EmbeddedID, p.Topic)
 }
@@ -349,13 +349,12 @@ func (d *Discovery) legacySlot(p process.Point) layout.LegacySlot {
 
 // Publish emits a retained per-entity discovery config for every point.
 //
-// NOT ON THE PUBLISH PATH since ADR 0070 phase 8 step 6: the daemon publishes
-// device documents ([Discovery.RenderBundles]) and this builder is kept because
-// it is what the twelve pinned scenario goldens are built from, and those
-// goldens are the migration's retraction contract — the set of topics every
-// device document must supersede before it lands
-// (TestTheRetractionCoversTheWholePinnedFleet). It is removed when that pin is,
-// and not before.
+// NOT ON THE PUBLISH PATH since 0.12: the daemon publishes device documents
+// ([Discovery.RenderBundles]) and this builder is kept because it is what the
+// twelve pinned scenario goldens are built from, and those goldens are the
+// migration's retraction contract — the set of topics every device document
+// must supersede before it lands (TestTheRetractionCoversTheWholePinnedFleet).
+// It is removed when that pin is, and not before.
 //
 // It is FROZEN on the 0.13 topic layout ([layout.Legacy]): it describes what an
 // older installed base has retained, not what this release publishes, and the
@@ -423,10 +422,8 @@ func (d *Discovery) Publish(ctx context.Context, points []process.Point, infos m
 // two-indoor multi-split that is up to thirteen entities per outdoor unit.
 //
 // The tie is now broken on (DeviceID, EmbeddedID), lexicographically lowest,
-// which is a property of the installation rather than of a response. This is
-// F7 of the ADR 0070 phase 8 measurement, and it does not depend on whether
-// the array order actually varies — it removes the dependency instead of
-// hoping.
+// which is a property of the installation rather than of a response. This holds
+// whether or not the array order actually varies.
 //
 // The non-surviving members' state is still published (every member carries
 // the value), deliberately: see publishOutdoorShared and
@@ -474,9 +471,9 @@ const UniqueIDPrefix = "daikin_"
 // [layout.SchedulerDeviceID] is deliberately NOT among them, although this
 // instance does write under it. It is a compile-time literal shared by every
 // installation, so claiming it made a sibling's schedule switches resolve as
-// this instance's own — see coordinator.claimedDeviceSegments (F-A). The cost
-// is that a deleted schedule's retained config is no longer swept; the benefit
-// is that a sibling's live ones are no longer deleted.
+// this instance's own — see coordinator.claimedDeviceSegments. The cost is that
+// a deleted schedule's retained config is no longer swept; the benefit is that
+// a sibling's live ones are no longer deleted.
 //
 // It is what makes [Discovery.IsOwnConfig] an answer about THIS instance rather
 // than about the `daikin_` namespace, and it is deliberately push-based: the
@@ -512,7 +509,7 @@ func (d *Discovery) ClaimedDevices() []string {
 // every topic it names lives under this instance's own MQTT root and under a
 // device segment this instance actually polls ([Discovery.ClaimDevices]).
 //
-// The second half is unconditional, and that is the whole point (F14). Two
+// The second half is unconditional, and that is the whole point. Two
 // go-daikin2mqtt instances on one broker derive every identity string from the
 // ONECTA device id or a component serial: the legacy config topic is keyed on
 // unique_id and the bundle node id is sanitize(dev.UID()), so BOTH are
@@ -520,12 +517,9 @@ func (d *Discovery) ClaimedDevices() []string {
 // the TOPIC can separate them. The payload can — an instance that does not poll
 // a device never writes a topic under that device's segment.
 //
-// The failure this closes is go-mtec2mqtt's, proved by its reviewer and fixed
-// in its PR #54: a staggered upgrade where one instance publishes a device
-// bundle and retracts "its" per-entity configs deletes the sibling's entire
-// fleet, permanently, because the sibling has no reason to republish. The
-// earlier version of that fix made the identity check opt-in; under the default
-// the hazard was untouched. This one has no flag.
+// The failure this closes: in a staggered upgrade, one instance that publishes
+// a device bundle and retracts "its" per-entity configs deletes the sibling's
+// entire fleet, permanently, because the sibling has no reason to republish.
 //
 // It returns false before the first poll has resolved anything, for the same
 // reason: ownership that cannot be proven is not claimed, and a retraction
@@ -572,11 +566,10 @@ func (d *Discovery) ownedDevices() map[string]bool {
 // ("<root>/bridge/status", the same string on every config and every
 // component): it is not instance-specific, so keying on it would make the rule
 // collapse to a compile-time literal for exactly the payloads that carry
-// nothing else — which is F18, the defect that swept a sibling's 14 composite
-// climate entities and 10 refresh buttons. The root half of it is still
-// checked, by every other topic key. `named` is returned rather than folded
-// into the boolean precisely so a caller must refuse a payload that proved
-// nothing.
+// nothing else — and the composite climates and refresh buttons of a sibling
+// instance are exactly such payloads. The root half of it is still checked, by
+// every other topic key. `named` is returned rather than folded into the
+// boolean precisely so a caller must refuse a payload that proved nothing.
 func (d *Discovery) ownsNamedTopics(owned map[string]bool, body map[string]any) (ok bool, named int) {
 	for key, v := range body {
 		if !strings.HasSuffix(key, "_topic") || key == "availability_topic" {
@@ -624,7 +617,7 @@ func (d *Discovery) ConfigFilter() string { return d.baseTopic + "/+/+/config" }
 // climate builder and the schedule switch builder — because the form is a
 // contract with the installed base rather than a local formatting choice, and
 // because [LegacyConfigTopicForm] has to name something that is true of all
-// three. Verified over all 264 config topics of the twelve pinned scenarios by
+// three. Verified over all config topics of the twelve pinned scenarios by
 // TestConfigTopicForm.
 func (d *Discovery) ConfigTopic(platform, uid string) string {
 	return d.baseTopic + "/" + platform + "/" + uid + "/config"
@@ -632,16 +625,14 @@ func (d *Discovery) ConfigTopic(platform, uid string) string {
 
 // LegacyConfigTopicForm names the go-hamqtt publisher.LegacyTopicFunc that
 // reproduces this bridge's retained per-entity config topics, and is therefore
-// the one ADR 0070 phase 8 step 6 must set in
-// publisher.Config.LegacyEntityTopics.
+// the one publisher.Config.LegacyEntityTopics must name.
 //
 // It is publisher.LegacyTopicByUniqueID — the FOUR-segment form
 // "<prefix>/<platform>/<unique_id>/config" — and not the five-segment
-// publisher.LegacyTopicWithNodeID that a consumer gets by saying nothing.
-// Measured, not assumed: all 264 config topics across the twelve pinned
-// scenarios have exactly four levels, with the third byte-equal to the
-// payload's own unique_id and no node-id level anywhere
-// (TestConfigTopicForm).
+// publisher.LegacyTopicWithNodeID that a consumer gets by saying nothing. All
+// config topics across the twelve pinned scenarios have exactly four
+// levels, with the third byte-equal to the payload's own unique_id and no
+// node-id level anywhere (TestConfigTopicForm).
 //
 // Stating it is the whole fix, because Config.LegacyEntityTopics REPLACES the
 // default rather than extending it.
@@ -652,10 +643,8 @@ func (d *Discovery) ConfigTopic(platform, uid string) string {
 // single "WARNING [mqtt.entity] Received a conflicting MQTT discovery message".
 // No entities appear, and nothing on the wire says why.
 //
-// It is a documented constant rather than a wired-up setting because nothing
-// publishes a bundle yet; step 6 is what consumes it. The value is the
-// function's name as a string precisely so that recording it costs this module
-// no dependency on go-hamqtt one step early.
+// The value is the function's name. [LegacyConfigTopicForms] is the setting
+// itself; TestRuntimeStatesTheLegacyTopicForm holds the two together.
 const LegacyConfigTopicForm = "publisher.LegacyTopicByUniqueID"
 
 // buildConfig renders the discovery topic and JSON payload for a point, using
@@ -764,10 +753,10 @@ func collapseTokens(s string) string {
 	return strings.Join(out, "_")
 }
 
-// entityObjectID builds a clean, English, language-independent object id from
-// a device-name SEED (a stable room/label prefix) and the English topic (the
-// measurement), e.g. "galerie_room_temperature". It seeds default_entity_id so
-// HA entity_ids stay English while the display name is localized.
+// entityObjectID builds a clean, English, language-independent object id from a
+// device-name SEED (a stable room/label prefix) and the English topic (what is
+// measured), e.g. "galerie_room_temperature". It seeds default_entity_id so HA
+// entity_ids stay English while the display name is localized.
 //
 // The seed is not always the device block's Name. For a main device it is —
 // that name is the operator's own text and does not move with LANGUAGE. But a
@@ -781,10 +770,8 @@ func collapseTokens(s string) string {
 // scope: outdoor catalogue entries plus the refresh button).
 //
 // [Discovery.entityIdentity] therefore returns the English-label form of the
-// name as a separate seed. This is F2 of the ADR 0070 phase 8 measurement, and
-// it is a direct violation of the invariant this repository's own CLAUDE.md
-// states in bold: "unique_id and default_entity_id are English and
-// language-independent."
+// name as a separate seed. unique_id and default_entity_id are English and
+// language-independent.
 func entityObjectID(seed, topic string) string {
 	return collapseTokens(slugify(seed + "_" + topic))
 }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package state is the web UI's copy of what the bridge publishes: every
 // device's points as the last cloud poll resolved them, and the value last

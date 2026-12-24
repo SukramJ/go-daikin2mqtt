@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -20,13 +20,11 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/version"
 )
 
-// ADR 0070 phase 8 step 6 — the discovery plane moves to the device bundle.
+// The discovery plane as device bundles.
 //
-// Where step 5 left this daemon: state, commands, availability and the Last
-// Will on go-hamqtt, discovery still 264 retained per-entity configs from the
-// hand-written builders. This file replaces those with 31 retained device
-// documents, one per Home Assistant device, each carrying that device's whole
-// component set.
+// Up to 0.11 discovery was one retained config per entity. This file publishes
+// one retained device document per Home Assistant device instead, each carrying
+// that device's whole component set, and retracts the old configs.
 //
 // # What the operator sees
 //
@@ -47,16 +45,15 @@ import (
 // this daemon owns:
 //
 //   - The legacy FORM. publisher.Config.LegacyEntityTopics replaces the
-//     library's default rather than extending it, and the default reproduces 0
-//     of this bridge's 264 config topics. It is stated once, in RuntimeConfig,
+//     library's default rather than extending it, and the default reproduces
+//     none of this bridge's config topics. It is stated once, in RuntimeConfig,
 //     and a runtime built any other way is a boot panic (see newBundleRuntime's
 //     check in New).
 //   - The runtime's AGE. Its memo of what it has superseded is a statement
 //     about a broker, made per process, while a QoS 0 "success" is a statement
 //     about one connection. [Coordinator.resetHAPlane] therefore replaces the
-//     whole object on every (re)connect — built at step 5 for exactly this
-//     step — and this file adds the piece step 5 could not: the signature gate
-//     above it is cleared with it (F16).
+//     whole object on every (re)connect, and the signature gate above it is
+//     cleared with it.
 
 // v5Measure is an MQTT 5.0 client that is never connected: it exists only for
 // its PublishSize, go-mqtt's own encoder run into a byte counter, which needs
@@ -103,13 +100,14 @@ func (c *Coordinator) bundlePacketSize(topic string, payload []byte) (uint64, er
 // changed — as one device document per Home Assistant device.
 //
 // The signature gate above it is the same one the per-entity form had, with one
-// difference that is a fix rather than a carry-over: [Coordinator.PublishOnline]
-// clears it on every (re)connect (F16). Retained configs are not a durable fact
-// about a broker — a broker restarted without its retained store holds none —
-// and a gate that outlives the connection it was computed on is a fleet that
-// never comes back. The library has its own byte-level gate underneath
-// (PublishBundle returns written=false for an identical document), so a
-// reconnect of an unchanged fleet costs one render and no broker writes.
+// difference that is a fix rather than a carry-over:
+// [Coordinator.PublishOnline] clears it on every (re)connect. Retained configs
+// are not a durable fact about a broker — a broker restarted without its
+// retained store holds none — and a gate that outlives the connection it was
+// computed on is a fleet that never comes back. The library has its own
+// byte-level gate underneath (PublishBundle returns written=false for an
+// identical document), so a reconnect of an unchanged fleet costs one render
+// and no broker writes.
 func (c *Coordinator) maybePublishDiscovery(
 	ctx context.Context,
 	points []process.Point,
@@ -169,7 +167,7 @@ func (c *Coordinator) maybePublishDiscovery(
 
 // buildBundles renders every device document. It publishes nothing and judges
 // nothing — the two refusals live in [Coordinator.bundlesPublishable], which
-// runs after the tombstones have been applied (F-C).
+// runs after the tombstones have been applied.
 func (c *Coordinator) buildBundles(
 	rt *publisher.Runtime,
 	points []process.Point,
@@ -204,10 +202,8 @@ func (c *Coordinator) buildBundles(
 //
 //   - discovery.Validate is Home Assistant's own schemas. A blocking issue
 //     means HA discards the document without a line in its log, so publishing
-//     it would trade a working fleet for silence. (Measured at step 4: all 31
-//     bundles carrying all 264 components validate clean, which is why this
-//     gate has never fired here. It is the gate, not the measurement, that
-//     makes that safe to rely on.)
+//     it would trade a working fleet for silence. (Every bundle of the pinned
+//     scenarios validates clean: TestEveryPublishedBundleValidates.)
 //   - The broker's advertised Maximum Packet Size, see [Coordinator.bundleFits].
 //
 // It runs on the TOMBSTONED document, which is the one that goes on the wire.
@@ -216,14 +212,13 @@ func (c *Coordinator) buildBundles(
 // on a document the daemon never publishes. bundleFits exists precisely because
 // a size miss happens AFTER the retraction; bundleValidates has the same
 // exposure and a worse failure (Home Assistant discards the document silently),
-// so both are taken on the published shape (F-C).
+// so both are taken on the published shape.
 //
 // One refused device withholds THE WHOLE BATCH, not just itself, and nothing at
 // all is published: the caller returns before publishBundles. That is the safer
 // of the two designs — a half-migrated fleet is the one state with no owner —
-// and it is what the code does, which the comment here used to contradict
-// (F-E). Every refused device is logged, not just the first, so one loud line
-// per device survives the batch decision.
+// and it is what the code does. Every refused device is logged, not just the
+// first, so one loud line per device survives the batch decision.
 func (c *Coordinator) bundlesPublishable(bundles []hass.Bundle) bool {
 	allOK := true
 	for _, b := range bundles {
@@ -299,9 +294,8 @@ func withheldKeys(ct *discovery.Containment) []string {
 // nothing. The guard can therefore only ever prevent a publish that would
 // genuinely have failed.
 //
-// Measured for this bridge: 31 documents across the twelve pinned scenarios,
-// the largest 13 951 bytes of payload on a 71-byte topic — see
-// TestBundleDocumentsFitCommonBrokerLimits.
+// TestBundleDocumentsFitCommonBrokerLimits measures this bridge's documents: the
+// largest of the pinned scenarios makes a packet of about 25 KB.
 func (c *Coordinator) bundleFits(b hass.Bundle) bool {
 	if c.deps.BrokerMaxPacketSize == nil {
 		return true
@@ -344,16 +338,14 @@ func (c *Coordinator) bundleFits(b hass.Bundle) bool {
 // reached the socket.
 //
 // The claim set is keyed by the topics the SWEEP inspects, which are the
-// four-segment PER-ENTITY ones — not the device-document topics. That was F-B:
-// the set used to hold document topics only, while [Coordinator.sweepReport]
-// looks each inspected config up by publisher.LegacyTopicByUniqueID, so the
-// claimed branch could never match, `Claimed` was structurally 0 and the "the
-// claim set is exactly the batch just published" sentence that ARMS the sweep
-// was untrue of the batch half. publisher.SupersededTopics renders exactly the
-// per-entity topics a document replaces — including the tombstoned components',
-// whose unique_id it takes from Bundle.Tombstones — so the set now names what
-// the sweep actually asks about. The document topic is kept in it as well: it
-// costs nothing and it is what rt.Declared() also carries.
+// four-segment PER-ENTITY ones — not the device-document topics.
+// [Coordinator.sweepReport] looks each inspected config up by
+// publisher.LegacyTopicByUniqueID, so a set of document topics alone would
+// never match. publisher.SupersededTopics renders exactly the per-entity topics
+// a document replaces — including the tombstoned components', whose unique_id
+// it takes from Bundle.Tombstones — so the set names what the sweep actually
+// asks about. The document topic is kept in it as well: it costs nothing and it
+// is what rt.Declared() also carries.
 //
 // It names every document of this batch INCLUDING one whose publish failed, so
 // a transient broker error can never make the sweep clear a config this daemon
@@ -405,9 +397,9 @@ func (c *Coordinator) publishBundles(
 // a component with no platform or a unique_id outside this bridge's namespace,
 // a payload the ownership predicate declines and an already-tombstoned entry
 // all simply do not become prior state, and the publish proceeds exactly as it
-// would have without this step. That qualified form is the reason a read-back
-// is acceptable in front of the one publish that cannot be undone: on every
-// failure direction the failure mode is the behaviour of not having it.
+// would have without the read-back. That qualified form is the reason a
+// read-back is acceptable in front of the one publish that cannot be undone: on
+// every failure direction the failure mode is the behaviour of not having it.
 //
 // The proviso is not decoration — it is the one way the claim can break, and it
 // broke. A document topic whose node id is a COMPILE-TIME LITERAL is written by
@@ -416,14 +408,14 @@ func (c *Coordinator) publishBundles(
 // sibling's schedule switches marked removed and its per-entity configs
 // retracted. Two things close it, independently — the scheduler's topic segment
 // is no longer claimed, so the payload predicate declines the document, and
-// Owns above declines the node id outright (F-A).
+// Owns above declines the node id outright.
 //
 // What the proviso still covers rather than excludes: two instances on the same
 // ONECTA account with different LOCAL_MODE or characteristics.yaml claim the
 // same device ids LEGITIMATELY, and a shrunken component set there is
 // indistinguishable from this instance's own configuration change — the case
 // the tombstone exists for. No predicate separates them; an instance identifier
-// does (F14, step 3(c)). It is pinned, not fixed:
+// would, and this bridge has none. It is pinned, not fixed:
 // TestTwoInstancesOnOneAccountStillOverwriteEachOther.
 func (c *Coordinator) loadPriorComponents(ctx context.Context, rt *publisher.Runtime) {
 	c.mu.Lock()
@@ -443,12 +435,12 @@ func (c *Coordinator) loadPriorComponents(ctx context.Context, rt *publisher.Run
 		Owns: func(t publisher.ConfigTopic) bool {
 			// The scheduler's node id is a compile-time literal, so EVERY
 			// instance of this bridge writes this one document topic and no
-			// payload found there can be attributed (F-A). Declining it here
-			// is the second of two independent closures — [hass.Discovery]
-			// already declines it, because the scheduler's topic segment is
-			// not a claimed device segment — and it is stated twice on purpose:
-			// the cost of getting this wrong is a sibling's live switches
-			// deleted from Home Assistant's entity registry.
+			// payload found there can be attributed. Declining it here is the
+			// second of two independent closures — [hass.Discovery] already
+			// declines it, because the scheduler's topic segment is not a
+			// claimed device segment — and it is stated twice on purpose: the
+			// cost of getting this wrong is a sibling's live switches deleted
+			// from Home Assistant's entity registry.
 			//
 			// ObjectID is empty on the four-level `<prefix>/device/<node>/config`,
 			// the only document topic this daemon writes. Since go-hamqtt v0.42.0
@@ -460,8 +452,8 @@ func (c *Coordinator) loadPriorComponents(ctx context.Context, rt *publisher.Run
 		Inspect: func(t publisher.ConfigTopic, body []byte) {
 			// The payload predicate, not the topic: a sibling instance's
 			// document sits on a topic this one cannot distinguish from its
-			// own (F14), and tombstoning from a sibling's component set would
-			// delete entities this instance never published.
+			// own, and tombstoning from a sibling's component set would delete
+			// entities this instance never published.
 			if !c.deps.HASS.BundleIsOwnConfig(body) {
 				return
 			}
@@ -533,18 +525,15 @@ func (c *Coordinator) recordPublished(b hass.Bundle) {
 // sweepOrphans retracts this instance's own retained PER-ENTITY discovery
 // configs that the device documents did not supersede.
 //
-// Armed, as of this step, and the arming is what step 5 could not do. Its
-// argument then was arithmetic: the runtime published no config at all, so its
-// claim set was empty and any acting pass would have judged this bridge's whole
-// retained fleet an orphan. Now the documents go out through that same runtime,
-// so the claim set is exactly the PER-ENTITY configs the batch just published
-// supersedes, plus the document topics, plus what the runtime still declares —
-// established, not assumed, by the allSent guard above, by
+// A sweep with an empty claim set would judge this bridge's whole retained
+// fleet an orphan. The documents go out through the same runtime, so the claim
+// set is exactly the PER-ENTITY configs the batch just published supersedes,
+// plus the document topics, plus what the runtime still declares — established,
+// not assumed, by the allSent guard above, by
 // TestTheSweepIsArmedOnlyOverAPopulatedClaimSet and, for the batch half, by
-// TestTheClaimedBranchIsReachedByARealMigration. That last one is F-B: the set
-// used to be keyed by document topics while the sweep looks configs up by their
-// per-entity topic, so the batch half of this sentence was false and `Claimed`
-// was structurally 0 (see [Coordinator.publishBundles]).
+// TestTheClaimedBranchIsReachedByARealMigration. The set is keyed by the
+// per-entity topic because that is what the sweep looks configs up by (see
+// [Coordinator.publishBundles]).
 //
 // What it actually clears after the migration: a per-entity config for an
 // entity that no longer exists anywhere. publisher.SupersededTopics retracts
@@ -555,10 +544,9 @@ func (c *Coordinator) recordPublished(b hass.Bundle) {
 //
 //   - It does not use SweepResult.Unclaimed, now or ever. That list is
 //     topic-only, and every string publisher.ConfigTopic offers is byte-
-//     identical between two go-daikin2mqtt instances seeing one ONECTA device
-//     (F14). Acting on it would delete a sibling's fleet — it is the
-//     composition that cleared 29 live configs in a sibling repo. The verdict
-//     is taken in Inspect, against the retained PAYLOAD, and nothing else.
+//     identical between two go-daikin2mqtt instances seeing one ONECTA device.
+//     Acting on it would delete a sibling's fleet. The verdict is taken in
+//     Inspect, against the retained PAYLOAD, and nothing else.
 //   - It does not claim device documents ([OwnsConfigTopic] declines them), so
 //     it can never retract a bundle — a sibling's or its own.
 //   - It does not run at all unless every document of the batch was PUBLISHED,

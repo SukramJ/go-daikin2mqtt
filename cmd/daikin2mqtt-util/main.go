@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Command daikin2mqtt-util is the diagnostic / auth helper CLI. It drives
 // the OAuth2 flow and inspects the ONECTA cloud (device dumps, datapoint

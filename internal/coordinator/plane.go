@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -19,8 +19,8 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/layout"
 )
 
-// ADR 0070 phase 8 step 5: the go-hamqtt publisher runtime this daemon's state,
-// availability and command planes go out through.
+// The go-hamqtt publisher runtime this daemon's state, availability and command
+// planes go out through.
 //
 // Everything the composition root has to get right about the library is stated
 // here, once, so that main and the tests configure the same daemon. The three
@@ -29,13 +29,12 @@ import (
 // StateQoS, StatePulseQoS, CommandQoS and DiscoveryQoS are the delivery
 // guarantees of this bridge, stated in the library's vocabulary.
 //
-// They are constants rather than inline literals because of the trap F9 of the
-// phase 8 measurement records: publisher.QoS's zero value is QoSUnset and most
-// runtime fields in that package resolve it to **QoS 1**. An omitted QoS field
-// is therefore not "keep what we had", it is a silent change of the whole
-// surface. QoSAtMostOnce is 0x80, deliberately outside the wire's 0-2 range,
-// precisely so that "unset" and "deliberately at most once" cannot be written
-// the same way.
+// They are constants rather than inline literals because of a trap:
+// publisher.QoS's zero value is QoSUnset and most runtime fields in that
+// package resolve it to **QoS 1**. An omitted QoS field is therefore not "keep
+// what we had", it is a silent change of the whole surface. QoSAtMostOnce is
+// 0x80, deliberately outside the wire's 0-2 range, precisely so that "unset"
+// and "deliberately at most once" cannot be written the same way.
 const (
 	// StateQoS is publisher.StateConfig.QoS — every status item, at QoS 0 as
 	// mqtt-smarthome 2.0 §4 asks.
@@ -63,36 +62,34 @@ const (
 	CommandQoS = publisher.QoSAtLeastOnce
 	// DiscoveryQoS is publisher.Config.QoS — the retained device documents, the
 	// `<name>/connected` level, the Last Will it is paired with, and the
-	// sweep's snapshot window. Unchanged from what all fifteen of this daemon's
-	// transport calls passed before the library planes existed.
+	// sweep's snapshot window. Unchanged from what this daemon's transport
+	// calls passed before the library planes existed.
 	DiscoveryQoS = publisher.QoSAtMostOnce
 )
 
 // RuntimeFactory builds a fresh publisher.Runtime over an already-wired
 // transport.
 //
-// A factory rather than an instance, and that is the whole point (go-mtec2mqtt
-// PR #54, F1). A publisher.Runtime remembers three things — which per-entity
-// config topics it has superseded, what it has declared, and what it has
-// announced — and all three are statements about A BROKER, while the memo is
-// per-process. At QoS 0 a "successful" publish is a statement about one
-// connection. After a reconnect the old memo says the retractions have already
-// been applied, so a republish skips them and publishes the document anyway:
-// Home Assistant then sees a bundle while the per-entity configs are still
-// retained and refuses it with one WARNING line and no entities.
+// A factory rather than an instance, and that is the whole point. A
+// publisher.Runtime remembers three things — which per-entity config topics it
+// has superseded, what it has declared, and what it has announced — and all
+// three are statements about A BROKER, while the memo is per-process. At QoS 0
+// a "successful" publish is a statement about one connection. After a reconnect
+// the old memo says the retractions have already been applied, so a republish
+// skips them and publishes the document anyway: Home Assistant then sees a
+// bundle while the per-entity configs are still retained and refuses it with
+// one WARNING line and no entities.
 //
 // Rebuilding the whole runtime on every (re)connect fixes the class rather than
 // the three fields, so a field the library adds later is covered the day it is
-// added. Step 5 publishes no bundle and supersedes nothing — this is the
-// plumbing built so that step 6 cannot make that mistake.
+// added.
 type RuntimeFactory func() *publisher.Runtime
 
 // RuntimeConfig is the one publisher.Config literal this daemon has.
 //
 // One function because a second copy is how a composition root and its tests
-// end up configuring different daemons — go-mtec2mqtt found exactly that with a
-// mutation: dropping LegacyEntityTopics from its main package was caught by
-// nothing, because every fixture carried its own copy.
+// end up configuring different daemons and a field dropped in one of them goes
+// unnoticed.
 func RuntimeConfig(cfg *config.Config, logger *slog.Logger) publisher.Config {
 	return publisher.Config{
 		Prefix: cfg.HASSBaseTopic,
@@ -169,15 +166,15 @@ func NewCommandRouter(tr publisher.Transport, logger *slog.Logger) *publisher.Co
 // offers before the payload is read:
 //
 //   - the four-segment per-entity form only — not a bundle, and not the
-//     five-segment node-id form this bridge has never published (F5, measured
-//     264 of 264 at step 4);
+//     five-segment node-id form this bridge has never published
+//     (TestConfigTopicForm);
 //   - a platform this daemon actually emits, of Home Assistant's 32;
 //   - an object id — which in this form IS the unique_id — inside the compile-
 //     time `daikin_` namespace.
 //
 // It is deliberately NOT the whole answer. Every string it can see is
 // byte-identical between two go-daikin2mqtt instances that see one ONECTA
-// device (F14), so a predicate over the topic alone cannot tell this instance's
+// device, so a predicate over the topic alone cannot tell this instance's
 // retained configs from a sibling's. hass.Discovery.IsOwnConfig is the second,
 // decisive predicate and it reads the payload; the sweep applies it in Inspect.
 //
@@ -212,19 +209,18 @@ var publishedPlatforms = map[string]bool{
 //
 // publisher.Config.LegacyEntityTopics REPLACES the library's default rather
 // than extending it, and the default — the five-segment
-// publisher.LegacyTopicWithNodeID — reproduces 0 of this bridge's 264 retained
-// config topics (measured at step 4, against 264 of 264 for
-// publisher.LegacyTopicByUniqueID). A runtime that omits the field therefore
+// publisher.LegacyTopicWithNodeID — reproduces none of this bridge's retained
+// config topics (publisher.LegacyTopicByUniqueID reproduces all of them,
+// TestHamqttLegacyTopicForm). A runtime that omits the field therefore
 // publishes every device document while every per-entity config it conflicts
 // with is still retained, and Home Assistant refuses the document with one
 // WARNING line and no entities. Nothing on the wire, and nothing in this
 // daemon's log, says why.
 //
-// This is go-mtec2mqtt's worst mutation finding, copied deliberately: dropping
-// the field at the composition root was caught by NOTHING there, because the
-// daemon and every fixture each spelled the config out and the fixtures still
-// had it. The want side is DERIVED from RuntimeConfig rather than written out
-// again, so there is no second literal to drift.
+// Dropping the field at the composition root alone would be caught by no test
+// whose fixture spells the config out itself, which is why the check runs in
+// the daemon. The want side is DERIVED from RuntimeConfig rather than written
+// out again, so there is no second literal to drift.
 func checkLegacyForms(rt *publisher.Runtime) {
 	if rt == nil {
 		return

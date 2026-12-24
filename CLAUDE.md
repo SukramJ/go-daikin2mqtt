@@ -16,7 +16,7 @@ Two binaries: `daikin2mqtt` (the daemon) and `daikin2mqtt-util` (auth/diagnostic
 ```bash
 make build            # both binaries → bin/  (ldflags inject version/commit/date)
 make test             # full suite with -race
-make check            # the pre-commit/pre-push gate: vet + fmt-check + lint + test
+make check            # the local gate (no hook runs it): vet + fmt-check + lint + test
 make lint             # golangci-lint (config in .golangci.yaml; version "2", many linters)
 make fmt              # gofumpt + goimports, in place
 make run              # build daemon + run against ./config.yaml
@@ -30,7 +30,17 @@ go test ./internal/coordinator/
 go run ./cmd/daikin2mqtt-util devices --mock altherma-air-to-water-wlan
 ```
 
-Go ≥ 1.27, `CGO_ENABLED=0`. Minimal deps (`golang.org/x/sync`, `yaml.v3`) — keep it that way.
+Go ≥ 1.27, `CGO_ENABLED=0`. Few deps: `golang.org/x/sync`, `yaml.v3` and the owner's own modules
+(go-bridgeui, go-ha-catalog, go-hamqtt, go-mqtt) — keep it that way.
+
+## Heads and sources
+
+- A file opens with the MIT head naming "The go-daikin2mqtt Authors" (`AUTHORS`); a file with a
+  portion of another work names that work on the same line. Rules: `docs/provenance.md`.
+- `go test ./script/headercheck` checks the heads, `THIRD-PARTY-NOTICES.md` and that comments carry
+  no numbers of working papers; its lists are the `.tsv` files beside it.
+- What a comment or page says about ONECTA, the Faikin firmware or Home Assistant names its source,
+  or says that it is not verified. Comments are in own words; another project is described, not judged.
 
 ## Workflow gotchas
 
@@ -69,7 +79,7 @@ Implementation defaults to Opus.
 | --- | --- |
 | **Coordination** of a slice: starting agents, integrating, guards, pull requests, status | **Opus**, in a fresh session per slice (the state is in the notes and the memory, never in a long context) |
 | **Planning and decisions:** the slice plan; the decision briefs for the owner, design reviews and audits; *which* guard gets built and its bite line; the verdict where the ONECTA documentation, a recorded response, Faikin, go-hamqtt and openccu-loom's ADRs contradict each other | **Fable**, as a targeted agent |
-| **Reading the reference and judging:** what the ONECTA cloud API does (its documentation, a recorded response), what Faikin does, what Home Assistant discovery expects through go-hamqtt at its tag, what the topic layout (mqtt-smarthome 2.0, openccu-loom ADR 0083) requires, and what this repo's own code does (who calls, who consumes) — for `notes/`, `changelog.md` and every comment or docstring that names a consumer or an ONECTA API, Faikin or Home Assistant discovery behaviour; the adversarial read of the `hunt` agent | **Fable** gives the verdict with the lines as a short fact note; **Opus** writes the entry or the comment in the file's form; **Fable** reads the finished text once against its note. Every reference statement comes from Fable |
+| **Reading the reference and judging:** what the ONECTA cloud API does (its documentation, a recorded response), what Faikin does, what Home Assistant discovery expects through go-hamqtt at its tag, what the topic layout (mqtt-smarthome 2.0, openccu-loom ADR 0083) requires, and what this repo's own code does (who calls, who consumes) — for `changelog.md` and every comment or docstring that names a consumer or an ONECTA API, Faikin or Home Assistant discovery behaviour; the adversarial read of the `hunt` agent | **Fable** gives the verdict with the lines as a short fact note; **Opus** writes the entry or the comment in the file's form; **Fable** reads the finished text once against its note. Every reference statement comes from Fable |
 | **Implementation**, also on the security paths — OAuth2/PKCE and the token store (`internal/daikin/auth/`), the MQTT TLS and credential settings — and the other paths [Sub-Agent Delegation](#sub-agent-delegation) keeps out of an agent's hands (the MQTT topic layout, the discovery payloads); a characteristic in `characteristics.yaml`, a discovery field; tests; changelog and docs; rebases and merge conflicts | **Opus** (the `impl` default; also what fast mode runs on) — with the Fable read of the next row before it merges where it touches one of those paths or mirrors a reference |
 | **Review** of a slice's pull request | **Opus** does the code review — correctness, concurrency, error paths, tests, the fixed report shape. **Fable** reads on top, bounded: behaviour against the ONECTA documentation, a recorded response, Faikin and go-hamqtt at its tag, the paths of the row above, and every finding of high or medium severity for confirmation before it reaches an implementer |
 | **Citations** | **Opus** checks every range (the file, the lines, the construct the sentence names). **Fable** reads every citation that is the reason for behaviour ("as ONECTA returns", "as Faikin does", "as ADR 0083"), every doubtful one and a sample of the rest |
@@ -159,8 +169,8 @@ doubling.
 - **Delegate first reads.** A source tree's inventory (go-hamqtt, go-mqtt, openccu-loom's ADRs, this repo)
   is a `sweep` or Sonnet read written to the scratchpad with `file:line`
   for every fact; the owner spot-checks the load-bearing lines and verifies
-  every fact about the ONECTA cloud API, Faikin or Home Assistant discovery before it enters a brief or
-  `notes/`, `changelog.md` or a comment that names a consumer — the agent's result is a map, never a citation.
+  every fact about the ONECTA cloud API, Faikin or Home Assistant discovery before it enters a brief,
+  `changelog.md` or a comment that names a consumer — the agent's result is a map, never a citation.
 - **Logs by their summary.** The gate (`make check` (vet, fmt-check, lint, race tests)) runs in the
   background with a summary file (one line per gate, `FAIL`/`ok` lines
   only); read the summary, and open a log only on failure, with `grep` for
@@ -255,16 +265,16 @@ Load config → load catalog → build `auth.TokenSource` → `client.Client` �
   rejected or failed set is logged at warn with topic and payload (`rejectWrite`). The
   climate fan/swing/preset label → token reversal lives in `climate.go` (`canonicalAux`).
 
-### Cloud client — four ONECTA quirks in one place (`internal/daikin/client/client.go`)
-1. **Single global `cloudLock` mutex** — ONECTA allows only one in-flight request; every GET
-   and PATCH serializes through it.
-2. **Scan-ignore window** — after a PATCH the cloud returns stale data for ~`SCAN_IGNORE`s, so
+### Cloud client — one place for what the cloud needs (`internal/daikin/client/client.go`)
+1. **Single global `cloudLock` mutex** — every GET and PATCH serializes through it, one request
+   at a time (whether ONECTA would accept more is not verified).
+2. **Scan-ignore window** — after a PATCH a GET may still return the old values, so for `SCAN_IGNORE` seconds
    `GetDevices` returns `ErrScanIgnore` during that window and the poll is skipped.
 3. **Rate-limit accounting** — parses `X-RateLimit-*` headers; HTTP 429 → `ErrRateLimited`
    and is **not** a circuit-breaker fault.
 4. **Retry + circuit breaker** — GETs retry 3× with exponential backoff + jitter on net/5xx;
-   a breaker opens after repeated 5xx. 401/429/auth errors never trip the breaker. A 401
-   triggers one token refresh + retry.
+   a breaker opens after repeated network errors and 5xx, on GETs and PATCHes.
+   401/429/auth errors never trip the breaker. A 401 triggers one token refresh + retry.
 
 ### Auth (`internal/daikin/auth/`)
 OAuth2 Authorization-Code + **PKCE**. `callback.go` runs a temporary HTTP server for the
@@ -290,18 +300,19 @@ objects `{value, unit, minValue, maxValue, stepValue, settable}`, substituting `
 the live `operationMode`); and **energy** (sums `consumptionData[...]` arrays into
 daily/weekly/monthly totals). Live min/max/step from the wrapper feed HA `number` entities.
 
-### HA discovery (`internal/hass/discovery.go` + `climate.go`)
-Retained configs at `<baseTopic>/<platform>/<unique_id>/config`. Devices are grouped; gateway
+### HA discovery (`internal/hass/`, `internal/coordinator/bundle.go`)
+One retained document per HA device at `<baseTopic>/device/<node id>/config`, rendered through
+go-hamqtt (`RenderBundles`, `RenderScheduleBundles`). Devices are grouped; gateway
 and outdoor units become sub-devices (`via_device`). The combined **climate** entity replaces
 the individual power/mode/setpoint controls. Each entity also advertises a `json_attributes_topic`;
 the coordinator publishes `{"data_source":"cloud"|"local"}` there (`publishDataSources`/`dataSource`)
 so HA shows whether a value came from the ONECTA cloud or the local Faikin path. Static device
 identity (model, serial, sw/firmware version, MAC) lives in the HA `device` object (from
-`deviceInfos`), **not** as separate sensors. **Orphan cleanup:** `Discovery.Publish` returns the set
-of config topics it published; `reconcileOrphans` then collects the retained configs under the
-discovery prefix and clears this daemon's own (`IsOwnConfig`: `daikin_…` uid + state topic under our
-root) that are no longer published — so entities removed/moved/renamed across versions don't linger
-in HA. Other integrations' configs are never touched.
+`deviceInfos`), **not** as separate sensors. **Cleanup:** an entity that
+leaves a document is marked removed in it (`ApplyTombstones`), and `sweepOrphans` clears this
+daemon's own retained per-entity configs of 0.11 and earlier (`IsOwnConfig`: `daikin_…` uid + every
+topic under our root and a polled device) that no document supersedes. Other integrations' configs
+are never touched. `Discovery.Publish` renders the per-entity form for the goldens only.
 
 **Entity-ID invariant (do not break):** `unique_id` and `default_entity_id` are English and
 language-independent. `default_entity_id` is built by `entityObjectID(deviceName, topic)` =
@@ -422,8 +433,8 @@ switchable from HA. Full rationale in `docs/schedule-design.md`.
   entries like the refresh button). The switch item
   `<name>/set/scheduler/<id>/enabled` fits the one `<name>/set/+/+/+` filter, so
   `handleWrite` just branches on the reserved item `scheduler` — no second
-  subscription. Schedule configs join the published set, so orphan reconcile clears a
-  deleted schedule.
+  subscription. A schedule deleted while the daemon runs is marked removed in the scheduler's
+  document.
 - **Slugs are frozen.** A schedule's id is derived from its name once at creation (same
   transliteration as `hass.slugify`: `ä→a`, not `ae`) and never changes again — renaming
   edits only `name`, so `switch.daikin_schedule_<slug>` survives it. `main` imports
@@ -451,7 +462,7 @@ climate builder and the schedule sensor state theirs). The set path still accept
 (`CodeForLabel` / `canonicalAux`).
 
 ### MQTT (`sukramj.dev/go-mqtt`, `sukramj.dev/go-mqtt/protocol`)
-A **custom pure-Go MQTT 3.1.1 implementation** (no paho/library), extracted into the shared
+The owner's pure-Go MQTT client (5.0 by default, 3.1.1 supported), extracted into the shared
 `go-mqtt` module (formerly a locally duplicated `internal/mqtt`): packet codec in `protocol/`,
 TCP adapter, and a `Lifecycle` wrapper that auto-reconnects with backoff and re-fires
 `OnConnect` (used to re-announce `connected`, `info` and the cached status). Narrow

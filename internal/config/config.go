@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package config holds the daemon's runtime settings.
 //
@@ -120,17 +120,17 @@ type Config struct {
 	TokenStorePath string `yaml:"TOKEN_STORE_PATH"`
 
 	// --- Polling / rate limiting (seconds) ---
-	// RefreshDayInterval / RefreshNightInterval are the poll intervals used
-	// during day / night hours respectively (the cloud API is rate limited,
-	// so polling is deliberately slow and time-of-day aware).
-	RefreshDayInterval   int `yaml:"REFRESH_DAY_INTERVAL"`
-	RefreshNightInterval int `yaml:"REFRESH_NIGHT_INTERVAL"`
 	// DayStartHour / DayEndHour bound the "day" window [start, end) in local
-	// hours (0..24). Outside the window the night interval applies.
+	// hours (0..24).
 	DayStartHour int `yaml:"DAY_START_HOUR"`
 	DayEndHour   int `yaml:"DAY_END_HOUR"`
-	// ScanIgnore is how long after a PATCH the daemon skips GETs, because
-	// the cloud returns stale data for a short window after a write.
+	// RefreshDayInterval is the time between two polls inside that window,
+	// RefreshNightInterval outside it. How the defaults fit ONECTA's daily
+	// limit is worked out at [DefaultRefreshDayInterval].
+	RefreshNightInterval int `yaml:"REFRESH_NIGHT_INTERVAL"`
+	RefreshDayInterval   int `yaml:"REFRESH_DAY_INTERVAL"`
+	// ScanIgnore is the pause between a write and the next poll, see
+	// [DefaultScanIgnore].
 	ScanIgnore int `yaml:"SCAN_IGNORE"`
 
 	// --- MQTT ---
@@ -163,7 +163,7 @@ type Config struct {
 	MQTTTopic string `yaml:"MQTT_TOPIC"`
 	// MQTTClientID is the client identifier presented in CONNECT. A broker
 	// MUST disconnect an existing session when a second client presents the
-	// same identifier (MQTT 3.1.1 §3.1.3.2 / 5.0 §3.1.4), so two daemons on
+	// same identifier (MQTT 3.1.1 §3.1.4 / 5.0 §3.1.4), so two daemons on
 	// one broker — two ONECTA accounts, a staging instance, a migration
 	// overlap — kick each other in a loop unless they differ here. Empty
 	// defaults to [DefaultMQTTClientID], which is what this daemon used
@@ -227,7 +227,7 @@ type Config struct {
 	// name in the path. Retained only so existing configs don't fail to load.
 	LocalFaikinPrefix string `yaml:"LOCAL_FAIKIN_PREFIX"`
 	// LocalDeviceMap maps an ONECTA device ID to the Faikin host name that
-	// controls it (e.g. "cfcbab3e-…": "Klima GA"). Only mapped devices can be
+	// controls it (e.g. "00000000-…": "Klima GA"). Only mapped devices can be
 	// driven locally; unmapped devices stay cloud-only even in local mode.
 	LocalDeviceMap DeviceMap `yaml:"LOCAL_DEVICE_MAP"`
 

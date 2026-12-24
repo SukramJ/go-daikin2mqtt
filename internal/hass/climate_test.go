@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package hass
 
@@ -163,8 +163,8 @@ func TestSubDevicesDedupBySerial(t *testing.T) {
 		}
 	}
 	infos := map[string]DeviceInfo{
-		"dev-1": {Gateway: &SubDevice{Model: "BRP069C4x", SerialNumber: "GW1", MAC: "b0:65:3a:5c:cf:56"}, Outdoor: &SubDevice{Model: "3MXM52", SerialNumber: "OD1"}},
-		"dev-2": {Gateway: &SubDevice{Model: "BRP069C4x", SerialNumber: "GW1", MAC: "b0:65:3a:5c:cf:56"}, Outdoor: &SubDevice{Model: "3MXM52", SerialNumber: "OD1"}},
+		"dev-1": {Gateway: &SubDevice{Model: "BRP069C4x", SerialNumber: "GW1", MAC: "02:00:5e:00:00:56"}, Outdoor: &SubDevice{Model: "3MXM52", SerialNumber: "OD1"}},
+		"dev-2": {Gateway: &SubDevice{Model: "BRP069C4x", SerialNumber: "GW1", MAC: "02:00:5e:00:00:56"}, Outdoor: &SubDevice{Model: "3MXM52", SerialNumber: "OD1"}},
 	}
 
 	pub := &capturePub{}

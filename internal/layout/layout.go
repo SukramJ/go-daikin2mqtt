@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package layout composes every MQTT topic this bridge publishes to or
 // subscribes to, so the string exists in exactly one place.
@@ -7,13 +7,12 @@
 // # Why this package exists
 //
 // The state topic used to be composed in twelve separate fmt.Sprintf
-// expressions across four packages, and nothing compared them — the cloud
-// poll, the Faikin read path, the weekly scheduler, the composite climate's
-// five synthetic slots and the discovery payloads that name all of them. A
-// drift in any one leaves entities pointing at a topic nobody writes:
-// permanently `unknown` in Home Assistant, nothing in the log. That is F3 of
-// the ADR 0070 phase 8 measurement, and TestStateTopicBuildersAgree in
-// internal/coordinator is the pin that catches it.
+// expressions across four packages, and nothing compared them — the cloud poll,
+// the Faikin read path, the weekly scheduler, the composite climate's five
+// synthetic slots and the discovery payloads that name all of them. A drift in
+// any one leaves entities pointing at a topic nobody writes: permanently
+// `unknown` in Home Assistant, nothing in the log. TestStateTopicBuildersAgree
+// in internal/coordinator is the pin that catches it.
 //
 // # The grammar
 //
@@ -29,8 +28,9 @@
 //	<name>/info, <name>/maintenance/…                        instance topics
 //
 // The function sits at the second level instead of the old `/state` and
-// `/set` suffixes, so every item is three levels below it and one wildcard
-// filter, `<name>/set/+/+/+`, covers every command this bridge advertises.
+// `/set` suffixes, so every command item is three levels below it and one
+// wildcard filter, `<name>/set/+/+/+`, covers every command this bridge
+// advertises.
 //
 // [Legacy] is the 0.13 layout, kept for exactly two readers: the start-up
 // sweep that clears what an older release left retained, which must match the

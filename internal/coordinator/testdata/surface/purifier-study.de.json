@@ -1,0 +1,451 @@
+{
+  "scenario": "purifier-study.de",
+  "messages": [
+    {
+      "topic": "daikin/connected",
+      "qos": 0,
+      "retain": true,
+      "text": "1"
+    },
+    {
+      "topic": "daikin/connected",
+      "qos": 0,
+      "retain": true,
+      "text": "2"
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/air_purification_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "autoFan"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/air_purification_mode/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/climate/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/error_code",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "00"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/error_code/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/error_state",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": false
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/error_state/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/holiday_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": false
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/holiday_mode/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/power",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": false
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/power/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/room_humidity",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 39
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/room_humidity/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/room_temperature",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 22
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/climateControl/room_temperature/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/gateway/gateway_ip_address",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "192.0.2.41"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/gateway/gateway_ip_address/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a003/online",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": true
+      }
+    },
+    {
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a003_error_state/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "binary_sensor.arbeitszimmer_error_state",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a003"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-AIR-9",
+          "model_id": "demo-purifier",
+          "name": "Arbeitszimmer",
+          "sw_version": "AIR-3.2"
+        },
+        "device_class": "problem",
+        "entity_category": "diagnostic",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/error_state/attributes",
+        "name": "Fehler",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "payload_off": "false",
+        "payload_on": "true",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/error_state/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a003_error_state"
+      }
+    },
+    {
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a003_holiday_mode/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "binary_sensor.arbeitszimmer_holiday_mode",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a003"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-AIR-9",
+          "model_id": "demo-purifier",
+          "name": "Arbeitszimmer",
+          "sw_version": "AIR-3.2"
+        },
+        "entity_category": "diagnostic",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/holiday_mode/attributes",
+        "name": "Urlaubsmodus",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "payload_off": "false",
+        "payload_on": "true",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/holiday_mode/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a003_holiday_mode"
+      }
+    },
+    {
+      "topic": "homeassistant/select/daikin_00000000-0000-4000-8000-00000000a003_air_purification_mode/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/air_purification_mode/set",
+        "default_entity_id": "select.arbeitszimmer_air_purification_mode",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a003"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-AIR-9",
+          "model_id": "demo-purifier",
+          "name": "Arbeitszimmer",
+          "sw_version": "AIR-3.2"
+        },
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/air_purification_mode/attributes",
+        "name": "Luftreinigungsmodus",
+        "options": [
+          "Manueller Lüfter",
+          "Automatischer Lüfter",
+          "Eco",
+          "Anti-Pollen",
+          "Umluft"
+        ],
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/air_purification_mode/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a003_air_purification_mode"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a003_error_code/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.arbeitszimmer_error_code",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a003"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-AIR-9",
+          "model_id": "demo-purifier",
+          "name": "Arbeitszimmer",
+          "sw_version": "AIR-3.2"
+        },
+        "entity_category": "diagnostic",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/error_code/attributes",
+        "name": "Fehlercode",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/error_code/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a003_error_code"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a003_gateway_ip_address/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.arbeitszimmer_gateway_ip_address",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a003"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-AIR-9",
+          "model_id": "demo-purifier",
+          "name": "Arbeitszimmer",
+          "sw_version": "AIR-3.2"
+        },
+        "entity_category": "diagnostic",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a003/gateway/gateway_ip_address/attributes",
+        "name": "Gateway-IP-Adresse",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a003/gateway/gateway_ip_address/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a003_gateway_ip_address"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a003_room_humidity/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.arbeitszimmer_room_humidity",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a003"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-AIR-9",
+          "model_id": "demo-purifier",
+          "name": "Arbeitszimmer",
+          "sw_version": "AIR-3.2"
+        },
+        "device_class": "humidity",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/room_humidity/attributes",
+        "name": "Raumfeuchte",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "measurement",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/room_humidity/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a003_room_humidity",
+        "unit_of_measurement": "%"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a003_room_temperature/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.arbeitszimmer_room_temperature",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a003"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-AIR-9",
+          "model_id": "demo-purifier",
+          "name": "Arbeitszimmer",
+          "sw_version": "AIR-3.2"
+        },
+        "device_class": "temperature",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/room_temperature/attributes",
+        "name": "Raumtemperatur",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "measurement",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/room_temperature/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a003_room_temperature",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "topic": "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a003_power/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/power/set",
+        "default_entity_id": "switch.arbeitszimmer_power",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a003"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-AIR-9",
+          "model_id": "demo-purifier",
+          "name": "Arbeitszimmer",
+          "sw_version": "AIR-3.2"
+        },
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/power/attributes",
+        "name": "Betrieb",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "payload_off": "off",
+        "payload_on": "on",
+        "state_off": "off",
+        "state_on": "on",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a003/climateControl/power/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a003_power"
+      }
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package client implements the ONECTA Cloud HTTP transport used to read
-// gateway devices and patch their characteristics. It encapsulates the
-// quirks of the Daikin ONECTA cloud API: a global cloud lock that allows
-// only one in-flight request, a post-write "scan ignore" window during
-// which the cloud returns stale data, rate-limit accounting, GET retries
-// with exponential backoff and jitter, and a circuit breaker that trips on
-// server/network errors (but not on rate limiting).
+// gateway devices and patch their characteristics. It holds what this bridge
+// does to be a careful client of a rate-limited API: a global cloud lock that
+// allows only one in-flight request, a post-write "scan ignore" window during
+// which a GET may still return the values from before the write, rate-limit
+// accounting, GET retries with exponential backoff and jitter, and a circuit
+// breaker that trips on server/network errors (but not on rate limiting).
 package client
 
 import (
@@ -41,7 +41,7 @@ const (
 var (
 	// ErrScanIgnore is returned by [Client.GetDevices] when a read is
 	// attempted within the scan-ignore window after a successful PATCH,
-	// because the cloud would return stale data.
+	// because the cloud may still return the old values.
 	ErrScanIgnore = errors.New("client: scan ignore window active")
 	// ErrRateLimited is returned when the cloud responds with HTTP 429.
 	ErrRateLimited = errors.New("client: rate limited")
@@ -113,9 +113,9 @@ const (
 	stateHalfOpen
 )
 
-// Client is a thread-safe ONECTA cloud transport. The cloud only tolerates
-// a single in-flight request, so every request is serialized through a
-// mutex.
+// Client is a thread-safe ONECTA cloud transport. Every request is serialized
+// through a mutex, so at most one is in flight; whether the cloud would accept
+// more is not verified.
 type Client struct {
 	baseURL    string
 	tokens     TokenProvider
@@ -253,9 +253,8 @@ func (c *Client) GetDevices(ctx context.Context) (json.RawMessage, error) {
 			// Rate limiting is not a circuit-breaker failure.
 			return nil, fmt.Errorf("%w: GET gateway-devices", ErrRateLimited)
 		case status == http.StatusUnauthorized:
-			// A 401 can mean the cached token was invalidated server-side
-			// (Daikin rotates refresh tokens). Force a refresh and retry once;
-			// not a circuit-breaker failure.
+			// A 401 can mean the cached token was invalidated server-side.
+			// Force a refresh and retry once; not a circuit-breaker failure.
 			if !refreshedOn401 {
 				refreshedOn401 = true
 				c.invalidateToken()

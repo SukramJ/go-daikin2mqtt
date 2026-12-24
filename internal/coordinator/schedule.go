@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -36,9 +36,9 @@ const (
 	// the outdoor unit instead of one per indoor unit.
 	OutdoorScheduleStateTopic = "outdoor_schedule_state"
 	OutdoorScheduleNextTopic  = "outdoor_schedule_next_change"
-	// ScheduleEnabledTopic is the per-schedule enable switch's leaf segment.
-	// It is an alias of layout.EnabledTopic: internal/hass composed the same
-	// topic from a bare "enabled" literal, and nothing compared the two (F3).
+	// ScheduleEnabledTopic is the per-schedule enable switch's leaf segment. It
+	// is an alias of layout.EnabledTopic: internal/hass composed the same topic
+	// from a bare "enabled" literal, and nothing compared the two.
 	ScheduleEnabledTopic = layout.EnabledTopic
 	// scheduleIdleValue is the catalog enum value used when no block applies.
 	scheduleIdleValue = "idle"

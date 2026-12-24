@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package model
 
@@ -28,8 +28,8 @@ func findMP(d Device, mpType string) (ManagementPoint, bool) {
 	return ManagementPoint{}, false
 }
 
-func TestParseDevices_FixedFanMode(t *testing.T) {
-	devices, err := ParseDevices(loadFixture(t, "climate_fixedfanmode.json"))
+func TestParseDevices_Split(t *testing.T) {
+	devices, err := ParseDevices(loadFixture(t, "split.json"))
 	if err != nil {
 		t.Fatalf("ParseDevices: %v", err)
 	}
@@ -38,11 +38,11 @@ func TestParseDevices_FixedFanMode(t *testing.T) {
 	}
 
 	dev := devices[0]
-	if dev.ID != "6f944461-08cb-4fee-979c-710ff66cea77" {
+	if dev.ID != "00000000-0000-4000-8000-00000000a001" {
 		t.Errorf("device ID = %q", dev.ID)
 	}
-	if dev.Model != "dx4" {
-		t.Errorf("device Model = %q, want dx4", dev.Model)
+	if dev.Model != "demo-split" {
+		t.Errorf("device Model = %q, want demo-split", dev.Model)
 	}
 	if len(dev.Raw) == 0 {
 		t.Error("device Raw is empty")
@@ -84,10 +84,10 @@ func TestParseDevices_FixedFanMode(t *testing.T) {
 		t.Error("onOffMode should not be an object")
 	}
 
-	// operationMode value should be "heating".
+	// operationMode value should be "dry".
 	op := cc.Characteristics["operationMode"]
-	if s, ok := op.String(); !ok || s != "heating" {
-		t.Errorf("operationMode = %q, %v; want heating", s, ok)
+	if s, ok := op.String(); !ok || s != "dry" {
+		t.Errorf("operationMode = %q, %v; want dry", s, ok)
 	}
 
 	// sensoryData is a nested object; roomTemperature lives inside it.
@@ -110,8 +110,8 @@ func TestParseDevices_FixedFanMode(t *testing.T) {
 	if err := json.Unmarshal(sensory.Value, &sd); err != nil {
 		t.Fatalf("decode sensoryData.value: %v", err)
 	}
-	if sd.RoomTemperature.Value != 19 {
-		t.Errorf("roomTemperature = %v, want 19", sd.RoomTemperature.Value)
+	if sd.RoomTemperature.Value != 23.5 {
+		t.Errorf("roomTemperature = %v, want 23.5", sd.RoomTemperature.Value)
 	}
 }
 
@@ -120,16 +120,16 @@ func TestParseDevices_Altherma_MultiDeviceAndHotWater(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ParseDevices: %v", err)
 	}
-	if len(devices) != 5 {
-		t.Fatalf("expected 5 devices, got %d", len(devices))
+	if len(devices) != 2 {
+		t.Fatalf("expected 2 devices, got %d", len(devices))
 	}
 
 	dev := devices[0]
-	if dev.ID != "1ece521b-5401-4a42-acce-6f76fba246aa" {
+	if dev.ID != "00000000-0000-4000-8000-00000000b001" {
 		t.Errorf("device[0] ID = %q", dev.ID)
 	}
-	if dev.Model != "Altherma" {
-		t.Errorf("device[0] Model = %q, want Altherma", dev.Model)
+	if dev.Model != "demo-heatpump" {
+		t.Errorf("device[0] Model = %q, want demo-heatpump", dev.Model)
 	}
 
 	// Hot water tank: onOffMode "on" plus a nested temperatureControl.
@@ -166,8 +166,8 @@ func TestParseDevices_Altherma_MultiDeviceAndHotWater(t *testing.T) {
 	if err := json.Unmarshal(sensory.Value, &sd); err != nil {
 		t.Fatalf("decode sensoryData: %v", err)
 	}
-	if sd.RoomTemperature.Value != 21 {
-		t.Errorf("roomTemperature = %v, want 21", sd.RoomTemperature.Value)
+	if sd.RoomTemperature.Value != 18.5 {
+		t.Errorf("roomTemperature = %v, want 18.5", sd.RoomTemperature.Value)
 	}
 }
 

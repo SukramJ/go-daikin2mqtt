@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package web
 
@@ -341,7 +341,7 @@ func TestSchedulePreviewRequiresDevice(t *testing.T) {
 
 func TestSchedulePreviewConflicts(t *testing.T) {
 	groups := func() map[string][]string {
-		return map[string][]string{"0J723746": {"dev-bed", "dev-living"}}
+		return map[string][]string{"ODU0000000009": {"dev-bed", "dev-living"}}
 	}
 	srv, _ := scheduleServer(t, groups)
 
@@ -366,7 +366,7 @@ func TestSchedulePreviewConflicts(t *testing.T) {
 		t.Fatal("want a mode conflict between the two devices of one outdoor unit")
 	}
 	c := prev.Conflicts[0]
-	if c.Group != "0J723746" || len(c.Heating) != 1 || len(c.Cooling) != 1 {
+	if c.Group != "ODU0000000009" || len(c.Heating) != 1 || len(c.Cooling) != 1 {
 		t.Errorf("conflict = %+v", c)
 	}
 	if c.From != "23:00" {
@@ -428,7 +428,7 @@ func newOutdoorSchedule(name, serial string) schedule.Schedule {
 
 func TestSchedulesListOffersOutdoorUnits(t *testing.T) {
 	groups := func() map[string][]string {
-		return map[string][]string{"0J723746": {"dev-b", "dev-a"}}
+		return map[string][]string{"ODU0000000009": {"dev-b", "dev-a"}}
 	}
 	srv, _ := scheduleServer(t, groups)
 
@@ -441,7 +441,7 @@ func TestSchedulesListOffersOutdoorUnits(t *testing.T) {
 		t.Fatalf("outdoor units = %+v, want 1", list.Outdoor)
 	}
 	u := list.Outdoor[0]
-	if u.Serial != "0J723746" || u.Key != "outdoor:0J723746" {
+	if u.Serial != "ODU0000000009" || u.Key != "outdoor:ODU0000000009" {
 		t.Errorf("unit = %+v", u)
 	}
 	// Members are sorted so the UI order is stable across polls.
@@ -461,12 +461,12 @@ func TestSchedulesListOffersOutdoorUnits(t *testing.T) {
 
 func TestOutdoorScheduleCRUD(t *testing.T) {
 	groups := func() map[string][]string {
-		return map[string][]string{"0J723746": {"dev-a", "dev-b"}}
+		return map[string][]string{"ODU0000000009": {"dev-a", "dev-b"}}
 	}
 	srv, eng := scheduleServer(t, groups)
 
 	w := do(t, srv, http.MethodPost, "/api/schedules",
-		scheduleWrite{Schedule: newOutdoorSchedule("Nachtruhe", "0J723746")})
+		scheduleWrite{Schedule: newOutdoorSchedule("Nachtruhe", "ODU0000000009")})
 	if w.Code != http.StatusCreated {
 		t.Fatalf("POST = %d (%s), want 201", w.Code, w.Body)
 	}
@@ -474,7 +474,7 @@ func TestOutdoorScheduleCRUD(t *testing.T) {
 	if got.Kind() != schedule.TypeOutdoor {
 		t.Errorf("type = %q, want outdoor", got.Type)
 	}
-	if got.Targets[0].OutdoorSerial != "0J723746" {
+	if got.Targets[0].OutdoorSerial != "ODU0000000009" {
 		t.Errorf("target = %+v", got.Targets[0])
 	}
 	if got.Blocks[0].Action.OutdoorSilent == nil || !*got.Blocks[0].Action.OutdoorSilent {
@@ -482,7 +482,7 @@ func TestOutdoorScheduleCRUD(t *testing.T) {
 	}
 
 	// The preview resolves it under the outdoor key.
-	w = do(t, srv, http.MethodGet, "/api/schedules/preview?target=outdoor:0J723746", nil)
+	w = do(t, srv, http.MethodGet, "/api/schedules/preview?target=outdoor:ODU0000000009", nil)
 	if w.Code != http.StatusOK {
 		t.Fatalf("preview = %d (%s)", w.Code, w.Body)
 	}
@@ -508,7 +508,7 @@ func TestOutdoorScheduleCRUD(t *testing.T) {
 
 func TestOutdoorScheduleRejectsIndoorFields(t *testing.T) {
 	srv, _ := scheduleServer(t, nil)
-	bad := newOutdoorSchedule("Kaputt", "0J723746")
+	bad := newOutdoorSchedule("Kaputt", "ODU0000000009")
 	bad.Blocks[0].Action.Power = schedule.PowerOn
 	bad.Blocks[0].Action.HVACMode = schedule.ModeHeat
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package faikin
 
@@ -7,9 +7,9 @@ import (
 	"testing"
 )
 
-// realState is a verbatim `state/Klima SZ` payload captured from a live
-// Faikout module (revk firmware, app "Faikout").
-const realState = `{"ts":"2026-06-19T10:37:06Z","id":"1020BA304320","app":"Faikout","version":"158decaf","online":true,"power":true,"target":22.50,"actarget":22.50,"temp":21.00,"hum":66.00,"achome":21.00,"outside":28.00,"liquid":13.00,"demand":100,"energy":772600,"energyheat":71000,"energycool":117300,"consumption":0,"fanfreq":0.0,"comp":19,"mode":"cool","fan":"auto","streamer":false,"quiet":false,"econo":true,"comfort":false,"powerful":false,"sensor":false,"swing":"off","preset":"eco","autoe":true}`
+// realState is a `state/<host>` payload in the form a Faikout module (revk
+// firmware, app "Faikout") sends it, with an invented module id.
+const realState = `{"ts":"2026-06-19T10:37:06Z","id":"020000000031","app":"Faikout","version":"158decaf","online":true,"power":true,"target":22.50,"actarget":22.50,"temp":21.00,"hum":66.00,"achome":21.00,"outside":28.00,"liquid":13.00,"demand":100,"energy":772600,"energyheat":71000,"energycool":117300,"consumption":0,"fanfreq":0.0,"comp":19,"mode":"cool","fan":"auto","streamer":false,"quiet":false,"econo":true,"comfort":false,"powerful":false,"sensor":false,"swing":"off","preset":"eco","autoe":true}`
 
 func TestParseState(t *testing.T) {
 	s, err := ParseState("Klima SZ", []byte(realState))
@@ -81,9 +81,9 @@ func TestTopics(t *testing.T) {
 	}
 }
 
-// osHeartbeat is a verbatim OS/heartbeat document Faikin interleaves on
+// osHeartbeat is an OS/heartbeat document as Faikin interleaves it on
 // state/<host> — it carries no AC fields and must not be treated as state.
-const osHeartbeat = `{"ts":"2026-06-19T15:00:00Z","id":"1020BA304320","up":true,"uptime":332961,"mqtt-up":16744,"mem":87788,"spi":2086892,"rssi":-54}`
+const osHeartbeat = `{"ts":"2026-06-19T15:00:00Z","id":"020000000031","up":true,"uptime":332961,"mqtt-up":16744,"mem":87788,"spi":2086892,"rssi":-54}`
 
 func TestParseStateSkipsOSHeartbeat(t *testing.T) {
 	s, err := ParseState("Klima GA", []byte(osHeartbeat))

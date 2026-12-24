@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -25,13 +25,13 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/version"
 )
 
-// The device-bundle pin (ADR 0070 phase 8 step 6).
+// The device-bundle pin.
 //
 // A NEW artefact, alongside the twelve per-entity goldens and never instead of
-// them: the claim this step makes is a statement about the RELATIONSHIP between
-// the two forms, and it is only checkable while both exist. The per-entity
-// goldens are now the retraction contract (see buildSurface); these are what
-// goes on the wire.
+// them: what an upgrade from 0.11 rests on is the RELATIONSHIP between the two
+// forms, and it is only checkable while both exist. The per-entity goldens are
+// now the retraction contract (see buildSurface); these are what goes on the
+// wire.
 //
 // Topic and payload are pinned together, because they fail differently and both
 // in silence: a wrong topic publishes a perfectly valid document where Home
@@ -57,18 +57,18 @@ const goldenBundleSW = "0.0.0-golden"
 // held outside testdata so a regenerated golden cannot silently re-bless a
 // changed document set. -update-bundle-golden never writes this map.
 var bundleDigests = map[string]string{
-	"air-to-air-dx4.en":             "9ff2f9d006a1331133d8182bbcdec40c0f3a286bc9594564d249ae060423dfbf",
-	"air-to-air-dx4.de":             "69b1f387544527259ac3148d237691ccb4278423bbfbb6718ea4ca0e21950394",
-	"airpurifier.en":                "99098199d246f778203d8224f5b5956d3e6f0817ec467ecb5c3e52af87d1d897",
-	"airpurifier.de":                "67de2dac00f3697d6cda29ec17fb495f077d5452246273a447e1e68c691c8ff0",
-	"altherma-air-to-water-wlan.en": "3e5dcd46cfebda6afcbc9a52a555a73953e56e0d4a38470d0e24ded8922643e0",
-	"altherma-air-to-water-wlan.de": "216294b4bc1202daf36a53b5307d461db784804dc43431fe26223629ac27aabf",
-	"d2cnd-gas-boiler.en":           "56b6a2a06d5f08debc497b331b360670f4b358f57f50249c87e8c66b0857343e",
-	"d2cnd-gas-boiler.de":           "198617146d495f3f769b8f4d8b36f398c505a0e06f4d626dce36cc6c884309b6",
-	"multisplit.en":                 "228c6861a199b976e56eca5a19d825c26c4c47dbc8769772b5e8d11ad1397c26",
-	"multisplit.de":                 "9d40e73e478dce3dc602620e4494f45ed16b90ca421c2e31204af2b915263e97",
-	"multisplit.local.en":           "d97390b0af8bcbbd957925587b2965dd2d8ebc02c359473b581e4c7a62aba53f",
-	"multisplit.scheduler.en":       "0ebf5cb99511b00a7fa3e5642e3afc76e9c8aad9f63a672b6b1c3f7f177a910b",
+	"split-bedroom.en":        "b00af2ee7316c5eff579ea8efa2a57b215a67349269005fa6c5e073c77eb9e3b",
+	"split-bedroom.de":        "53f95cdc449bc1ede429fe4fe10805fe4ee52a710d2e6b7eeeda9633b142af8b",
+	"purifier-study.en":       "25edf7577bc74c55188b8beb5c9ea9be58c0ce4a764fc7bc5a28f56ed438f77f",
+	"purifier-study.de":       "d2bfbe3e53d2daa02de4f61554cf57e7603df4e6500f40490d37358b3a2c4e89",
+	"heatpump-tank.en":        "361ee84c8e7326c3a48064fb218391a0c9b0a29a8c8211dcc84b61e65c6bcefe",
+	"heatpump-tank.de":        "d148980e0f9a7bda0d97a32f8214cb0475b81b6bfac149b0d4253baab27cbc2a",
+	"boiler-basement.en":      "ea869099cad6ad4bb9adfe828ea5b240ba46c0edc0d33cd53b8e82d4fa7ff42c",
+	"boiler-basement.de":      "c316db88413e82f39567996a1a89db42c35b0506d8605812a8430da037d3bf99",
+	"multisplit.en":           "7b7f868ebc569b99cdfd7d2d95d164a0651f38b6a17e1c7811dada0607ea431c",
+	"multisplit.de":           "b60c3c32fd9970153bac7308a4569c97f9512f3ac50e1f769b0f39315b57bb15",
+	"multisplit.local.en":     "ac05eebc0cb6cac091c92a9487b029224d67e65d4cb0f693776eb808cc4f90c1",
+	"multisplit.scheduler.en": "58989f84d2675ebb6eb1742ffc68f4b628fbfa04c78d7b84822cf45f37de5252",
 }
 
 // bundleDoc is one scenario's device documents.
@@ -180,13 +180,12 @@ func TestDeviceBundleGolden(t *testing.T) {
 // The two sides come from genuinely different places: the want side is the
 // pinned golden FILE, the got side is the library rendering the model. Nothing
 // compares them but this test, which is exactly the shape — a value spelled
-// twice with nothing comparing the spellings — that let go-mtec2mqtt's
-// composition root drop its legacy topic form unnoticed.
+// twice with nothing comparing the spellings — in which a composition root can
+// drop its legacy topic form unnoticed.
 func TestTheRetractionCoversTheWholePinnedFleet(t *testing.T) {
 	t.Parallel()
 	// atomic, not a plain int: the subtests are parallel, and a package-level
-	// or closure counter written from several of them is the CI-only failure
-	// step 5 shipped and -race caught on all three runners.
+	// or closure counter written from several of them is a data race.
 	var total atomic.Int64
 	for _, sc := range surfaceScenarios() {
 		t.Run(sc.name, func(t *testing.T) {
@@ -278,9 +277,8 @@ func TestTheRuledOutLegacyFormsRetractNothing(t *testing.T) {
 // this build's version rather than the golden's placeholder.
 //
 // discovery.Validate makes origin.name a BLOCKING issue on a device document
-// (and only advisory on a per-entity config), so this is also where F12 of the
-// phase 8 measurement lands — deliberately here and not inside step 4's
-// byte-equality proof, where it would have been a 264-row payload addition.
+// (and only advisory on a per-entity config), so the block is checked here and
+// not on the per-entity form.
 func TestBundleOriginIsWiredFromTheBuildVersion(t *testing.T) {
 	t.Parallel()
 	got := hass.BundleOrigin(version.Version)
@@ -330,8 +328,8 @@ func TestEveryPublishedBundleValidates(t *testing.T) {
 	t.Logf("validated %d device documents carrying %d components", documents, components)
 }
 
-// TestBundleDocumentsFitCommonBrokerLimits is the measurement behind
-// Coordinator.bundleFits, taken rather than assumed.
+// TestBundleDocumentsFitCommonBrokerLimits records the document sizes behind
+// Coordinator.bundleFits.
 //
 // The preflight matters because go-mqtt refuses an oversized packet from its
 // own write path — after publisher.Runtime.PublishBundle has already superseded

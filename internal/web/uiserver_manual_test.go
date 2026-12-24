@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package web
 
@@ -50,7 +50,7 @@ func (fixtureCloud) GetDevices(context.Context) (json.RawMessage, error) {
         {
           "embeddedId": "outdoorUnit",
           "managementPointType": "outdoorUnit",
-          "serialNumber": {"value": "0J723746"},
+          "serialNumber": {"value": "ODU0000000009"},
           "modelInfo": {"value": "3MXM68A"}
         }
       ]
@@ -129,7 +129,7 @@ func TestManualUIServer(t *testing.T) {
 		},
 		{
 			ID: "nachtruhe", Name: "Nachtruhe", Type: schedule.TypeOutdoor, Enabled: true, Priority: 0,
-			Targets: []schedule.Target{{OutdoorSerial: "0J723746"}},
+			Targets: []schedule.Target{{OutdoorSerial: "ODU0000000009"}},
 			Blocks: []schedule.Block{
 				{
 					ID: "b1", Label: "leise", Days: []string{"mon", "tue", "wed", "thu", "fri", "sat", "sun"},
@@ -176,7 +176,7 @@ func TestManualUIServer(t *testing.T) {
 		Catalog:  cat,
 		Schedule: eng,
 		Groups: func() map[string][]string {
-			return map[string][]string{"0J723746": {"dev-sz", "dev-wz", "dev-ga"}}
+			return map[string][]string{"ODU0000000009": {"dev-sz", "dev-wz", "dev-ga"}}
 		},
 		Logger: slog.New(slog.DiscardHandler),
 	})

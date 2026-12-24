@@ -1,0 +1,20 @@
+# path	work	reason
+*.md	-	a page has no head
+.gitattributes	-	a list of patterns
+AUTHORS	-	the list the heads name
+LICENSE	-	the licence text
+go.mod	-	written by the go command
+go.sum	-	written by the go command
+script/headercheck/*.tsv	-	a list a check reads
+.gitignore	-	a list of patterns
+.dockerignore	-	a list of patterns
+.claude/	-	configuration of a tool
+*.png	-	an image, made for this project
+internal/coordinator/testdata/bundle/	-	JSON has no comments: the device documents the daemon publishes, written by TestDeviceBundleGolden with -update-bundle-golden
+internal/coordinator/testdata/surface/	-	JSON has no comments: the published surface, written by TestPublishedSurfaceGolden with -update-surface-golden
+internal/coordinator/testdata/identity/	-	JSON has no comments: the Home Assistant identities release 0.13.0 renders for the scenarios
+internal/coordinator/testdata/two-rooms-one-outdoor.json	-	JSON has no comments: a device document made up for the tests, two indoor units on one outdoor unit
+internal/daikin/model/testdata/	-	JSON has no comments: device documents made up for the tests
+internal/process/testdata/	-	JSON has no comments: device documents made up for the tests
+internal/web/assets/tools-i18n/	-	JSON has no comments: the labels of the tools page
+internal/web/i18n/	-	JSON has no comments: the labels of the dashboard

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package hass
 
@@ -166,11 +166,9 @@ type pubMsg struct {
 // point and returns, in discovery order, the groups that qualify for a
 // composite climate entity.
 //
-// Split out from [Discovery.climateEntities] at ADR 0070 phase 8 step 4 so the
-// library rendering path decides which management points become a composite
-// from the SAME code rather than from a second copy of the rule — which is F3
-// in a different plane. It is a pure extraction: no rule, no order and no byte
-// changed, which the twelve pinned scenario goldens and their digests hold.
+// A function of its own so that the library rendering path decides which
+// management points become a composite from the SAME code as
+// [Discovery.climateEntities] rather than from a second copy of the rule.
 func climateEligibleGroups(points []process.Point) []*climateGroup {
 	groups := map[string]*climateGroup{}
 	var order []string
@@ -252,7 +250,7 @@ func (d *Discovery) buildClimate(g *climateGroup, info DeviceInfo, ci ClimateInf
 	// swing_mode, swing_h_mode, preset_mode) are backed by no catalogue entry
 	// and no register, so they are the slots most likely to drift from the
 	// coordinator's publish path — they have no shared process.Point to keep
-	// them honest. They go through the same layout (F3).
+	// them honest. They go through the same layout.
 	aux := func(suffix string) layout.LegacySlot {
 		return d.legacy.Slot(g.deviceID, g.embeddedID, suffix)
 	}

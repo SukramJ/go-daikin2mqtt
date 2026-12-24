@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -18,24 +18,24 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/version"
 )
 
-// F-A — a sibling instance's LIVE schedule switches were tombstoned and their
-// per-entity configs retracted.
+// A sibling instance's LIVE schedule switches must neither be tombstoned nor
+// have their per-entity configs retracted.
 //
-// The mechanism, in three constants none of which is derived from anything an
-// operator sets:
+// How that can happen, in three constants none of which is derived from
+// anything an operator sets:
 //
 //   - layout.SchedulerDeviceID is the literal "scheduler", so every instance
 //     writes its schedule state under <root>/scheduler/…;
 //   - hass.SchedulerNodeID is the literal "daikin_scheduler", so every instance
 //     writes ONE device document at homeassistant/device/daikin_scheduler/config;
-//   - claimedDeviceSegments used to add "scheduler" to every instance's claim
-//     set, which made both of the above resolve as "ours".
+//   - a claim set that contains "scheduler" makes both of the above resolve as
+//     "ours", which is why claimedDeviceSegments leaves it out.
 //
-// So BundleIsOwnConfig accepted the other instance's document (root matches,
-// segment claimed, unique_ids in the daikin_ namespace, named > 0), its live
-// switches became this instance's tombstone prior state and were marked
-// removed, and the sweep then classed its per-entity configs as this instance's
-// own unclaimed orphans and retracted them. In Home Assistant the entities are
+// With it, BundleIsOwnConfig accepts the other instance's document (root
+// matches, segment claimed, unique_ids in the daikin_ namespace, named > 0),
+// its live switches become this instance's tombstone prior state and are marked
+// removed, and the sweep then classes its per-entity configs as this instance's
+// own unclaimed orphans and retracts them. In Home Assistant the entities are
 // REMOVED FROM THE ENTITY REGISTRY: gone from dashboards and automations, area,
 // rename and icon lost. The sibling restores them the next time its own
 // discovery signature moves or it reconnects — and then does the same back. A
@@ -91,9 +91,10 @@ func waitForSweep(t *testing.T, c *Coordinator) {
 	c.reconcileGate.Unlock()
 }
 
-// TestASiblingsLiveScheduleSwitchesSurviveAMigration is F-A, driven through the
-// real coordinator: PublishOnline plus a poll, over a broker pre-seeded with
-// the other instance's retained document and per-entity configs.
+// TestASiblingsLiveScheduleSwitchesSurviveAMigration drives two instances
+// through the real coordinator: PublishOnline plus a poll, over a broker
+// pre-seeded with the other instance's retained document and per-entity
+// configs.
 //
 // Both halves are asserted, because either alone passes over a half-fixed
 // build: the sibling's components must not be tombstoned into this instance's
@@ -208,15 +209,15 @@ func TestTheSchedulerNodeIDIsTheOneTheRendererProduces(t *testing.T) {
 	}
 }
 
-// TestASiblingsScheduleConfigIsNeverSwept is the sweep half of F-A, isolated
-// from the tombstone half so a regression in either is attributable.
+// TestASiblingsScheduleConfigIsNeverSwept is the sweep half of the shared
+// scheduler segment, isolated from the tombstone half so a regression in either
+// is attributable.
 //
 // The sweep's verdict is taken on the payload, and the payload of a schedule
 // switch names only <root>/scheduler/… topics plus the bridge-level
-// availability topic — which F18 deliberately excludes because it is not
+// availability topic — which the predicate excludes because it is not
 // instance-specific. With the scheduler segment claimed, what remained was the
-// daikin_ namespace, which every installation shares: exactly F18's shape, for
-// the last two configs it did not cover.
+// daikin_ namespace, which every installation shares.
 func TestASiblingsScheduleConfigIsNeverSwept(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -241,8 +242,9 @@ func TestASiblingsScheduleConfigIsNeverSwept(t *testing.T) {
 	}
 }
 
-// TestTwoInstancesOnOneAccountStillOverwriteEachOther is F14 proper, pinned
-// rather than fixed — and the qualified half of the read-back's safety claim.
+// TestTwoInstancesOnOneAccountStillOverwriteEachOther pins what happens when
+// two instances share one account; it is pinned rather than fixed — and the
+// qualified half of the read-back's safety claim.
 //
 // Two instances on the SAME ONECTA account with different LOCAL_MODE or
 // characteristics.yaml resolve the same device ids and claim them both
@@ -251,12 +253,12 @@ func TestASiblingsScheduleConfigIsNeverSwept(t *testing.T) {
 // larger one's document back, diffs it, and tombstones components the other
 // instance is really publishing.
 //
-// This is NOT F-A. F-A was a false claim over a compile-time literal and is
-// closed. This is a true claim over a genuinely shared device, and it is
+// This is not the scheduler case above, a false claim over a compile-time
+// literal. This is a true claim over a genuinely shared device, and it is
 // indistinguishable from the case the tombstone exists for: a component that
 // disappears because LOCAL_MODE was turned off looks exactly the same whether
 // the operator turned it off here or never turned it on in a sibling. Only an
-// instance identifier separates them — ADR 0070 step 3(c), still open.
+// instance identifier would separate them, and this bridge has none.
 //
 // So it is asserted as it behaves, loudly, so that a future instance identifier
 // has a test to flip rather than a surprise to discover. changelog.md and
@@ -285,13 +287,13 @@ func TestTwoInstancesOnOneAccountStillOverwriteEachOther(t *testing.T) {
 		t.Skip("two instances on one account no longer collide — an instance identifier has landed; " +
 			"update this test and the operator note in changelog.md")
 	}
-	t.Logf("KNOWN AND DOCUMENTED (F14): a second instance on the same ONECTA account with a smaller "+
+	t.Logf("KNOWN AND DOCUMENTED: a second instance on the same ONECTA account with a smaller "+
 		"component set tombstones %q, which the first instance really publishes. No predicate can "+
-		"separate the two; an instance identifier (step 3(c)) can.", victim)
+		"separate the two; an instance identifier could.", victim)
 }
 
-// TestADeletedScheduleIsStillRemovedWithinOneProcess is the half of F-A's fix
-// that must NOT have been given up.
+// TestADeletedScheduleIsStillRemovedWithinOneProcess pins what not claiming the
+// scheduler segment must NOT cost.
 //
 // Not claiming the scheduler segment costs the broker read-back and the sweep
 // their view of schedule switches. The in-process memo keeps its view, and that

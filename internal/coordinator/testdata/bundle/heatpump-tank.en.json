@@ -1,28 +1,28 @@
 {
-  "scenario": "altherma-air-to-water-wlan.en",
+  "scenario": "heatpump-tank.en",
   "documents": [
     {
-      "topic": "homeassistant/device/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c/config",
+      "topic": "homeassistant/device/daikin_00000000-0000-4000-8000-00000000a004/config",
       "superseded": [
-        "homeassistant/binary_sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_error_state/config",
-        "homeassistant/binary_sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_holiday_mode/config",
-        "homeassistant/button/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_refresh/config",
-        "homeassistant/climate/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_climate/config",
-        "homeassistant/number/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_temperature_setpoint/config",
-        "homeassistant/number/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_leaving_water_offset/config",
-        "homeassistant/sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_cooling_energy_daily/config",
-        "homeassistant/sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_cooling_energy_monthly/config",
-        "homeassistant/sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_cooling_energy_weekly/config",
-        "homeassistant/sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_setpoint_mode/config",
-        "homeassistant/sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_tank_temperature/config",
-        "homeassistant/sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_heating_energy_daily/config",
-        "homeassistant/sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_heating_energy_monthly/config",
-        "homeassistant/sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_heating_energy_weekly/config",
-        "homeassistant/sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_outdoor_temperature/config",
-        "homeassistant/sensor/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_room_temperature/config",
-        "homeassistant/switch/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_power/config",
-        "homeassistant/switch/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_powerful_mode/config",
-        "homeassistant/switch/daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_powerful_mode/config"
+        "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a004_dhw_error_state/config",
+        "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a004_holiday_mode/config",
+        "homeassistant/button/daikin_00000000-0000-4000-8000-00000000a004_refresh/config",
+        "homeassistant/climate/daikin_00000000-0000-4000-8000-00000000a004_climate/config",
+        "homeassistant/number/daikin_00000000-0000-4000-8000-00000000a004_dhw_temperature_setpoint/config",
+        "homeassistant/number/daikin_00000000-0000-4000-8000-00000000a004_leaving_water_offset/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a004_cooling_energy_daily/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a004_cooling_energy_monthly/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a004_cooling_energy_weekly/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a004_dhw_setpoint_mode/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a004_dhw_tank_temperature/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a004_heating_energy_daily/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a004_heating_energy_monthly/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a004_heating_energy_weekly/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a004_outdoor_temperature/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a004_room_temperature/config",
+        "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a004_dhw_power/config",
+        "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a004_dhw_powerful_mode/config",
+        "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a004_powerful_mode/config"
       ],
       "document": {
         "components": {
@@ -37,21 +37,21 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
             "current_temperature_template": "{{ value_json.val }}",
-            "current_temperature_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/room_temperature",
-            "default_entity_id": "climate.my_mock_a2w_hp_thermostat",
+            "current_temperature_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/room_temperature",
+            "default_entity_id": "climate.heizkreis_eg_thermostat",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/climate/attributes",
-            "max_temp": 30,
-            "min_temp": 20,
-            "mode_command_topic": "daikin/set/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/hvac_mode",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/climate/attributes",
+            "max_temp": 50,
+            "min_temp": 25,
+            "mode_command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/1/hvac_mode",
             "mode_state_template": "{{ value_json.val }}",
-            "mode_state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/hvac_mode",
+            "mode_state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/hvac_mode",
             "modes": [
               "off",
               "heat",
@@ -62,16 +62,16 @@
             ],
             "name": "Thermostat",
             "platform": "climate",
-            "preset_mode_command_topic": "daikin/set/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/preset_mode",
-            "preset_mode_state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/preset_mode",
+            "preset_mode_command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/1/preset_mode",
+            "preset_mode_state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/preset_mode",
             "preset_mode_value_template": "{{ value_json.val }}",
             "preset_modes": [
               "boost"
             ],
-            "temperature_command_topic": "daikin/set/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/leaving_water_setpoint",
+            "temperature_command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/1/leaving_water_setpoint",
             "temperature_state_template": "{{ value_json.val }}",
-            "temperature_state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/leaving_water_setpoint",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_climate"
+            "temperature_state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/leaving_water_setpoint",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_climate"
           },
           "cooling_energy_daily": {
             "availability": [
@@ -84,20 +84,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2w_hp_cooling_energy_daily",
+            "default_entity_id": "sensor.heizkreis_eg_cooling_energy_daily",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/cooling_energy_daily/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/cooling_energy_daily/attributes",
             "name": "Cooling energy today",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/cooling_energy_daily",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_cooling_energy_daily",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/cooling_energy_daily",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_cooling_energy_daily",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -112,20 +112,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2w_hp_cooling_energy_monthly",
+            "default_entity_id": "sensor.heizkreis_eg_cooling_energy_monthly",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/cooling_energy_monthly/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/cooling_energy_monthly/attributes",
             "name": "Cooling energy this month",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/cooling_energy_monthly",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_cooling_energy_monthly",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/cooling_energy_monthly",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_cooling_energy_monthly",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -140,20 +140,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2w_hp_cooling_energy_weekly",
+            "default_entity_id": "sensor.heizkreis_eg_cooling_energy_weekly",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/cooling_energy_weekly/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/cooling_energy_weekly/attributes",
             "name": "Cooling energy this week",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/cooling_energy_weekly",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_cooling_energy_weekly",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/cooling_energy_weekly",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_cooling_energy_weekly",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -168,22 +168,22 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "binary_sensor.my_mock_a2w_hp_dhw_error_state",
+            "default_entity_id": "binary_sensor.heizkreis_eg_dhw_error_state",
             "device_class": "problem",
             "entity_category": "diagnostic",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_error_state/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_error_state/attributes",
             "name": "Domestic hot water error",
             "payload_off": "false",
             "payload_on": "true",
             "platform": "binary_sensor",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_error_state",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_error_state",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_error_state",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_dhw_error_state",
             "value_template": "{{ value_json.val | lower }}"
           },
           "dhw_power": {
@@ -197,21 +197,21 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "command_topic": "daikin/set/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_power",
-            "default_entity_id": "switch.my_mock_a2w_hp_dhw_power",
+            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/2/dhw_power",
+            "default_entity_id": "switch.heizkreis_eg_dhw_power",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_power/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_power/attributes",
             "name": "Domestic hot water",
             "payload_off": "false",
             "payload_on": "true",
             "platform": "switch",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_power",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_power",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_power",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_dhw_power",
             "value_template": "{{ value_json.val | lower }}"
           },
           "dhw_powerful_mode": {
@@ -225,21 +225,21 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "command_topic": "daikin/set/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_powerful_mode",
-            "default_entity_id": "switch.my_mock_a2w_hp_dhw_powerful_mode",
+            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/2/dhw_powerful_mode",
+            "default_entity_id": "switch.heizkreis_eg_dhw_powerful_mode",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_powerful_mode/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_powerful_mode/attributes",
             "name": "Domestic hot water powerful mode",
             "payload_off": "false",
             "payload_on": "true",
             "platform": "switch",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_powerful_mode",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_powerful_mode",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_powerful_mode",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_dhw_powerful_mode",
             "value_template": "{{ value_json.val | lower }}"
           },
           "dhw_setpoint_mode": {
@@ -253,19 +253,19 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2w_hp_dhw_setpoint_mode",
+            "default_entity_id": "sensor.heizkreis_eg_dhw_setpoint_mode",
             "entity_category": "diagnostic",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_setpoint_mode/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_setpoint_mode/attributes",
             "name": "Domestic hot water setpoint mode",
             "platform": "sensor",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_setpoint_mode",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_setpoint_mode",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_setpoint_mode",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_dhw_setpoint_mode",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
           "dhw_tank_temperature": {
@@ -279,20 +279,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2w_hp_dhw_tank_temperature",
+            "default_entity_id": "sensor.heizkreis_eg_dhw_tank_temperature",
             "device_class": "temperature",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_tank_temperature/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_tank_temperature/attributes",
             "name": "Tank temperature",
             "platform": "sensor",
             "state_class": "measurement",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_tank_temperature",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_tank_temperature",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_tank_temperature",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_dhw_tank_temperature",
             "unit_of_measurement": "°C",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -307,23 +307,23 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "command_topic": "daikin/set/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_temperature_setpoint",
-            "default_entity_id": "number.my_mock_a2w_hp_dhw_temperature_setpoint",
+            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/2/dhw_temperature_setpoint",
+            "default_entity_id": "number.heizkreis_eg_dhw_temperature_setpoint",
             "device_class": "temperature",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_temperature_setpoint/attributes",
-            "max": 60,
-            "min": 30,
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_temperature_setpoint/attributes",
+            "max": 55,
+            "min": 35,
             "name": "Domestic hot water setpoint",
             "platform": "number",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/dhw_temperature_setpoint",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/dhw_temperature_setpoint",
             "step": 1,
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_dhw_temperature_setpoint",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_dhw_temperature_setpoint",
             "unit_of_measurement": "°C",
             "value_template": "{{ value_json.val }}"
           },
@@ -338,20 +338,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2w_hp_heating_energy_daily",
+            "default_entity_id": "sensor.heizkreis_eg_heating_energy_daily",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/heating_energy_daily/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/heating_energy_daily/attributes",
             "name": "Heating energy today",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/heating_energy_daily",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_heating_energy_daily",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/heating_energy_daily",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_heating_energy_daily",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -366,20 +366,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2w_hp_heating_energy_monthly",
+            "default_entity_id": "sensor.heizkreis_eg_heating_energy_monthly",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/heating_energy_monthly/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/heating_energy_monthly/attributes",
             "name": "Heating energy this month",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/heating_energy_monthly",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_heating_energy_monthly",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/heating_energy_monthly",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_heating_energy_monthly",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -394,20 +394,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2w_hp_heating_energy_weekly",
+            "default_entity_id": "sensor.heizkreis_eg_heating_energy_weekly",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/heating_energy_weekly/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/heating_energy_weekly/attributes",
             "name": "Heating energy this week",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/heating_energy_weekly",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_heating_energy_weekly",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/heating_energy_weekly",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_heating_energy_weekly",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -422,21 +422,21 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "binary_sensor.my_mock_a2w_hp_holiday_mode",
+            "default_entity_id": "binary_sensor.heizkreis_eg_holiday_mode",
             "entity_category": "diagnostic",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/holiday_mode/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/holiday_mode/attributes",
             "name": "Holiday mode",
             "payload_off": "false",
             "payload_on": "true",
             "platform": "binary_sensor",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/holiday_mode",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_holiday_mode",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/holiday_mode",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_holiday_mode",
             "value_template": "{{ value_json.val | lower }}"
           },
           "leaving_water_offset": {
@@ -450,21 +450,21 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "command_topic": "daikin/set/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/leaving_water_offset",
-            "default_entity_id": "number.my_mock_a2w_hp_leaving_water_offset",
+            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/1/leaving_water_offset",
+            "default_entity_id": "number.heizkreis_eg_leaving_water_offset",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/leaving_water_offset/attributes",
-            "max": 10,
-            "min": -10,
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/leaving_water_offset/attributes",
+            "max": 8,
+            "min": -8,
             "name": "Leaving water offset",
             "platform": "number",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/leaving_water_offset",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_leaving_water_offset",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/leaving_water_offset",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_leaving_water_offset",
             "unit_of_measurement": "°C",
             "value_template": "{{ value_json.val }}"
           },
@@ -479,20 +479,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2w_hp_outdoor_temperature",
+            "default_entity_id": "sensor.heizkreis_eg_outdoor_temperature",
             "device_class": "temperature",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/outdoor_temperature/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/outdoor_temperature/attributes",
             "name": "Outdoor temperature",
             "platform": "sensor",
             "state_class": "measurement",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/outdoor_temperature",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_outdoor_temperature",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/outdoor_temperature",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_outdoor_temperature",
             "unit_of_measurement": "°C",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -507,21 +507,21 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "command_topic": "daikin/set/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/powerful_mode",
-            "default_entity_id": "switch.my_mock_a2w_hp_powerful_mode",
+            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/1/powerful_mode",
+            "default_entity_id": "switch.heizkreis_eg_powerful_mode",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/powerful_mode/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/powerful_mode/attributes",
             "name": "Powerful mode",
             "payload_off": "false",
             "payload_on": "true",
             "platform": "switch",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/powerful_mode",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_powerful_mode",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/powerful_mode",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_powerful_mode",
             "value_template": "{{ value_json.val | lower }}"
           },
           "refresh": {
@@ -535,20 +535,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "command_topic": "daikin/set/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/refresh",
-            "default_entity_id": "button.my_mock_a2w_hp_refresh",
+            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a004/2/refresh",
+            "default_entity_id": "button.heizkreis_eg_refresh",
             "icon": "mdi:cloud-refresh",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/2/refresh/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/2/refresh/attributes",
             "name": "Refresh from cloud",
             "payload_press": "PRESS",
             "platform": "button",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_refresh"
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_refresh"
           },
           "room_temperature": {
             "availability": [
@@ -561,20 +561,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2w_hp_room_temperature",
+            "default_entity_id": "sensor.heizkreis_eg_room_temperature",
             "device_class": "temperature",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/room_temperature/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/room_temperature/attributes",
             "name": "Room temperature",
             "platform": "sensor",
             "state_class": "measurement",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/1/room_temperature",
-            "unique_id": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c_room_temperature",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/1/room_temperature",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a004_room_temperature",
             "unit_of_measurement": "°C",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           }
@@ -582,13 +582,13 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c"
+            "daikin_00000000-0000-4000-8000-00000000a004"
           ],
           "manufacturer": "Daikin",
-          "model": "EHVH08S18CB3V",
-          "model_id": "Altherma",
-          "name": "My mock A2W HP",
-          "sw_version": "ID66F2"
+          "model": "DEMO-HYDRO-8",
+          "model_id": "demo-heatpump",
+          "name": "Heizkreis EG",
+          "sw_version": "HYD-5.1"
         },
         "origin": {
           "name": "go-daikin2mqtt",
@@ -598,9 +598,9 @@
       }
     },
     {
-      "topic": "homeassistant/device/daikin_gateway_ABCDEF0123456789/config",
+      "topic": "homeassistant/device/daikin_gateway_GW0000000003/config",
       "superseded": [
-        "homeassistant/sensor/daikin_gateway_ABCDEF0123456789_gateway_ip_address/config"
+        "homeassistant/sensor/daikin_gateway_GW0000000003_gateway_ip_address/config"
       ],
       "document": {
         "components": {
@@ -615,19 +615,19 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a004/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.gateway_my_mock_a2w_hp_gateway_ip_address",
+            "default_entity_id": "sensor.gateway_heizkreis_eg_gateway_ip_address",
             "entity_category": "diagnostic",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/gateway/gateway_ip_address/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/gateway/gateway_ip_address/attributes",
             "name": "Gateway IP address",
             "platform": "sensor",
-            "state_topic": "daikin/status/63731cd9-3240-476c-9d2b-7c41dc94d82c/gateway/gateway_ip_address",
-            "unique_id": "daikin_gateway_ABCDEF0123456789_gateway_ip_address",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a004/gateway/gateway_ip_address",
+            "unique_id": "daikin_gateway_GW0000000003_gateway_ip_address",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           }
         },
@@ -636,18 +636,18 @@
           "connections": [
             [
               "mac",
-              "00:23:7e:f8:26:4e"
+              "02:00:5e:00:00:51"
             ]
           ],
           "identifiers": [
-            "daikin_gateway_ABCDEF0123456789"
+            "daikin_gateway_GW0000000003"
           ],
           "manufacturer": "Daikin",
-          "model": "BRP069A71",
-          "name": "Gateway My mock A2W HP",
-          "serial_number": "ABCDEF0123456789",
-          "sw_version": "3.2.5",
-          "via_device": "daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c"
+          "model": "DEMO-GW-2",
+          "name": "Gateway Heizkreis EG",
+          "serial_number": "GW0000000003",
+          "sw_version": "4.0.1",
+          "via_device": "daikin_00000000-0000-4000-8000-00000000a004"
         },
         "origin": {
           "name": "go-daikin2mqtt",

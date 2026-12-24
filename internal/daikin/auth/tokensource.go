@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package auth
 
@@ -38,10 +38,9 @@ func NewTokenSource(cfg Config, store *Store, hc *http.Client) *TokenSource {
 	return &TokenSource{cfg: cfg, store: store, hc: hc}
 }
 
-// Invalidate forces the next [TokenSource.Token] call to refresh, even if
-// the cached token has not expired yet. Callers use this when the cloud
-// rejects a token with HTTP 401 (Daikin invalidates older access tokens
-// when the refresh token rotates).
+// Invalidate forces the next [TokenSource.Token] call to refresh, even if the
+// cached token has not expired yet. Callers use this when the cloud rejects a
+// token with HTTP 401.
 func (ts *TokenSource) Invalidate() {
 	ts.mu.Lock()
 	defer ts.mu.Unlock()

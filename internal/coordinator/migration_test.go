@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -22,7 +22,7 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/version"
 )
 
-// ADR 0070 phase 8 step 6 — the migration itself, driven end to end.
+// The move from per-entity configs to device documents, driven end to end.
 //
 // Everything here is about the ONE ordering the migration cannot get wrong: a
 // per-entity config retained for a unique_id and a device document carrying the
@@ -79,22 +79,19 @@ func retractionsBefore(order []string, document string) (before []string, publis
 	return before, false
 }
 
-// TestAReconnectReSendsTheRetractionsBeforeTheDocument is the defect
-// go-mtec2mqtt shipped, proved by its reviewer, and the reason step 5 built a
-// runtime FACTORY rather than holding an instance.
+// TestAReconnectReSendsTheRetractionsBeforeTheDocument is the reason the
+// coordinator holds a runtime FACTORY rather than an instance.
 //
 // publisher.Runtime remembers what it has superseded, and that memo is a
 // statement about A BROKER made PER PROCESS. At QoS 0 a successful publish is a
 // statement about ONE CONNECTION: Publish returns when go-mqtt's writeFrame
 // returned, which says the bytes went to a socket, not that a broker applied
 // them. So a retraction written to a dying socket "succeeds", the memo records
-// it done, and after the reconnect the retry sends ZERO retractions and
-// publishes the document anyway — into a live conflict. Measured there:
-// retractions re-sent 0, document published true, configs still retained 1.
+// it done, and after the reconnect the retry would send ZERO retractions and
+// publish the document anyway — into a live conflict.
 //
 // This test drives a RECONNECT, not a process restart, and that distinction is
-// the whole point: mtec's own test drove a restart, which is why the gap
-// survived a release. A restart rebuilds everything and cannot fail; only a
+// the whole point. A restart rebuilds everything and cannot fail; only a
 // reconnect exercises the memo actually outliving the connection it describes.
 //
 // Both halves are asserted, because either alone is a passing test of a broken
@@ -134,18 +131,15 @@ func TestAReconnectReSendsTheRetractionsBeforeTheDocument(t *testing.T) {
 	}
 }
 
-// TestTheDiscoveryGateReopensOnEveryConnect is F16, which step 5 named and
-// explicitly left for step 6.
+// TestTheDiscoveryGateReopensOnEveryConnect pins that a new connection
+// publishes discovery again.
 //
 // lastDiscSig is a statement about what a BROKER holds, and a broker restarted
 // without a persistent retained store holds nothing. A gate that outlived the
 // connection it was computed on meant the whole fleet never came back until the
 // entity set happened to change — which, on a stable installation, is never.
 //
-// The state plane's equivalent (StatePublisher.Reset) was fixed at step 5; this
-// is the discovery plane's, and it could not be done there because clearing it
-// puts traffic on the wire on every reconnect, which is the one thing step 5
-// claimed did not happen.
+// The state plane's equivalent is StatePublisher.Reset.
 func TestTheDiscoveryGateReopensOnEveryConnect(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -162,7 +156,7 @@ func TestTheDiscoveryGateReopensOnEveryConnect(t *testing.T) {
 	}
 
 	// A second poll on the same connection publishes nothing: the gate is the
-	// gate, and this step does not make the daemon chattier.
+	// gate, and an unchanged fleet writes nothing.
 	before := len(br.publishOrder())
 	c.pollOnce(ctx)
 	if n := len(br.publishOrder()) - before; documentsIn(br.publishOrder()[before:]) != 0 {
@@ -284,9 +278,9 @@ func TestAnOversizedDocumentIsWithheldBeforeAnythingIsRetracted(t *testing.T) {
 	}
 }
 
-// TestAnUnknownPacketLimitIsNotTreatedAsASmallOne pins the other direction,
-// which go-mtec2mqtt's notes got wrong by conflating go-mqtt's INBOUND 1 MiB
-// cap with the broker's advertised OUTBOUND one.
+// TestAnUnknownPacketLimitIsNotTreatedAsASmallOne pins the other direction. The
+// limit in question is the broker's advertised OUTBOUND one, not go-mqtt's
+// INBOUND 1 MiB cap.
 //
 // MQTT 5.0's meaning of an absent Maximum Packet Size property IS "no limit",
 // and an MQTT 3.1.1 broker advertises nothing at all. Refusing on unknown would
@@ -313,8 +307,8 @@ func TestAnUnknownPacketLimitIsNotTreatedAsASmallOne(t *testing.T) {
 	}
 }
 
-// TestARemovedComponentIsTombstonedRatherThanOmitted is the capability
-// go-mtec2mqtt lost when it deferred this, and the reason this bridge does not.
+// TestARemovedComponentIsTombstonedRatherThanOmitted pins how an entity leaves
+// Home Assistant.
 //
 // An omitted component is NOT removed from Home Assistant. The entity stays in
 // the registry and — because this bridge's availability is bridge-level and the
@@ -439,8 +433,8 @@ func sortedComponentKeys(m map[string]any) []string {
 	return out
 }
 
-// TestASiblingsDeviceDocumentIsNeverMistakenForOurs pins the bundle half of
-// F14's payload predicate, in both directions.
+// TestASiblingsDeviceDocumentIsNeverMistakenForOurs pins the payload predicate
+// for device documents, in both directions.
 //
 // A device document carries no top-level unique_id and no top-level `*_topic`
 // keys — they sit one level down, inside each component — so the per-entity
@@ -465,8 +459,8 @@ func TestASiblingsDeviceDocumentIsNeverMistakenForOurs(t *testing.T) {
 	// A sibling instance: same namespace, same discovery prefix, same MQTT
 	// root, a device this instance does not poll.
 	sibling := strings.ReplaceAll(ours, "dev1", "dev2")
-	// A sibling on another root, and the stateless-component case that F18 was
-	// about: a document whose only topic keys are the bridge-level ones.
+	// A sibling on another root, and the stateless-component case: a document
+	// whose only topic keys are the bridge-level ones.
 	onlyBridge := `{"device":{"identifiers":["daikin_dev1"]},"origin":{"name":"go-daikin2mqtt"},"components":{
 		"climate":{"platform":"climate","unique_id":"daikin_dev1_climate",
 		 "availability_topic":"daikin/bridge/status"}}}`
@@ -502,8 +496,8 @@ func TestASiblingsDeviceDocumentIsNeverMistakenForOurs(t *testing.T) {
 // Rolling back is not "stop publishing documents": Home Assistant's refusal is
 // symmetric, so an old build's per-entity configs are refused while a document
 // for the same ids is retained. The retained document must be cleared by hand,
-// and the topic must be right — go-mtec2mqtt got it wrong in three of five
-// places by composing it from a raw identifier instead of the sanitised node id.
+// and the topic must be right: it is composed from the sanitised node id, not
+// from the raw identifier.
 func TestTheDowngradeTopicIsWhatTheDaemonPublishes(t *testing.T) {
 	t.Parallel()
 	for _, sc := range surfaceScenarios() {
@@ -548,12 +542,10 @@ func componentsOfRetained(t *testing.T, br *retainedBroker, topic string) map[st
 // TestTheClaimSetIsPopulatedByTheDocumentsThatWentOut establishes, rather than
 // assumes, the precondition the armed sweep rests on.
 //
-// Step 5 kept the sweep report-only for an arithmetic reason: the runtime
-// published no config at all, so publisher.Runtime.Declared() was empty and an
-// acting pass would have judged this bridge's whole retained fleet an orphan.
-// What makes arming possible is that the documents now go out through that same
-// runtime — so this asserts exactly that, off the runtime rather than off the
-// publish path that filled it.
+// With an empty publisher.Runtime.Declared() an acting pass would judge this
+// bridge's whole retained fleet an orphan. What makes arming possible is that
+// the documents go out through that same runtime — so this asserts exactly
+// that, off the runtime rather than off the publish path that filled it.
 func TestTheClaimSetIsPopulatedByTheDocumentsThatWentOut(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -586,14 +578,12 @@ func TestTheClaimSetIsPopulatedByTheDocumentsThatWentOut(t *testing.T) {
 // TestARuntimeWithoutTheLegacyFormIsABootPanic pins the composition root.
 //
 // publisher.Config.LegacyEntityTopics REPLACES the library's default rather
-// than extending it, and the default reproduces 0 of this bridge's 264 retained
+// than extending it, and the default reproduces none of this bridge's retained
 // config topics. Omitting it therefore publishes every document into a live
 // conflict and shows no entities, with nothing in any log to say why.
 //
-// This is go-mtec2mqtt's worst mutation finding: dropping the field at the
-// composition root was caught by NOTHING, because the daemon and every fixture
-// each spelled the config out and the fixtures still carried it. The want side
-// here is derived from RuntimeConfig, so there is no second literal to drift.
+// The want side here is derived from RuntimeConfig, so there is no second
+// literal to drift.
 func TestARuntimeWithoutTheLegacyFormIsABootPanic(t *testing.T) {
 	t.Parallel()
 	defer func() {
@@ -615,14 +605,13 @@ func TestARuntimeWithoutTheLegacyFormIsABootPanic(t *testing.T) {
 	checkLegacyForms(rt)
 }
 
-// TestTheTwoPlanesAgreeOnTheDiscoveryPrefix is F15, checked in both directions
-// rather than in the one that was found.
+// TestTheTwoPlanesAgreeOnTheDiscoveryPrefix checks both spellings that would
+// split the discovery tree: empty and with a trailing slash.
 //
 // publisher.New substitutes discovery.DefaultPrefix for an empty Config.Prefix
 // and internal/hass uses the empty string verbatim; the library's topicPrefix
 // trims a trailing slash and internal/hass does not. An empty MQTT level is
-// legal and DISTINCT, so the two would never meet — which is how a sibling
-// bridge ended up subscribing a birth topic Home Assistant never writes.
+// legal and DISTINCT, so the two would never meet.
 //
 // The RAW value is fed to config.Normalize, so removing the normalisation fails
 // this rather than an assertion that passes its own answer back to itself.
@@ -668,10 +657,10 @@ func TestTheTwoPlanesAgreeOnTheDiscoveryPrefix(t *testing.T) {
 // publisher.Runtime.PublishBundle retracts that fleet on its way in.
 //
 // It is checked at BUILD time, never on the publish path, and here it is
-// checked against a genuinely invalid document rather than against the
-// measurement that says none of this bridge's are. Every document this bridge
-// renders validates clean today (TestEveryPublishedBundleValidates), which is
-// exactly why this gate would otherwise be untested code.
+// checked against a genuinely invalid document because none of this bridge's
+// own are. Every document this bridge renders validates clean today
+// (TestEveryPublishedBundleValidates), which is exactly why this gate would
+// otherwise be untested code.
 func TestAnInvalidDocumentIsRefusedBeforeItIsPublished(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -710,10 +699,10 @@ func cloneBundle(b *discovery.Bundle) *discovery.Bundle {
 //
 // The previous document is read back from the broker, and a device document's
 // topic is byte-identical between two go-daikin2mqtt instances seeing one
-// ONECTA device (F14) — so the topic cannot say whose it is. If a sibling's
-// component set became this instance's prior state, the diff would tombstone
-// entities this instance never published, which is strictly worse than the
-// phantom the read-back exists to prevent.
+// ONECTA device — so the topic cannot say whose it is. If a sibling's component
+// set became this instance's prior state, the diff would tombstone entities
+// this instance never published, which is strictly worse than the phantom the
+// read-back exists to prevent.
 func TestTheTombstoneReadBackIgnoresASiblingsDocument(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -775,9 +764,7 @@ func TestATombstoneIsNotRepeatedWithinOneProcess(t *testing.T) {
 // check through Coordinator.New, which is where it has to fire.
 //
 // TestARuntimeWithoutTheLegacyFormIsABootPanic pins the check itself; this pins
-// that anything is calling it. go-mtec2mqtt's equivalent hole was exactly this
-// shape — the guard existed, the composition root did not reach it, and no test
-// noticed.
+// that anything is calling it.
 func TestNewRefusesARuntimeBuiltWithoutRuntimeConfig(t *testing.T) {
 	t.Parallel()
 	defer func() {
@@ -807,8 +794,7 @@ func TestNewRefusesARuntimeBuiltWithoutRuntimeConfig(t *testing.T) {
 // A reconnect can land while a batch of documents is still going out. The fresh
 // runtime has published nothing and has retracted nothing, so committing the
 // old batch's signature would suppress the republish that connection is owed —
-// and the fleet would stay dark until the entity set happened to change, which
-// is F16 by another route.
+// and the fleet would stay dark until the entity set happened to change.
 func TestABatchFromAReplacedConnectionDoesNotCommitItsSignature(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -840,8 +826,6 @@ func TestABatchFromAReplacedConnectionDoesNotCommitItsSignature(t *testing.T) {
 // The pinned artefact deliberately carries a placeholder (goldenBundleSW) so a
 // release tag does not stale twelve digests — which means the goldens cannot
 // see this at all, and an origin wired to the wrong string would be invisible.
-// That is go-mtec2mqtt's finding: its origin was asserted only at construction,
-// so the coordinator could have handed it the inverter's firmware version.
 func TestThePublishedDocumentCarriesThisBuildsVersion(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -877,10 +861,9 @@ func TestThePublishedDocumentCarriesThisBuildsVersion(t *testing.T) {
 // publisher.Runtime.PublishBundle addresses the document with
 // publisher.BundleConfigTopic, which normalises the prefix;
 // discovery.Bundle.Topic concatenates. config.Normalize means the daemon cannot
-// reach the difference today (F15), but a renderer that named a topic the
-// runtime never writes would publish a perfectly valid document where nobody
-// looks, and the goldens could not see it because they only ever pass a
-// normalised prefix.
+// reach the difference today, but a renderer that named a topic the runtime
+// never writes would publish a perfectly valid document where nobody looks, and
+// the goldens could not see it because they only ever pass a normalised prefix.
 func TestTheRenderedTopicIsTheOneTheRuntimeWrites(t *testing.T) {
 	t.Parallel()
 	in := buildHamqttInputs(t, surfaceScenarios()[0])
@@ -907,10 +890,10 @@ func TestTheRenderedTopicIsTheOneTheRuntimeWrites(t *testing.T) {
 // rather than left to be rediscovered.
 //
 // It asserts the set in the form the SWEEP reads it, not just the form
-// publishBundles happens to build. That was F-B: this test pinned the presence
-// of document topics, which sweepReport never looks up, so a claim set that
-// protected nothing passed it. The failed document's PER-ENTITY topics are what
-// the sweep would otherwise retract, so they are what has to be in the set.
+// publishBundles happens to build. sweepReport never looks a document topic up,
+// so its presence alone would protect nothing. The failed document's PER-ENTITY
+// topics are what the sweep would otherwise retract, so they are what has to be
+// in the set.
 func TestAFailedDocumentStaysInTheClaimSet(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()

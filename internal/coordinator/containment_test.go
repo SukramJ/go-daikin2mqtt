@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 go-daikin2mqtt authors.
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 

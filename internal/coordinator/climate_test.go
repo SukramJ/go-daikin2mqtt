@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -272,11 +272,9 @@ func TestCloudFanFaikinMapping(t *testing.T) {
 	if _, ok := cloudFanToFaikin("windnice"); ok {
 		t.Error("unmappable fan value should return ok=false (cloud fallback)")
 	}
-	// The reverse map is keyed on what the Faikin firmware actually reports
-	// (auto|quiet|1..5), which is also what ONECTA's fanSpeed.currentMode
-	// yields once `fixed` is expanded — so it is the identity on every value
-	// the entity advertises. It used to be keyed on low|medium|high|night, the
-	// HUMIDIFICATION vocabulary, and every numbered speed fell through (F6).
+	// The reverse map is the identity on every value the entity advertises,
+	// which is what ONECTA's fanSpeed.currentMode yields once `fixed` is
+	// expanded.
 	rev := map[string]string{"auto": "auto", "quiet": "quiet", "1": "1", "3": "3", "5": "5"}
 	for fa, want := range rev {
 		got, ok := faikinFanToCloud(fa)
@@ -296,14 +294,13 @@ func TestCloudFanFaikinMapping(t *testing.T) {
 		_ = fa
 		back, ok := faikinFanToCloud(v)
 		if !ok || back != v {
-			t.Errorf("faikinFanToCloud(%q) = %q,%v — the fan dropdown would sit at unknown (F6)", v, back, ok)
+			t.Errorf("faikinFanToCloud(%q) = %q,%v — the fan dropdown would sit at unknown", v, back, ok)
 		}
 	}
-	// The vocabulary the old map was written against belongs to
-	// humidification, not fanSpeed, and must not be accepted here.
+	// The words are not among the values the entity advertises.
 	for _, v := range []string{"low", "lowMedium", "medium", "mediumHigh", "high", "night"} {
 		if got, ok := faikinFanToCloud(v); ok {
-			t.Errorf("faikinFanToCloud(%q) = %q — that is the humidification vocabulary, not fanSpeed", v, got)
+			t.Errorf("faikinFanToCloud(%q) = %q — not a value the entity advertises", v, got)
 		}
 	}
 }

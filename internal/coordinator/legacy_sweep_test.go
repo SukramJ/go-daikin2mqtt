@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -227,14 +227,13 @@ func TestLegacySweepWaitsForTheFirstPicture(t *testing.T) {
 	}
 }
 
-// TestLegacySweepLeavesAFaikinServedDeviceAlone is finding 3 of the 0.14.0
-// review: in local mode a mapped device's `online` item and its Faikin-owned
-// leaves are written only by the Faikin read path. When no module has reported
-// by the time the first poll's sweep runs, 0.14.0's stale path cleared the
-// previous run's retained values — and under availability_mode: all a cleared
-// `online` makes every entity of the device unavailable until the module's
-// next state message. The sweep must leave them, while still clearing the
-// device's 0.13 tree.
+// TestLegacySweepLeavesAFaikinServedDeviceAlone covers local mode: there, a
+// mapped device's `online` item and its Faikin-owned leaves are written only by
+// the Faikin read path. When no module has reported by the time the first
+// poll's sweep runs, the stale path of 0.14.0 cleared the previous run's
+// retained values — and under availability_mode: all a cleared `online` makes
+// every entity of the device unavailable until the module's next state message.
+// The sweep must leave them, while still clearing the device's 0.13 tree.
 func TestLegacySweepLeavesAFaikinServedDeviceAlone(t *testing.T) {
 	t.Parallel()
 	const dev, emb = "dev1", "climateControl"

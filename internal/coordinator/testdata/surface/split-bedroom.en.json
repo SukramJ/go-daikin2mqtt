@@ -1,0 +1,977 @@
+{
+  "scenario": "split-bedroom.en",
+  "messages": [
+    {
+      "topic": "daikin/connected",
+      "qos": 0,
+      "retain": true,
+      "text": "1"
+    },
+    {
+      "topic": "daikin/connected",
+      "qos": 0,
+      "retain": true,
+      "text": "2"
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/climate/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_daily",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 0.2
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_daily/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_monthly",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 1.6
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_monthly/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_weekly",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 0.5
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_weekly/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/error_code",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "00"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/error_code/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/error_state",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": false
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/error_state/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/fan_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "4"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_daily",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 2
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_daily/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_monthly",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 29
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_monthly/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_weekly",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 9
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_weekly/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/holiday_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": false
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/holiday_mode/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/hvac_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "heat_cool"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/operation_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "auto"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/operation_mode/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/outdoor_temperature",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 6
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/outdoor_temperature/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/power",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": true
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/power/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/powerful_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": false
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/powerful_mode/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/preset_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "none"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/refresh/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/room_humidity",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 47
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/room_humidity/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/room_temperature",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 21.5
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/room_temperature/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/swing_h_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "stop"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/swing_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "swing"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/temperature_setpoint",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 22.5
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/temperature_setpoint/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/gateway/gateway_ip_address",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "192.0.2.21"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/gateway/gateway_ip_address/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": true
+      }
+    },
+    {
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a002_error_state/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "binary_sensor.schlafzimmer_error_state",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "device_class": "problem",
+        "entity_category": "diagnostic",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/error_state/attributes",
+        "name": "Error",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "payload_off": "false",
+        "payload_on": "true",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/error_state/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_error_state"
+      }
+    },
+    {
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a002_holiday_mode/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "binary_sensor.schlafzimmer_holiday_mode",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "entity_category": "diagnostic",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/holiday_mode/attributes",
+        "name": "Holiday mode",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "payload_off": "false",
+        "payload_on": "true",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/holiday_mode/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_holiday_mode"
+      }
+    },
+    {
+      "topic": "homeassistant/button/daikin_00000000-0000-4000-8000-00000000a002_refresh/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/refresh/set",
+        "default_entity_id": "button.schlafzimmer_refresh",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "icon": "mdi:cloud-refresh",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/refresh/attributes",
+        "name": "Refresh from cloud",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "payload_press": "PRESS",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_refresh"
+      }
+    },
+    {
+      "topic": "homeassistant/climate/daikin_00000000-0000-4000-8000-00000000a002_climate/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "current_temperature_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/room_temperature/state",
+        "default_entity_id": "climate.schlafzimmer_thermostat",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "fan_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/fan_mode/set",
+        "fan_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/fan_mode/state",
+        "fan_modes": [
+          "quiet",
+          "auto",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/climate/attributes",
+        "max_temp": 29,
+        "min_temp": 17,
+        "mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/hvac_mode/set",
+        "mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/hvac_mode/state",
+        "modes": [
+          "off",
+          "heat",
+          "cool",
+          "heat_cool",
+          "dry",
+          "fan_only"
+        ],
+        "name": "Thermostat",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "preset_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/preset_mode/set",
+        "preset_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/preset_mode/state",
+        "preset_modes": [
+          "boost"
+        ],
+        "swing_horizontal_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/swing_h_mode/set",
+        "swing_horizontal_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/swing_h_mode/state",
+        "swing_horizontal_modes": [
+          "stop",
+          "swing"
+        ],
+        "swing_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/swing_mode/set",
+        "swing_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/swing_mode/state",
+        "swing_modes": [
+          "stop",
+          "swing"
+        ],
+        "temp_step": 0.5,
+        "temperature_command_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/temperature_setpoint/set",
+        "temperature_state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/temperature_setpoint/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_climate"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_daily/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_cooling_energy_daily",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "device_class": "energy",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_daily/attributes",
+        "name": "Cooling energy today",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "total_increasing",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_daily/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_daily",
+        "unit_of_measurement": "kWh"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_monthly/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_cooling_energy_monthly",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "device_class": "energy",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_monthly/attributes",
+        "name": "Cooling energy this month",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "total_increasing",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_monthly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_monthly",
+        "unit_of_measurement": "kWh"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_weekly/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_cooling_energy_weekly",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "device_class": "energy",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_weekly/attributes",
+        "name": "Cooling energy this week",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "total_increasing",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_weekly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_weekly",
+        "unit_of_measurement": "kWh"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_error_code/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_error_code",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "entity_category": "diagnostic",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/error_code/attributes",
+        "name": "Error code",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/error_code/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_error_code"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_gateway_ip_address/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_gateway_ip_address",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "entity_category": "diagnostic",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/gateway/gateway_ip_address/attributes",
+        "name": "Gateway IP address",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/gateway/gateway_ip_address/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_gateway_ip_address"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_heating_energy_daily/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_heating_energy_daily",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "device_class": "energy",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_daily/attributes",
+        "name": "Heating energy today",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "total_increasing",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_daily/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_heating_energy_daily",
+        "unit_of_measurement": "kWh"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_heating_energy_monthly/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_heating_energy_monthly",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "device_class": "energy",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_monthly/attributes",
+        "name": "Heating energy this month",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "total_increasing",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_monthly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_heating_energy_monthly",
+        "unit_of_measurement": "kWh"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_heating_energy_weekly/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_heating_energy_weekly",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "device_class": "energy",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_weekly/attributes",
+        "name": "Heating energy this week",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "total_increasing",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_weekly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_heating_energy_weekly",
+        "unit_of_measurement": "kWh"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_outdoor_temperature/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_outdoor_temperature",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "device_class": "temperature",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/outdoor_temperature/attributes",
+        "name": "Outdoor temperature",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "measurement",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/outdoor_temperature/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_outdoor_temperature",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_room_humidity/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_room_humidity",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "device_class": "humidity",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/room_humidity/attributes",
+        "name": "Room humidity",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "measurement",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/room_humidity/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_room_humidity",
+        "unit_of_measurement": "%"
+      }
+    },
+    {
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_room_temperature/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "default_entity_id": "sensor.schlafzimmer_room_temperature",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "device_class": "temperature",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/room_temperature/attributes",
+        "name": "Room temperature",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "state_class": "measurement",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/room_temperature/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_room_temperature",
+        "unit_of_measurement": "°C"
+      }
+    },
+    {
+      "topic": "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a002_powerful_mode/config",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "availability_topic": "daikin/bridge/status",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/powerful_mode/set",
+        "default_entity_id": "switch.schlafzimmer_powerful_mode",
+        "device": {
+          "configuration_url": "https://onecta.daikineurope.com",
+          "identifiers": [
+            "daikin_00000000-0000-4000-8000-00000000a002"
+          ],
+          "manufacturer": "Daikin",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
+        },
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/powerful_mode/attributes",
+        "name": "Powerful mode",
+        "payload_available": "online",
+        "payload_not_available": "offline",
+        "payload_off": "off",
+        "payload_on": "on",
+        "state_off": "off",
+        "state_on": "on",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a002/climateControl/powerful_mode/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_powerful_mode"
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package schedule
 
@@ -354,7 +354,7 @@ func TestConflicts(t *testing.T) {
 		}),
 	}}
 
-	got := Conflicts(d, "0J723746", []string{"living", "bed"})
+	got := Conflicts(d, "ODU0000000009", []string{"living", "bed"})
 	if len(got) != 1 {
 		t.Fatalf("conflicts = %d, want 1: %+v", len(got), got)
 	}

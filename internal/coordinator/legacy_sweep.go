@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -37,8 +37,7 @@ import (
 //  3. Anything else is cleared only if it is an EXACT 0.13 shape for an
 //     identifier this instance owns: a device the last poll resolved, a
 //     schedule its own engine holds, or `<root>/bridge/status`. Never a prefix
-//     match — ADR 0070's homeconnect review measured a prefix rule deleting
-//     510 live components of a sibling instance.
+//     match, which would also hit a sibling instance's topics.
 //  4. The same read-back serves spec §3.2's steady-state rule: a status item
 //     of an owned device that this run's first complete picture no longer
 //     contains — a characteristic dropped from the catalogue, LOCAL_MODE

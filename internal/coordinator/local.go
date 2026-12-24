@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -189,8 +189,9 @@ func (c *Coordinator) localOnlyPoints(devices []model.Device, resolved []process
 				Settable:   entry.Settable,
 				Unit:       entry.Unit,
 			}
-			// demand_control is a number; give HA sensible bounds (Faikin
-			// reports a 0..100 % limit, settable in 5 % steps from 40 %).
+			// demand_control is a number; give HA sensible bounds (a limit in
+			// percent, offered here in 5 % steps from 40 %; the firmware also
+			// takes 30 % and 35 %).
 			if entry.Platform == "number" {
 				mn, mx, st := 40.0, 100.0, 5.0
 				p.Min, p.Max, p.Step = &mn, &mx, &st
@@ -324,8 +325,10 @@ func (c *Coordinator) publishLocalState(ctx context.Context, deviceID string, st
 // publishOutdoorShared publishes the group-aggregated outdoor-shared settings to
 // every member of the device's outdoor unit. On a multi-split only the active
 // indoor unit applies an outdoor-unit setting (outdoor silent, econo, demand),
-// so the aggregate is what's actually in effect: outdoor silent and econo are on
-// if ANY member reports it, demand is the most restrictive (lowest) value.
+// so the aggregate is what's actually in effect: outdoor silent is on if ANY
+// member reports it, econo if any RUNNING member does (with all of them off, the
+// last known value stands, see localOutdoorAgg), demand is the most restrictive
+// (lowest) value.
 // Publishing to all members means the single HA entity (which reads one fixed
 // member) reflects it.
 func (c *Coordinator) publishOutdoorShared(ctx context.Context, deviceID string) {
@@ -423,10 +426,6 @@ func (c *Coordinator) heldOutdoorValue(group, suffix, raw string) string {
 	return h.value
 }
 
-// localOutdoorAgg aggregates the outdoor-shared values across a device's outdoor
-// group from the cached Faikin states: outdoor silent and econo are on if any
-// member is on; demand is the lowest (most restrictive) reported value. powerful
-// is on if any member boosts (drives the econo save/restore).
 // outdoorAggregate holds the outdoor-unit values combined across a multi-split
 // group. Settings (quiet/econo/demand) and telemetry (power/compressor/energy)
 // are all reported per indoor unit but describe the one outdoor unit.

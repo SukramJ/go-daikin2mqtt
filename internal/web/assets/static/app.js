@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 //
 // Diagnostic UI logic for go-daikin2mqtt. Plain vanilla JS (no framework,
 // no build step). All fetch/asset URLs are relative so the page works both
 // directly and behind Home-Assistant ingress.
 //
-// Localisation: the server reports the configured LANGUAGE via api/config;
-// the matching bundle in i18n/<lang>.json drives all static chrome
-// (data-i18n attributes) and the dynamic strings via t()/tf().
+// Localisation: the server reports the configured LANGUAGE via
+// api/tools/config; the matching bundle in tools-i18n/<lang>.json drives all
+// static chrome (data-i18n attributes) and the dynamic strings via t()/tf().
 "use strict";
 
 // ---------- i18n state ----------

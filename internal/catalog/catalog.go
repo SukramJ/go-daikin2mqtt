@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package catalog implements the curated ONECTA characteristic catalog and
 // its internationalisation (i18n) helpers.

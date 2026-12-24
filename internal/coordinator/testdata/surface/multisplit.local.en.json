@@ -14,7 +14,7 @@
       "text": "2"
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/climate/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/climate/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -26,7 +26,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/compressor_frequency",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/compressor_frequency",
       "qos": 0,
       "retain": true,
       "json": {
@@ -36,7 +36,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/compressor_frequency/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/compressor_frequency/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -48,39 +48,17 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_daily",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_daily",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": 0.1
+        "val": 0.5
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_daily/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_monthly",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 0
-      }
-    },
-    {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_monthly/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_daily/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -92,7 +70,29 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_total",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_monthly",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 2.1
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_monthly/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_total",
       "qos": 0,
       "retain": true,
       "json": {
@@ -102,7 +102,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_total/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_total/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -114,17 +114,17 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_weekly",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_weekly",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": 0.3
+        "val": 1
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_weekly/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_weekly/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -136,7 +136,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/demand_control",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/demand_control",
       "qos": 0,
       "retain": true,
       "json": {
@@ -146,7 +146,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/demand_control/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/demand_control/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -158,7 +158,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/econo_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/econo_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -168,7 +168,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/econo_mode/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/econo_mode/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -180,7 +180,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/energy_total",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/energy_total",
       "qos": 0,
       "retain": true,
       "json": {
@@ -190,7 +190,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/energy_total/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/energy_total/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -202,7 +202,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/error_code",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/error_code",
       "qos": 0,
       "retain": true,
       "json": {
@@ -212,7 +212,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/error_code/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/error_code/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -224,7 +224,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/error_state",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/error_state",
       "qos": 0,
       "retain": true,
       "json": {
@@ -234,7 +234,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/error_state/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/error_state/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -246,7 +246,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/faikin_restart/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/faikin_restart/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -258,7 +258,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/fan_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/fan_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -268,7 +268,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/fan_speed",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/fan_speed",
       "qos": 0,
       "retain": true,
       "json": {
@@ -278,7 +278,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/fan_speed/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/fan_speed/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -290,39 +290,17 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_daily",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_daily",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": 0
+        "val": 1
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_daily/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_monthly",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 0
-      }
-    },
-    {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_monthly/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_daily/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -334,7 +312,29 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_total",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_monthly",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 14
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_monthly/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_total",
       "qos": 0,
       "retain": true,
       "json": {
@@ -344,7 +344,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_total/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_total/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -356,17 +356,17 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_weekly",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_weekly",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": 0
+        "val": 4
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_weekly/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_weekly/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -378,7 +378,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/holiday_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/holiday_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -388,7 +388,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/holiday_mode/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/holiday_mode/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -400,17 +400,17 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/hvac_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/hvac_mode",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": "heat_cool"
+        "val": "cool"
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/hvac_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/hvac_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -420,7 +420,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/operation_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/operation_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -430,7 +430,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/operation_mode/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/operation_mode/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -442,7 +442,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_cooling_energy_total",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_cooling_energy_total",
       "qos": 0,
       "retain": true,
       "json": {
@@ -452,7 +452,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_cooling_energy_total/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_cooling_energy_total/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -464,7 +464,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_energy_total",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_energy_total",
       "qos": 0,
       "retain": true,
       "json": {
@@ -474,7 +474,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_energy_total/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_energy_total/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -486,7 +486,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_heating_energy_total",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_heating_energy_total",
       "qos": 0,
       "retain": true,
       "json": {
@@ -496,7 +496,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_heating_energy_total/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_heating_energy_total/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -508,7 +508,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_power",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_power",
       "qos": 0,
       "retain": true,
       "json": {
@@ -518,7 +518,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_power",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_power",
       "qos": 0,
       "retain": true,
       "json": {
@@ -528,7 +528,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_power/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_power/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -540,7 +540,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_silent",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_silent",
       "qos": 0,
       "retain": true,
       "json": {
@@ -550,7 +550,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_silent/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_silent/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -562,7 +562,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_temperature",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_temperature",
       "qos": 0,
       "retain": true,
       "json": {
@@ -572,7 +572,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/outdoor_temperature/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_temperature/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -584,7 +584,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/power",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/power",
       "qos": 0,
       "retain": true,
       "json": {
@@ -594,7 +594,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/power/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/power/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -606,7 +606,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/power_consumption",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/power_consumption",
       "qos": 0,
       "retain": true,
       "json": {
@@ -616,7 +616,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/power_consumption/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/power_consumption/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -628,7 +628,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/powerful_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/powerful_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -638,7 +638,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/powerful_mode/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/powerful_mode/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -650,7 +650,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/preset_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/preset_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -660,7 +660,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/refresh/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/refresh/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -672,7 +672,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/refrigerant_temperature",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/refrigerant_temperature",
       "qos": 0,
       "retain": true,
       "json": {
@@ -682,7 +682,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/refrigerant_temperature/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/refrigerant_temperature/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -694,7 +694,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/room_humidity",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/room_humidity",
       "qos": 0,
       "retain": true,
       "json": {
@@ -704,7 +704,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/room_humidity/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/room_humidity/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -716,7 +716,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/room_temperature",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/room_temperature",
       "qos": 0,
       "retain": true,
       "json": {
@@ -726,7 +726,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/room_temperature/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/room_temperature/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -738,7 +738,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/streamer",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/streamer",
       "qos": 0,
       "retain": true,
       "json": {
@@ -748,7 +748,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/streamer/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/streamer/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -760,7 +760,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/swing_h_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/swing_h_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -770,7 +770,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/swing_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/swing_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -780,7 +780,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/temperature_setpoint",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/temperature_setpoint",
       "qos": 0,
       "retain": true,
       "json": {
@@ -790,7 +790,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/climateControl/temperature_setpoint/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/climateControl/temperature_setpoint/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -802,17 +802,17 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/gateway/gateway_ip_address",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/gateway/gateway_ip_address",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": "192.168.0.3"
+        "val": "192.0.2.32"
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/gateway/gateway_ip_address/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/gateway/gateway_ip_address/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -824,7 +824,7 @@
       }
     },
     {
-      "topic": "daikin/status/11112222-3333-4444-5555-666677778888/online",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a006/online",
       "qos": 0,
       "retain": true,
       "json": {
@@ -834,7 +834,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/climate/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/climate/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -846,7 +846,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/compressor_frequency",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/compressor_frequency",
       "qos": 0,
       "retain": true,
       "json": {
@@ -856,7 +856,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/compressor_frequency/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/compressor_frequency/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -868,29 +868,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_daily",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 0.1
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_daily/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_monthly",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_daily",
       "qos": 0,
       "retain": true,
       "json": {
@@ -900,7 +878,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_monthly/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_daily/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -912,29 +890,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_total",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 334.5
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_total/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_weekly",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_monthly",
       "qos": 0,
       "retain": true,
       "json": {
@@ -944,7 +900,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_weekly/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_monthly/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -956,313 +912,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/demand_control",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 80
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/demand_control/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/econo_mode",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": false
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/econo_mode/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/energy_total",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 1234.5
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/energy_total/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_code",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": "00"
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_code/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_state",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": false
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_state/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/faikin_restart/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/fan_mode",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": "3"
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/fan_speed",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 870
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/fan_speed/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_daily",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 0
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_daily/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_monthly",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 0
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_monthly/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_total",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 900
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_total/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_weekly",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 0
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_weekly/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/holiday_mode",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": false
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/holiday_mode/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/hvac_mode",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": "heat_cool"
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/hvac_mode",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": "heat"
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/operation_mode",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": "heating"
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/operation_mode/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_cooling_energy_total",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_total",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1272,7 +922,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_cooling_energy_total/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_total/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1284,17 +934,39 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_energy_total",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_weekly",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": 1234.5
+        "val": 0.1
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_energy_total/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_weekly/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/demand_control",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 80
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/demand_control/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1306,149 +978,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_heating_energy_total",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 900
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_heating_energy_total/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_power",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 610
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_power",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 1220
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_power/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_silent",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": true
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_silent/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_temperature",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 4.5
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_temperature/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/power",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": true
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/power/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/power_consumption",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 610
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/power_consumption/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "local"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/powerful_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/econo_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1458,7 +988,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/powerful_mode/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/econo_mode/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1470,7 +1000,477 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/preset_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/energy_total",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 1234.5
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/energy_total/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/error_code",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "00"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/error_code/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/error_state",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": false
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/error_state/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/faikin_restart/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/fan_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "3"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/fan_speed",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 870
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/fan_speed/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_daily",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 7
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_daily/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_monthly",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 72
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_monthly/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_total",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 900
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_total/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_weekly",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 25
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_weekly/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/holiday_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": false
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/holiday_mode/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/hvac_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "heat_cool"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/hvac_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "heat"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/operation_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": "heating"
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/operation_mode/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_cooling_energy_total",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 334.5
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_cooling_energy_total/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_energy_total",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 1234.5
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_energy_total/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_heating_energy_total",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 900
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_heating_energy_total/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_power",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 610
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_power",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 1220
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_power/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_silent",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": true
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_silent/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_temperature",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 4.5
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/outdoor_temperature/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/power",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": true
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/power/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/power_consumption",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 610
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/power_consumption/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/powerful_mode",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": false
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/powerful_mode/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "local"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/preset_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1480,7 +1480,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/refresh/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/refresh/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1492,7 +1492,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/refrigerant_temperature",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/refrigerant_temperature",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1502,7 +1502,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/refrigerant_temperature/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/refrigerant_temperature/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1514,7 +1514,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_humidity",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/room_humidity",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1524,7 +1524,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_humidity/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/room_humidity/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1536,7 +1536,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_temperature",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/room_temperature",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1546,7 +1546,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_temperature/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/room_temperature/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1558,7 +1558,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/streamer",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/streamer",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1568,7 +1568,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/streamer/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/streamer/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1580,7 +1580,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/swing_h_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/swing_h_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1590,7 +1590,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/swing_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/swing_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1600,7 +1600,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/temperature_setpoint",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/temperature_setpoint",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1610,7 +1610,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/temperature_setpoint/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/temperature_setpoint/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1622,17 +1622,17 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/gateway/gateway_ip_address",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/gateway/gateway_ip_address",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": "192.168.0.3"
+        "val": "192.0.2.31"
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/gateway/gateway_ip_address/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/gateway/gateway_ip_address/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1644,7 +1644,7 @@
       }
     },
     {
-      "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a007/online",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1654,7 +1654,7 @@
       }
     },
     {
-      "topic": "homeassistant/binary_sensor/daikin_11112222-3333-4444-5555-666677778888_error_state/config",
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a006_error_state/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1663,29 +1663,29 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "problem",
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/error_state/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/error_state/attributes",
         "name": "Error",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_off": "false",
         "payload_on": "true",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/error_state/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_error_state"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/error_state/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_error_state"
       }
     },
     {
-      "topic": "homeassistant/binary_sensor/daikin_11112222-3333-4444-5555-666677778888_holiday_mode/config",
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a006_holiday_mode/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1694,28 +1694,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/holiday_mode/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/holiday_mode/attributes",
         "name": "Holiday mode",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_off": "false",
         "payload_on": "true",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/holiday_mode/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_holiday_mode"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/holiday_mode/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_holiday_mode"
       }
     },
     {
-      "topic": "homeassistant/binary_sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_error_state/config",
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a007_error_state/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1724,29 +1724,29 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "problem",
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_state/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/error_state/attributes",
         "name": "Error",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_off": "false",
         "payload_on": "true",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_state/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_error_state"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/error_state/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_error_state"
       }
     },
     {
-      "topic": "homeassistant/binary_sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_holiday_mode/config",
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a007_holiday_mode/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -1755,84 +1755,84 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/holiday_mode/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/holiday_mode/attributes",
         "name": "Holiday mode",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_off": "false",
         "payload_on": "true",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/holiday_mode/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_holiday_mode"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/holiday_mode/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_holiday_mode"
       }
     },
     {
-      "topic": "homeassistant/button/daikin_11112222-3333-4444-5555-666677778888_faikin_restart/config",
+      "topic": "homeassistant/button/daikin_00000000-0000-4000-8000-00000000a006_faikin_restart/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/faikin_restart/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/faikin_restart/set",
         "default_entity_id": "button.kuche_faikin_restart",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "entity_category": "config",
         "icon": "mdi:restart",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/faikin_restart/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/faikin_restart/attributes",
         "name": "Restart Faikin module",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_press": "PRESS",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_faikin_restart"
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_faikin_restart"
       }
     },
     {
-      "topic": "homeassistant/button/daikin_809d41d9-4d42-45fa-af6a-84b512143672_faikin_restart/config",
+      "topic": "homeassistant/button/daikin_00000000-0000-4000-8000-00000000a007_faikin_restart/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/faikin_restart/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/faikin_restart/set",
         "default_entity_id": "button.wohnzimmer_faikin_restart",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "entity_category": "config",
         "icon": "mdi:restart",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/faikin_restart/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/faikin_restart/attributes",
         "name": "Restart Faikin module",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_press": "PRESS",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_faikin_restart"
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_faikin_restart"
       }
     },
     {
@@ -1841,7 +1841,7 @@
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/refresh/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/refresh/set",
         "default_entity_id": "button.daikin_outdoor_unit_refresh",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
@@ -1849,13 +1849,13 @@
             "daikin_outdoor_ODU0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "RXTA30C2V1B",
+          "model": "DEMO-OUT-50",
           "name": "Daikin Outdoor unit",
           "serial_number": "ODU0000000001",
-          "sw_version": "22018703"
+          "sw_version": "OUT-1.4"
         },
         "icon": "mdi:cloud-refresh",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/refresh/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/refresh/attributes",
         "name": "Refresh from cloud",
         "payload_available": "online",
         "payload_not_available": "offline",
@@ -1864,27 +1864,27 @@
       }
     },
     {
-      "topic": "homeassistant/climate/daikin_11112222-3333-4444-5555-666677778888_climate/config",
+      "topic": "homeassistant/climate/daikin_00000000-0000-4000-8000-00000000a006_climate/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "current_temperature_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/room_temperature/state",
+        "current_temperature_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/room_temperature/state",
         "default_entity_id": "climate.kuche_thermostat",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
-        "fan_mode_command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/fan_mode/set",
-        "fan_mode_state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/fan_mode/state",
+        "fan_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/fan_mode/set",
+        "fan_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/fan_mode/state",
         "fan_modes": [
           "quiet",
           "auto",
@@ -1894,11 +1894,11 @@
           "4",
           "5"
         ],
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/climate/attributes",
-        "max_temp": 30,
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/climate/attributes",
+        "max_temp": 32,
         "min_temp": 18,
-        "mode_command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/hvac_mode/set",
-        "mode_state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/hvac_mode/state",
+        "mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/hvac_mode/set",
+        "mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/hvac_mode/state",
         "modes": [
           "off",
           "heat",
@@ -1910,51 +1910,51 @@
         "name": "Thermostat",
         "payload_available": "online",
         "payload_not_available": "offline",
-        "preset_mode_command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/preset_mode/set",
-        "preset_mode_state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/preset_mode/state",
+        "preset_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/preset_mode/set",
+        "preset_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/preset_mode/state",
         "preset_modes": [
           "boost"
         ],
-        "swing_horizontal_mode_command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/swing_h_mode/set",
-        "swing_horizontal_mode_state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/swing_h_mode/state",
+        "swing_horizontal_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/swing_h_mode/set",
+        "swing_horizontal_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/swing_h_mode/state",
         "swing_horizontal_modes": [
           "stop",
           "swing"
         ],
-        "swing_mode_command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/swing_mode/set",
-        "swing_mode_state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/swing_mode/state",
+        "swing_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/swing_mode/set",
+        "swing_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/swing_mode/state",
         "swing_modes": [
           "stop",
           "swing"
         ],
         "temp_step": 0.5,
-        "temperature_command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/temperature_setpoint/set",
-        "temperature_state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/temperature_setpoint/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_climate"
+        "temperature_command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/temperature_setpoint/set",
+        "temperature_state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/temperature_setpoint/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_climate"
       }
     },
     {
-      "topic": "homeassistant/climate/daikin_809d41d9-4d42-45fa-af6a-84b512143672_climate/config",
+      "topic": "homeassistant/climate/daikin_00000000-0000-4000-8000-00000000a007_climate/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "current_temperature_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_temperature/state",
+        "current_temperature_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/room_temperature/state",
         "default_entity_id": "climate.wohnzimmer_thermostat",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
-        "fan_mode_command_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/fan_mode/set",
-        "fan_mode_state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/fan_mode/state",
+        "fan_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/fan_mode/set",
+        "fan_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/fan_mode/state",
         "fan_modes": [
           "quiet",
           "auto",
@@ -1964,11 +1964,11 @@
           "4",
           "5"
         ],
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/climate/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/climate/attributes",
         "max_temp": 30,
         "min_temp": 18,
-        "mode_command_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/hvac_mode/set",
-        "mode_state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/hvac_mode/state",
+        "mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/hvac_mode/set",
+        "mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/hvac_mode/state",
         "modes": [
           "off",
           "heat",
@@ -1980,27 +1980,27 @@
         "name": "Thermostat",
         "payload_available": "online",
         "payload_not_available": "offline",
-        "preset_mode_command_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/preset_mode/set",
-        "preset_mode_state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/preset_mode/state",
+        "preset_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/preset_mode/set",
+        "preset_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/preset_mode/state",
         "preset_modes": [
           "boost"
         ],
-        "swing_horizontal_mode_command_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/swing_h_mode/set",
-        "swing_horizontal_mode_state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/swing_h_mode/state",
+        "swing_horizontal_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/swing_h_mode/set",
+        "swing_horizontal_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/swing_h_mode/state",
         "swing_horizontal_modes": [
           "stop",
           "swing"
         ],
-        "swing_mode_command_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/swing_mode/set",
-        "swing_mode_state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/swing_mode/state",
+        "swing_mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/swing_mode/set",
+        "swing_mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/swing_mode/state",
         "swing_modes": [
           "stop",
           "swing"
         ],
         "temp_step": 0.5,
-        "temperature_command_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/temperature_setpoint/set",
-        "temperature_state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/temperature_setpoint/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_climate"
+        "temperature_command_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/temperature_setpoint/set",
+        "temperature_state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/temperature_setpoint/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_climate"
       }
     },
     {
@@ -2009,7 +2009,7 @@
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/demand_control/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/demand_control/set",
         "default_entity_id": "number.daikin_outdoor_unit_demand_control",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
@@ -2017,25 +2017,25 @@
             "daikin_outdoor_ODU0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "RXTA30C2V1B",
+          "model": "DEMO-OUT-50",
           "name": "Daikin Outdoor unit",
           "serial_number": "ODU0000000001",
-          "sw_version": "22018703"
+          "sw_version": "OUT-1.4"
         },
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/demand_control/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/demand_control/attributes",
         "max": 100,
         "min": 40,
         "name": "Demand limit",
         "payload_available": "online",
         "payload_not_available": "offline",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/demand_control/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/demand_control/state",
         "step": 5,
         "unique_id": "daikin_outdoor_ODU0000000001_demand_control",
         "unit_of_measurement": "%"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_cooling_energy_daily/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_cooling_energy_daily/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2044,28 +2044,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_daily/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_daily/attributes",
         "name": "Cooling energy today",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_daily/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_cooling_energy_daily",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_daily/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_cooling_energy_daily",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_cooling_energy_monthly/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_cooling_energy_monthly/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2074,28 +2074,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_monthly/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_monthly/attributes",
         "name": "Cooling energy this month",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_monthly/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_cooling_energy_monthly",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_monthly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_cooling_energy_monthly",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_cooling_energy_total/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_cooling_energy_total/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2104,28 +2104,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_total/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_total/attributes",
         "name": "Cooling energy total",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_total/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_cooling_energy_total",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_total/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_cooling_energy_total",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_cooling_energy_weekly/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_cooling_energy_weekly/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2134,28 +2134,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_weekly/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_weekly/attributes",
         "name": "Cooling energy this week",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/cooling_energy_weekly/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_cooling_energy_weekly",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/cooling_energy_weekly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_cooling_energy_weekly",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_energy_total/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_energy_total/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2164,28 +2164,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/energy_total/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/energy_total/attributes",
         "name": "Energy total",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/energy_total/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_energy_total",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/energy_total/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_energy_total",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_error_code/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_error_code/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2194,26 +2194,26 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/error_code/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/error_code/attributes",
         "name": "Error code",
         "payload_available": "online",
         "payload_not_available": "offline",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/error_code/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_error_code"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/error_code/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_error_code"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_fan_speed/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_fan_speed/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2222,28 +2222,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/fan_speed/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/fan_speed/attributes",
         "name": "Fan speed",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/fan_speed/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_fan_speed",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/fan_speed/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_fan_speed",
         "unit_of_measurement": "rpm"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_heating_energy_daily/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_heating_energy_daily/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2252,28 +2252,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_daily/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_daily/attributes",
         "name": "Heating energy today",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_daily/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_heating_energy_daily",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_daily/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_heating_energy_daily",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_heating_energy_monthly/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_heating_energy_monthly/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2282,28 +2282,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_monthly/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_monthly/attributes",
         "name": "Heating energy this month",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_monthly/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_heating_energy_monthly",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_monthly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_heating_energy_monthly",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_heating_energy_total/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_heating_energy_total/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2312,28 +2312,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_total/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_total/attributes",
         "name": "Heating energy total",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_total/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_heating_energy_total",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_total/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_heating_energy_total",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_heating_energy_weekly/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_heating_energy_weekly/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2342,28 +2342,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_weekly/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_weekly/attributes",
         "name": "Heating energy this week",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/heating_energy_weekly/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_heating_energy_weekly",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/heating_energy_weekly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_heating_energy_weekly",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_power_consumption/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_power_consumption/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2372,28 +2372,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "power",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/power_consumption/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/power_consumption/attributes",
         "name": "Power",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/power_consumption/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_power_consumption",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/power_consumption/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_power_consumption",
         "unit_of_measurement": "W"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_refrigerant_temperature/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_refrigerant_temperature/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2402,29 +2402,29 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "temperature",
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/refrigerant_temperature/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/refrigerant_temperature/attributes",
         "name": "Refrigerant temperature",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/refrigerant_temperature/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_refrigerant_temperature",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/refrigerant_temperature/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_refrigerant_temperature",
         "unit_of_measurement": "°C"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_room_humidity/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_room_humidity/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2433,28 +2433,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "humidity",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/room_humidity/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/room_humidity/attributes",
         "name": "Room humidity",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/room_humidity/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_room_humidity",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/room_humidity/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_room_humidity",
         "unit_of_measurement": "%"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_11112222-3333-4444-5555-666677778888_room_temperature/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a006_room_temperature/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2463,28 +2463,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "temperature",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/room_temperature/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/room_temperature/attributes",
         "name": "Room temperature",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/room_temperature/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_room_temperature",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/room_temperature/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_room_temperature",
         "unit_of_measurement": "°C"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_daily/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_cooling_energy_daily/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2493,28 +2493,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_daily/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_daily/attributes",
         "name": "Cooling energy today",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_daily/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_daily",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_daily/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_cooling_energy_daily",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_monthly/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_cooling_energy_monthly/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2523,28 +2523,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_monthly/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_monthly/attributes",
         "name": "Cooling energy this month",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_monthly/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_monthly",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_monthly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_cooling_energy_monthly",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_total/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_cooling_energy_total/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2553,28 +2553,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_total/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_total/attributes",
         "name": "Cooling energy total",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_total/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_total",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_total/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_cooling_energy_total",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_weekly/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_cooling_energy_weekly/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2583,28 +2583,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_weekly/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_weekly/attributes",
         "name": "Cooling energy this week",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_weekly/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_weekly",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/cooling_energy_weekly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_cooling_energy_weekly",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_energy_total/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_energy_total/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2613,28 +2613,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/energy_total/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/energy_total/attributes",
         "name": "Energy total",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/energy_total/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_energy_total",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/energy_total/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_energy_total",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_error_code/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_error_code/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2643,26 +2643,26 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_code/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/error_code/attributes",
         "name": "Error code",
         "payload_available": "online",
         "payload_not_available": "offline",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_code/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_error_code"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/error_code/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_error_code"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_fan_speed/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_fan_speed/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2671,28 +2671,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/fan_speed/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/fan_speed/attributes",
         "name": "Fan speed",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/fan_speed/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_fan_speed",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/fan_speed/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_fan_speed",
         "unit_of_measurement": "rpm"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_daily/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_heating_energy_daily/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2701,28 +2701,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_daily/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_daily/attributes",
         "name": "Heating energy today",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_daily/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_daily",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_daily/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_heating_energy_daily",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_monthly/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_heating_energy_monthly/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2731,28 +2731,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_monthly/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_monthly/attributes",
         "name": "Heating energy this month",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_monthly/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_monthly",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_monthly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_heating_energy_monthly",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_total/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_heating_energy_total/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2761,28 +2761,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_total/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_total/attributes",
         "name": "Heating energy total",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_total/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_total",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_total/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_heating_energy_total",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_weekly/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_heating_energy_weekly/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2791,28 +2791,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_weekly/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_weekly/attributes",
         "name": "Heating energy this week",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_weekly/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_weekly",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/heating_energy_weekly/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_heating_energy_weekly",
         "unit_of_measurement": "kWh"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_power_consumption/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_power_consumption/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2821,28 +2821,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "power",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/power_consumption/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/power_consumption/attributes",
         "name": "Power",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/power_consumption/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_power_consumption",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/power_consumption/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_power_consumption",
         "unit_of_measurement": "W"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_refrigerant_temperature/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_refrigerant_temperature/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2851,29 +2851,29 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "temperature",
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/refrigerant_temperature/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/refrigerant_temperature/attributes",
         "name": "Refrigerant temperature",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/refrigerant_temperature/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_refrigerant_temperature",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/refrigerant_temperature/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_refrigerant_temperature",
         "unit_of_measurement": "°C"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_room_humidity/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_room_humidity/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2882,28 +2882,28 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "humidity",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_humidity/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/room_humidity/attributes",
         "name": "Room humidity",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_humidity/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_room_humidity",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/room_humidity/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_room_humidity",
         "unit_of_measurement": "%"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_room_temperature/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a007_room_temperature/config",
       "qos": 0,
       "retain": true,
       "json": {
@@ -2912,23 +2912,23 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
         "device_class": "temperature",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_temperature/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/room_temperature/attributes",
         "name": "Room temperature",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_temperature/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_room_temperature",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/room_temperature/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_room_temperature",
         "unit_of_measurement": "°C"
       }
     },
@@ -2944,25 +2944,25 @@
           "connections": [
             [
               "mac",
-              "9c:50:d1:bf:22:5c"
+              "02:00:5e:00:00:31"
             ]
           ],
           "identifiers": [
             "daikin_gateway_GW0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "BRP069C4x",
+          "model": "DEMO-GW-1",
           "name": "Gateway Wohnzimmer",
           "serial_number": "GW0000000001",
-          "sw_version": "1_30_0",
-          "via_device": "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+          "sw_version": "1.9.4",
+          "via_device": "daikin_00000000-0000-4000-8000-00000000a007"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/gateway/gateway_ip_address/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/gateway/gateway_ip_address/attributes",
         "name": "Gateway IP address",
         "payload_available": "online",
         "payload_not_available": "offline",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/gateway/gateway_ip_address/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/gateway/gateway_ip_address/state",
         "unique_id": "daikin_gateway_GW0000000001_gateway_ip_address"
       }
     },
@@ -2978,25 +2978,25 @@
           "connections": [
             [
               "mac",
-              "9c:50:d1:bf:22:5c"
+              "02:00:5e:00:00:32"
             ]
           ],
           "identifiers": [
             "daikin_gateway_GW0000000002"
           ],
           "manufacturer": "Daikin",
-          "model": "BRP069C4x",
+          "model": "DEMO-GW-1",
           "name": "Gateway Küche",
           "serial_number": "GW0000000002",
-          "sw_version": "1_30_0",
-          "via_device": "daikin_11112222-3333-4444-5555-666677778888"
+          "sw_version": "1.9.4",
+          "via_device": "daikin_00000000-0000-4000-8000-00000000a006"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/gateway/gateway_ip_address/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/gateway/gateway_ip_address/attributes",
         "name": "Gateway IP address",
         "payload_available": "online",
         "payload_not_available": "offline",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/gateway/gateway_ip_address/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/gateway/gateway_ip_address/state",
         "unique_id": "daikin_gateway_GW0000000002_gateway_ip_address"
       }
     },
@@ -3013,19 +3013,19 @@
             "daikin_outdoor_ODU0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "RXTA30C2V1B",
+          "model": "DEMO-OUT-50",
           "name": "Daikin Outdoor unit",
           "serial_number": "ODU0000000001",
-          "sw_version": "22018703"
+          "sw_version": "OUT-1.4"
         },
         "device_class": "frequency",
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/compressor_frequency/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/compressor_frequency/attributes",
         "name": "Compressor frequency",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/compressor_frequency/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/compressor_frequency/state",
         "unique_id": "daikin_outdoor_ODU0000000001_compressor_frequency",
         "unit_of_measurement": "Hz"
       }
@@ -3043,18 +3043,18 @@
             "daikin_outdoor_ODU0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "RXTA30C2V1B",
+          "model": "DEMO-OUT-50",
           "name": "Daikin Outdoor unit",
           "serial_number": "ODU0000000001",
-          "sw_version": "22018703"
+          "sw_version": "OUT-1.4"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_cooling_energy_total/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_cooling_energy_total/attributes",
         "name": "Cooling energy total (system)",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_cooling_energy_total/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_cooling_energy_total/state",
         "unique_id": "daikin_outdoor_ODU0000000001_outdoor_cooling_energy_total",
         "unit_of_measurement": "kWh"
       }
@@ -3072,18 +3072,18 @@
             "daikin_outdoor_ODU0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "RXTA30C2V1B",
+          "model": "DEMO-OUT-50",
           "name": "Daikin Outdoor unit",
           "serial_number": "ODU0000000001",
-          "sw_version": "22018703"
+          "sw_version": "OUT-1.4"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_energy_total/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_energy_total/attributes",
         "name": "Energy total (system)",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_energy_total/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_energy_total/state",
         "unique_id": "daikin_outdoor_ODU0000000001_outdoor_energy_total",
         "unit_of_measurement": "kWh"
       }
@@ -3101,18 +3101,18 @@
             "daikin_outdoor_ODU0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "RXTA30C2V1B",
+          "model": "DEMO-OUT-50",
           "name": "Daikin Outdoor unit",
           "serial_number": "ODU0000000001",
-          "sw_version": "22018703"
+          "sw_version": "OUT-1.4"
         },
         "device_class": "energy",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_heating_energy_total/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_heating_energy_total/attributes",
         "name": "Heating energy total (system)",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "total_increasing",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_heating_energy_total/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_heating_energy_total/state",
         "unique_id": "daikin_outdoor_ODU0000000001_outdoor_heating_energy_total",
         "unit_of_measurement": "kWh"
       }
@@ -3130,18 +3130,18 @@
             "daikin_outdoor_ODU0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "RXTA30C2V1B",
+          "model": "DEMO-OUT-50",
           "name": "Daikin Outdoor unit",
           "serial_number": "ODU0000000001",
-          "sw_version": "22018703"
+          "sw_version": "OUT-1.4"
         },
         "device_class": "power",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_power/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_power/attributes",
         "name": "Power (system)",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_power/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_power/state",
         "unique_id": "daikin_outdoor_ODU0000000001_outdoor_power",
         "unit_of_measurement": "W"
       }
@@ -3159,43 +3159,43 @@
             "daikin_outdoor_ODU0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "RXTA30C2V1B",
+          "model": "DEMO-OUT-50",
           "name": "Daikin Outdoor unit",
           "serial_number": "ODU0000000001",
-          "sw_version": "22018703"
+          "sw_version": "OUT-1.4"
         },
         "device_class": "temperature",
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_temperature/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_temperature/attributes",
         "name": "Outdoor temperature",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_temperature/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_temperature/state",
         "unique_id": "daikin_outdoor_ODU0000000001_outdoor_temperature",
         "unit_of_measurement": "°C"
       }
     },
     {
-      "topic": "homeassistant/switch/daikin_11112222-3333-4444-5555-666677778888_powerful_mode/config",
+      "topic": "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a006_powerful_mode/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/powerful_mode/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/powerful_mode/set",
         "default_entity_id": "switch.kuche_powerful_mode",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/powerful_mode/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/powerful_mode/attributes",
         "name": "Powerful mode",
         "payload_available": "online",
         "payload_not_available": "offline",
@@ -3203,31 +3203,31 @@
         "payload_on": "on",
         "state_off": "off",
         "state_on": "on",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/powerful_mode/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_powerful_mode"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/powerful_mode/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_powerful_mode"
       }
     },
     {
-      "topic": "homeassistant/switch/daikin_11112222-3333-4444-5555-666677778888_streamer/config",
+      "topic": "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a006_streamer/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/streamer/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/streamer/set",
         "default_entity_id": "switch.kuche_streamer",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_11112222-3333-4444-5555-666677778888"
+            "daikin_00000000-0000-4000-8000-00000000a006"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Küche",
           "serial_number": "IDU0000000002",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/streamer/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/streamer/attributes",
         "name": "Streamer",
         "payload_available": "online",
         "payload_not_available": "offline",
@@ -3235,31 +3235,31 @@
         "payload_on": "on",
         "state_off": "off",
         "state_on": "on",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/streamer/state",
-        "unique_id": "daikin_11112222-3333-4444-5555-666677778888_streamer"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/streamer/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a006_streamer"
       }
     },
     {
-      "topic": "homeassistant/switch/daikin_809d41d9-4d42-45fa-af6a-84b512143672_powerful_mode/config",
+      "topic": "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a007_powerful_mode/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/powerful_mode/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/powerful_mode/set",
         "default_entity_id": "switch.wohnzimmer_powerful_mode",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/powerful_mode/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/powerful_mode/attributes",
         "name": "Powerful mode",
         "payload_available": "online",
         "payload_not_available": "offline",
@@ -3267,31 +3267,31 @@
         "payload_on": "on",
         "state_off": "off",
         "state_on": "on",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/powerful_mode/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_powerful_mode"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/powerful_mode/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_powerful_mode"
       }
     },
     {
-      "topic": "homeassistant/switch/daikin_809d41d9-4d42-45fa-af6a-84b512143672_streamer/config",
+      "topic": "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a007_streamer/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/streamer/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/streamer/set",
         "default_entity_id": "switch.wohnzimmer_streamer",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a007"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
           "name": "Wohnzimmer",
           "serial_number": "IDU0000000001",
-          "sw_version": "2100AA00"
+          "sw_version": "IN-2.7"
         },
-        "json_attributes_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/streamer/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/streamer/attributes",
         "name": "Streamer",
         "payload_available": "online",
         "payload_not_available": "offline",
@@ -3299,8 +3299,8 @@
         "payload_on": "on",
         "state_off": "off",
         "state_on": "on",
-        "state_topic": "daikin/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/streamer/state",
-        "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_streamer"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a007/climateControl/streamer/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a007_streamer"
       }
     },
     {
@@ -3309,7 +3309,7 @@
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/econo_mode/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/econo_mode/set",
         "default_entity_id": "switch.daikin_outdoor_unit_econo_mode",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
@@ -3317,12 +3317,12 @@
             "daikin_outdoor_ODU0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "RXTA30C2V1B",
+          "model": "DEMO-OUT-50",
           "name": "Daikin Outdoor unit",
           "serial_number": "ODU0000000001",
-          "sw_version": "22018703"
+          "sw_version": "OUT-1.4"
         },
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/econo_mode/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/econo_mode/attributes",
         "name": "Econo mode",
         "payload_available": "online",
         "payload_not_available": "offline",
@@ -3330,7 +3330,7 @@
         "payload_on": "on",
         "state_off": "off",
         "state_on": "on",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/econo_mode/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/econo_mode/state",
         "unique_id": "daikin_outdoor_ODU0000000001_econo_mode"
       }
     },
@@ -3340,7 +3340,7 @@
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_silent/set",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_silent/set",
         "default_entity_id": "switch.daikin_outdoor_unit_outdoor_silent",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
@@ -3348,12 +3348,12 @@
             "daikin_outdoor_ODU0000000001"
           ],
           "manufacturer": "Daikin",
-          "model": "RXTA30C2V1B",
+          "model": "DEMO-OUT-50",
           "name": "Daikin Outdoor unit",
           "serial_number": "ODU0000000001",
-          "sw_version": "22018703"
+          "sw_version": "OUT-1.4"
         },
-        "json_attributes_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_silent/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_silent/attributes",
         "name": "Outdoor silent",
         "payload_available": "online",
         "payload_not_available": "offline",
@@ -3361,7 +3361,7 @@
         "payload_on": "on",
         "state_off": "off",
         "state_on": "on",
-        "state_topic": "daikin/11112222-3333-4444-5555-666677778888/climateControl/outdoor_silent/state",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a006/climateControl/outdoor_silent/state",
         "unique_id": "daikin_outdoor_ODU0000000001_outdoor_silent"
       }
     }

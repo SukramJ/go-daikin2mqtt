@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -26,7 +26,7 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/layout"
 )
 
-// ADR 0070 phase 8 step 5: the assertions about the go-hamqtt runtime itself.
+// The assertions about the go-hamqtt runtime itself.
 //
 // Everything here is about a property that MOVES NO PUBLISHED BYTE and is
 // therefore invisible to the twelve pinned scenario goldens: the QoS sentinel,
@@ -37,11 +37,12 @@ import (
 
 // --- QoS -------------------------------------------------------------------
 
-// TestQoSIsStatedNotDefaulted is F9 in one assertion.
+// TestQoSIsStatedNotDefaulted pins the QoS of every plane.
 //
 // publisher.QoS's zero value is QoSUnset and most runtime fields in that
-// package resolve it to QoS 1. This bridge publishes at QoS 0 — measured over
-// 1 083 recorded publishes — and since 0.14.0 subscribes its set items at QoS 1
+// package resolve it to QoS 1. This bridge publishes at QoS 0 — checked over
+// every publish of the scenarios by TestPublishQoSAndRetain — and since 0.14.0
+// subscribes its set items at QoS 1
 // (openccu-loom ADR 0083), so every one of its QoS fields has to SAY which. The
 // sentinel is 0x80, outside the wire's 0-2 range, precisely so that a struct
 // literal cannot arrive at "deliberately at most once" by omission.
@@ -107,8 +108,7 @@ func TestEveryLibraryPublishReachesTheWireAtQoS0(t *testing.T) {
 		t.Errorf("connected level = %q %q, want daikin/connected 1", got[0].topic, got[0].payload)
 	}
 	// The empty payload stays an empty payload: retained + zero bytes is how
-	// MQTT clears a retained topic, and four of the twelve pinned scenarios
-	// contain one.
+	// MQTT clears a retained topic, and the scheduler scenario contains some.
 	if len(got[2].payload) != 0 {
 		t.Errorf("the retained clear carried %q, want no bytes", got[2].payload)
 	}
@@ -122,19 +122,18 @@ func TestEveryLibraryPublishReachesTheWireAtQoS0(t *testing.T) {
 
 // --- the legacy topic form -------------------------------------------------
 
-// TestRuntimeStatesTheLegacyTopicForm pins the one setting step 6 cannot
-// discover for itself.
+// TestRuntimeStatesTheLegacyTopicForm pins the one setting the device bundle
+// cannot do without.
 //
 // publisher.Config.LegacyEntityTopics REPLACES the library's default rather
 // than extending it. Unstated, it is the five-segment LegacyTopicWithNodeID,
-// which reproduces 0 of this bridge's 264 config topics (measured at step 4) —
-// so a bundle would be published while every per-entity config was still
-// retained, Home Assistant would refuse it with one WARNING line, and no
-// entity would appear. Nothing on the wire would say why.
+// which reproduces none of this bridge's config topics
+// (TestHamqttLegacyTopicForm) — so a bundle would be published while every
+// per-entity config was still retained, Home Assistant would refuse it with one
+// WARNING line, and no entity would appear. Nothing on the wire would say why.
 //
-// It is stated at step 5, one step before it is consumed, because it is free
-// here (nothing publishes a bundle) and because a composition root that says
-// nothing looks exactly like one that chose the default.
+// A composition root that says nothing looks exactly like one that chose the
+// default.
 func TestRuntimeStatesTheLegacyTopicForm(t *testing.T) {
 	t.Parallel()
 	rt := publisher.New(&qosRecorderTransport{}, RuntimeConfig(testConfig(), slog.New(slog.DiscardHandler)))
@@ -143,8 +142,8 @@ func TestRuntimeStatesTheLegacyTopicForm(t *testing.T) {
 	if len(forms) != 1 || forms[0] != hass.LegacyConfigTopicForm {
 		t.Errorf("runtime states legacy forms %v, want exactly [%s]", forms, hass.LegacyConfigTopicForm)
 	}
-	// And the constant the step-4 measurement recorded is the same function, so
-	// the documented verdict and the wired-up value cannot drift.
+	// And the documented constant names the same function, so the two cannot
+	// drift.
 	if !strings.HasSuffix(hass.LegacyConfigTopicForm, "LegacyTopicByUniqueID") {
 		t.Errorf("LegacyConfigTopicForm = %q, want the by-unique-id form", hass.LegacyConfigTopicForm)
 	}
@@ -171,16 +170,14 @@ func TestRuntimeDerivesTheStatusTopicFromTheLayout(t *testing.T) {
 
 // --- the per-connection rebuild --------------------------------------------
 
-// TestPublishOnlineRebuildsTheRuntimeOnEveryConnect is the plumbing step 6
-// depends on, asserted at step 5 where it still moves no byte.
+// TestPublishOnlineRebuildsTheRuntimeOnEveryConnect pins what the retraction
+// depends on.
 //
 // A publisher.Runtime remembers what it has superseded, declared and announced.
 // All three are statements about A BROKER while the memo is per PROCESS, and at
-// QoS 0 a successful publish is a statement about one connection. go-mtec2mqtt
-// shipped the per-process version: after a reconnect its runtime reported the
-// retractions as already applied, skipped them, published the document anyway,
-// and Home Assistant refused it — retractions re-sent 0, document published
-// true, configs still retained 1.
+// QoS 0 a successful publish is a statement about one connection. A runtime
+// kept across a reconnect would report the retractions as already applied, skip
+// them and publish the document anyway, and Home Assistant would refuse it.
 //
 // The fix is structural rather than three fields being cleared, so a field the
 // library adds later is covered the day it is added. This test therefore
@@ -264,20 +261,17 @@ func TestReconnectRepublishesTheCachedStatus(t *testing.T) {
 // This bridge has three writers onto one topic tree and four filters. They fall
 // into two groups, and the groups are the answer:
 //
-//   - The PERMANENT ones — "<root>/+/+/+/set" on the main connection and
+//   - The PERMANENT ones — "<name>/set/+/+/+" on the main connection and
 //     "state/<faikin host>" on the Faikin connection — are structurally
 //     disjoint, tested here by registering them on one router: Handle refuses
 //     an overlapping pair outright.
 //   - The DISCOVERY ones are the library's sweep window, `<prefix>/+/+/config`
-//     and `<prefix>/+/+/+/config` since go-hamqtt v0.42.0 (HQ-P1-peer-04; it
-//     was `<prefix>/#`). They are MEASURED here off a real armed sweep rather
-//     than spelled, and each must be disjoint from the command plane. The two
-//     do not overlap each other (a topic has one level count), so a retained
-//     config is delivered once per window. The hand-rolled reconcile filter
-//     `<prefix>/+/+/config` this test once paired with `<prefix>/#` is no
-//     longer installed by the daemon (hass.Discovery.ConfigFilter has no
-//     production caller), so the serialisation argument that pair needed is
-//     retired with it.
+//     and `<prefix>/+/+/+/config` since go-hamqtt v0.42.0 (before,
+//     `<prefix>/#`). They are MEASURED here off a real armed sweep rather than
+//     spelled, and each must be disjoint from the command plane. The two do not
+//     overlap each other (a topic has one level count), so a retained config is
+//     delivered once per window. hass.Discovery.ConfigFilter has no production
+//     caller, so the daemon installs no third one.
 func TestSubscriptionFiltersCannotOverlap(t *testing.T) {
 	t.Parallel()
 	root := layout.New(config.TopicRoot)
@@ -332,9 +326,8 @@ func TestSubscriptionFiltersCannotOverlap(t *testing.T) {
 // guard over the real catalogue.
 //
 // A state topic inside this process's own command filter is delivered straight
-// back as a command it issued to itself — the sharpest defect the library
-// records, which in the measured case ran every Home Assistant "program" on the
-// device on every boot. It is a boot failure here, not a warning.
+// back as a command it issued to itself. It is a boot failure here, not a
+// warning.
 func TestNothingThisDaemonPublishesIsAlsoSubscribed(t *testing.T) {
 	t.Parallel()
 	c := New(Deps{
@@ -360,8 +353,8 @@ func TestNothingThisDaemonPublishesIsAlsoSubscribed(t *testing.T) {
 	}
 
 	// The property behind the guard, asserted directly rather than only through
-	// it. Every topic this layout can produce ends in /state or /attributes
-	// while the command filter's last level is the literal `set`, so NO input
+	// it. Every item topic this layout publishes has the literal `status` as
+	// its second level while the command filter has `set` there, so NO input
 	// the catalogue can supply makes checkCommandDisjoint fail today — it is an
 	// upgrade tripwire for a future layout change, and a mutation that stops it
 	// failing is therefore equivalent. What is NOT equivalent is the layout
@@ -383,7 +376,8 @@ func TestNothingThisDaemonPublishesIsAlsoSubscribed(t *testing.T) {
 
 // --- the report-only sweep --------------------------------------------------
 
-// TestReportOnlySweepOverTheRealFleet is the measurement this step owes.
+// TestReportOnlySweepOverTheRealFleet drives the sweep over a whole fleet and
+// reads its report.
 //
 // It opens a real publisher.Runtime.Sweep window over a broker seeded with one
 // instance's live fleet plus every class of retained config a shared discovery
@@ -396,7 +390,7 @@ func TestReportOnlySweepOverTheRealFleet(t *testing.T) {
 	c, rt := sweepCoordinator(t, br)
 	defer rt.Close()
 	// Exactly what a poll claims: device ids, and not the scheduler's shared
-	// reserved segment (F-A).
+	// reserved segment.
 	c.deps.HASS.ClaimDevices([]string{"dev1"})
 
 	// This instance's live fleet: three configs it is publishing right now.
@@ -508,24 +502,22 @@ func TestReportOnlySweepOverTheRealFleet(t *testing.T) {
 		br.retainedCount(), res.Inspected, fan.Claimed, fan.Sibling, fan.Foreign, len(fan.Orphan), fan.Orphan)
 }
 
-// TestAStaggeredUpgradeDoesNotReachTheSiblingsFleet is F14, driven rather than
-// argued.
+// TestAStaggeredUpgradeDoesNotReachTheSiblingsFleet drives the sweep over a
+// sibling instance's retained configs.
 //
-// The failure it excludes was proved by go-mtec2mqtt's reviewer: instance A
-// upgrades, publishes a device bundle and retracts "its" per-entity configs
-// under publisher.LegacyTopicByUniqueID; instance B is still on the old build.
-// Because the legacy form is keyed on a unique_id both instances produce
-// identically, and the bundle node id is sanitize(dev.UID()) — likewise
-// identical — neither instance can tell its own retained configs from the
-// other's by TOPIC. A's retraction then deletes B's entire fleet, permanently,
-// because B has no reason to republish.
+// The failure it excludes: instance A upgrades, publishes a device bundle and
+// retracts "its" per-entity configs under publisher.LegacyTopicByUniqueID;
+// instance B is still on the old build. Because the legacy form is keyed on a
+// unique_id both instances produce identically, and the bundle node id is
+// sanitize(dev.UID()) — likewise identical — neither instance can tell its own
+// retained configs from the other's by TOPIC. A's retraction then deletes B's
+// entire fleet, permanently, because B has no reason to republish.
 //
 // This drives the actual sweep against a sibling's retained configs and asserts
 // the retraction list is EMPTY, rather than asserting the predicate and
-// assuming the sweep uses it — the exact weakness mtec's reviewer faulted in the
-// earlier version of its own test. The sibling here differs only in the device:
-// same broker, same discovery prefix, same MQTT root, same namespace, same
-// topic form.
+// assuming the sweep uses it. The sibling here differs only in the device: same
+// broker, same discovery prefix, same MQTT root, same namespace, same topic
+// form.
 func TestAStaggeredUpgradeDoesNotReachTheSiblingsFleet(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -578,7 +570,7 @@ func sweepCoordinator(t *testing.T, br *retainedBroker) (*Coordinator, *publishe
 	// Stated rather than left at the zero value: config.Normalize defaults this
 	// for the daemon, but publisher.New substitutes discovery.DefaultPrefix for
 	// an empty Prefix while hass.Discovery does not — so an unnormalised config
-	// would put the two planes on different discovery trees. See the notes' F15.
+	// would put the two planes on different discovery trees.
 	cfg.HASSBaseTopic = config.DefaultHASSBaseTopic
 	logger := slog.New(slog.DiscardHandler)
 	c := New(Deps{
@@ -868,20 +860,17 @@ func TestStatePlaneStatesBothStateLevels(t *testing.T) {
 	}
 }
 
-// TestStatePlaneDoesNotWarnAboutAnUnstatedPulseQoS is the assertion that
-// actually fails today, and it is the reason the go-hamqtt bump rides in this
-// PR rather than waiting.
+// TestStatePlaneDoesNotWarnAboutAnUnstatedPulseQoS asserts that the state plane
+// states both of its QoS levels.
 //
 // TestStatePlaneStatesBothStateLevels above is relative and therefore only
 // bites once StateQoS moves. At today's QoS 0 no behavioural test can see the
 // omission at all, because publisher.StateConfig.PulseQoS's unset default and
-// this bridge's chosen level are the same number. go-hamqtt v0.34.0 closes
-// exactly that blind spot: NewStatePublisher warns
-// `publisher.state.pulse_qos_unstated` when one state level is stated and the
-// other is not, whatever the levels are. So the checkable property is the
-// absence of that warning from this daemon's own construction path — and on
-// v0.32.0 it was not available at all, which is the whole cost of the version
-// gap this repository was carrying.
+// this bridge's chosen level are the same number. Since go-hamqtt v0.34.0
+// NewStatePublisher warns `publisher.state.pulse_qos_unstated` when one state
+// level is stated and the other is not, whatever the levels are. So the
+// checkable property is the absence of that warning from this daemon's own
+// construction path.
 func TestStatePlaneDoesNotWarnAboutAnUnstatedPulseQoS(t *testing.T) {
 	t.Parallel()
 	var buf bytes.Buffer
@@ -953,16 +942,15 @@ func equalStrings(a, b []string) bool {
 	return true
 }
 
-// TestEveryStateTopicGoesThroughTheDedupGate is the structural proof that the
-// state plane really did move — every site of it, not just the one a unit test
-// happens to call.
+// TestEveryStateTopicGoesThroughTheDedupGate asserts every publish site of the
+// state plane, not just the one a unit test happens to call.
 //
-// The pinned harness runs two poll cycles, so before this step every
-// steady-state topic was written to the broker TWICE with identical bytes. The
-// golden cannot see that: it collapses byte-identical repeats, which is exactly
-// what makes it a pin on the published surface rather than on the traffic. Here
-// the raw recording is read instead, and a topic written twice is a publish
-// site that bypassed the library.
+// The pinned harness runs two poll cycles, so a site that bypassed the gate
+// writes its topic TWICE with identical bytes. The golden cannot see that: it
+// collapses byte-identical repeats, which is exactly what makes it a pin on the
+// published surface rather than on the traffic. Here the raw recording is read
+// instead, and a topic written twice is a publish site that bypassed the
+// library.
 //
 // The exemption is stated rather than filtered: a retained CLEAR goes through
 // StatePublisher.Evict, which has no dedup gate (and must not — the topic is
@@ -981,7 +969,7 @@ func TestEveryStateTopicGoesThroughTheDedupGate(t *testing.T) {
 		empties := map[string]bool{}
 		for _, m := range raw {
 			if !strings.HasPrefix(m.Topic, config.TopicRoot+"/") {
-				continue // the discovery plane is step 6's
+				continue // the discovery plane has its own gate
 			}
 			b, err := json.Marshal(m)
 			if err != nil {
@@ -1023,8 +1011,8 @@ func scenarioNamed(t *testing.T, name string) surfaceScenario {
 	return surfaceScenario{}
 }
 
-// TestAPollClaimsTheDevicesItResolved is the other half of F14's fix: the
-// predicate is only as good as the set it is told.
+// TestAPollClaimsTheDevicesItResolved is the other half of the ownership rule:
+// the predicate is only as good as the set it is told.
 //
 // Without this the claim set would stay empty, IsOwnConfig would refuse
 // everything and the orphan reconcile would silently stop clearing this
@@ -1054,8 +1042,8 @@ func TestAPollClaimsTheDevicesItResolved(t *testing.T) {
 	}
 	// Attaching a scheduler changes nothing: the scheduler's reserved segment
 	// is a compile-time literal every instance writes under, so claiming it
-	// made a sibling's live schedule switches resolve as this instance's own
-	// (F-A). See TestThePollClaimsNoSchedulerSegment.
+	// made a sibling's live schedule switches resolve as this instance's own.
+	// See TestThePollClaimsNoSchedulerSegment.
 	c.AttachScheduler(&stubScheduler{doc: goldenScheduleDoc()})
 	c.pollOnce(context.Background())
 	if got := c.deps.HASS.ClaimedDevices(); !equalStrings(got, []string{dev}) {
@@ -1067,8 +1055,8 @@ func TestAPollClaimsTheDevicesItResolved(t *testing.T) {
 // TestTheStatePlaneRefusesToPublishIntoItsOwnCommandTree asserts the library
 // guard StateConfig.CommandFilters buys, which no scenario can reach on its own.
 //
-// Every topic this bridge's layout produces ends in /state or /attributes while
-// the command filter's last level is the literal `set`, so nothing the
+// Every item topic this bridge's layout publishes has the literal `status` as
+// its second level while the command filter has `set` there, so nothing the
 // catalogue can supply lands inside the subscription — the guard is inert
 // today. Inert is not the same as absent: a state publish that DID land there
 // would be delivered straight back to this process as a command it issued to
@@ -1098,13 +1086,9 @@ func TestTheStatePlaneRefusesToPublishIntoItsOwnCommandTree(t *testing.T) {
 // a tree nothing else touches. It opens exactly ONE window and closes it —
 // since go-hamqtt v0.42.0 a window is the two config-topic filters
 // `homeassistant/+/+/config` and `homeassistant/+/+/+/config` instead of
-// `homeassistant/#` (go-hamqtt HQ-P1-peer-04; they cover every config topic
-// form and no longer Home Assistant's birth topic): step 5 had two
-// overlapping windows (the hand-rolled
-// `homeassistant/+/+/config` reconcile and the library's report-only pass) kept
-// apart only by their sequencing inside one gated goroutine, and this step
-// removes the hand-rolled one rather than continuing to sequence it. And what
-// the window found IS retracted, which is the arming.
+// `homeassistant/#`; they cover every config topic form and not Home
+// Assistant's birth topic. And what the window found IS retracted, which is the
+// arming.
 func TestTheSweepOpensOneWindowAndRetractsFromIt(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -1128,22 +1112,19 @@ func TestTheSweepOpensOneWindowAndRetractsFromIt(t *testing.T) {
 	}
 }
 
-// TestTheSweepIsArmedOnlyOverAPopulatedClaimSet is the guard step 5 said had to
-// exist before the sweep could ever act, and the one go-mtec2mqtt's reviewer
-// found testing the wrong thing.
+// TestTheSweepIsArmedOnlyOverAPopulatedClaimSet is the guard in front of the
+// acting sweep.
 //
 // The library's acting pass compares what a window saw against what the runtime
-// has CLAIMED. Until this step the runtime published no discovery at all, so
-// that set was empty and an armed pass would have judged this bridge's entire
-// retained fleet an orphan — once per boot. What makes arming possible is that
-// the device documents now go out through that same runtime.
+// has CLAIMED. With an empty set an armed pass would judge this bridge's entire
+// retained fleet an orphan. What makes arming possible is that the device
+// documents go out through that same runtime.
 //
 // So the question the guard must ask is "was a document PUBLISHED", not "was
 // one BUILT". The two come apart exactly where it matters: a valid document
 // whose publish failed (an open circuit breaker, a broker brownout) leaves the
 // per-entity configs that are still carrying the fleet — and a sweep would then
-// delete every one of them and put nothing back. go-mtec2mqtt logged "no device
-// document was published" while testing that one had been built.
+// delete every one of them and put nothing back.
 func TestTheSweepIsArmedOnlyOverAPopulatedClaimSet(t *testing.T) {
 	t.Parallel()
 	br := newRetainedBroker()
@@ -1165,28 +1146,26 @@ func TestTheSweepIsArmedOnlyOverAPopulatedClaimSet(t *testing.T) {
 }
 
 // TestASiblingsStatelessEntitiesAreNeverSwept is the regression test for a
-// defect that was LIVE before this PR, not a hazard step 6 would have created.
+// defect of releases before 0.12.
 //
-// The predicate this bridge shipped was
+// The predicate of those releases was
 //
 //	strings.HasPrefix(uid, "daikin_") &&
 //		(stateTopic == "" || strings.HasPrefix(stateTopic, root+"/"))
 //
 // and the escape hatch is the whole defect: when a config carries no
 // `state_topic` the rule collapses to the `daikin_` namespace, which EVERY
-// instance of this bridge shares. 26 of the 266 pinned configs carry no
-// `state_topic` — the 14 composite climate entities, which name
+// instance of this bridge shares. Two classes of the pinned configs carry
+// no `state_topic` — the composite climate entities, which name
 // mode_state_topic / temperature_state_topic / current_temperature_topic and
-// never a plain one, and the 12 buttons (10 cloud refresh, 2 Faikin restart in
-// the local scenario), which are stateless by definition. Those 26 are exactly
+// never a plain one, and the buttons (the cloud refresh, and the Faikin restart in
+// local mode), which are stateless by definition. Those are exactly
 // this bridge's flagship entity and its two actions.
 //
 // So a second instance — a second ONECTA account, a holiday home, a staging
 // daemon — had its climate cards and refresh buttons retracted from Home
 // Assistant's entity registry by the first instance's orphan reconcile, on
-// every discovery-signature change, silently. The reconcile is live today: it
-// subscribes the SHARED `homeassistant/+/+/config` and gates on this payload
-// predicate alone.
+// every discovery-signature change, silently.
 //
 // The fixtures here are RENDERED by the real builders, not hand-written: the
 // hand-written ones are what let the hole be encoded as intended behaviour in
@@ -1219,13 +1198,13 @@ func TestASiblingsStatelessEntitiesAreNeverSwept(t *testing.T) {
 	// One instance polls the multi-split; a sibling polls a different device on
 	// the same broker, same root, same prefix.
 	own := surfaceOf(t, "multisplit.en")
-	sibling := configsOf(surfaceOf(t, "altherma-air-to-water-wlan.en"))
+	sibling := configsOf(surfaceOf(t, "heatpump-tank.en"))
 
 	br := newRetainedBroker()
 	c, _ := sweepCoordinator(t, br)
 	c.deps.HASS.ClaimDevices([]string{
-		"809d41d9-4d42-45fa-af6a-84b512143672",
-		"11112222-3333-4444-5555-666677778888",
+		"00000000-0000-4000-8000-00000000a007",
+		"00000000-0000-4000-8000-00000000a006",
 	})
 
 	retained := map[string][]byte{}
@@ -1261,10 +1240,10 @@ func TestASiblingsStatelessEntitiesAreNeverSwept(t *testing.T) {
 	}
 
 	// The real acting path, over a real window, with the claim set a batch of
-	// device documents leaves behind — which after this step claims NONE of
-	// the four-segment per-entity topics the window sees, so every one of the
-	// sibling's twenty configs is unclaimed and the payload predicate is the
-	// only thing standing between them and a retraction.
+	// device documents leaves behind — which claims NONE of the four-segment
+	// per-entity topics the window sees, so every one of the sibling's twenty
+	// configs is unclaimed and the payload predicate is the only thing standing
+	// between them and a retraction.
 	for topic, body := range retained {
 		br.retain(topic, string(body))
 	}
@@ -1274,7 +1253,7 @@ func TestASiblingsStatelessEntitiesAreNeverSwept(t *testing.T) {
 	}
 
 	// A sibling on a DIFFERENT MQTT root: the same fleet with every topic
-	// re-rooted, which is the two-ONECTA-accounts case the notes contemplate.
+	// re-rooted, which is the case of two ONECTA accounts with a root each.
 	otherRoot := map[string][]byte{}
 	for topic, cfg := range sibling {
 		moved := map[string]any{}
@@ -1293,8 +1272,8 @@ func TestASiblingsStatelessEntitiesAreNeverSwept(t *testing.T) {
 	br2 := newRetainedBroker()
 	c2, _ := sweepCoordinator(t, br2)
 	c2.deps.HASS.ClaimDevices([]string{
-		"809d41d9-4d42-45fa-af6a-84b512143672",
-		"11112222-3333-4444-5555-666677778888",
+		"00000000-0000-4000-8000-00000000a007",
+		"00000000-0000-4000-8000-00000000a006",
 	})
 	for topic, body := range otherRoot {
 		br2.retain(topic, string(body))
@@ -1362,12 +1341,12 @@ func equalCounts(a, b map[string]int) bool {
 }
 
 // TestEmptyReadingsArePublishedByType pins how an empty reading reaches the
-// broker since 0.14.1 (finding 2 of the 0.14.0 review): a plain text item keeps
-// "" as its value — a cleared error code is a status object whose val is "",
-// so it still says when it changed — and every other item, which has no empty
-// spelling of its type, is cleared. Home Assistant shows both as unknown
-// through hass.SensorValueTemplate (TestTemplatesAcceptWhatThePublishPathWrites
-// renders it against both).
+// broker since 0.14.1: a plain text item keeps "" as its value — a cleared
+// error code is a status object whose val is "", so it still says when it
+// changed — and every other item, which has no empty spelling of its type, is
+// cleared. Home Assistant shows both as unknown through
+// hass.SensorValueTemplate (TestTemplatesAcceptWhatThePublishPathWrites renders
+// it against both).
 func TestEmptyReadingsArePublishedByType(t *testing.T) {
 	t.Parallel()
 	c := New(Deps{

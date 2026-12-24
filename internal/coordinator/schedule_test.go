@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -430,9 +430,9 @@ func outdoorCoordinator(t *testing.T, serial string, devices ...string) (*Coordi
 }
 
 func TestApplyOutdoorScheduleWritesOnceAndFansOut(t *testing.T) {
-	c, _ := outdoorCoordinator(t, "0J723746", "dev-a", "dev-b")
+	c, _ := outdoorCoordinator(t, "ODU0000000009", "dev-a", "dev-b")
 
-	err := c.ApplySchedule(context.Background(), schedule.Target{OutdoorSerial: "0J723746"},
+	err := c.ApplySchedule(context.Background(), schedule.Target{OutdoorSerial: "ODU0000000009"},
 		schedule.Action{OutdoorSilent: new(true), Econo: new(false), Demand: new(float64(70))})
 	if err != nil {
 		t.Fatalf("ApplySchedule: %v", err)
@@ -482,11 +482,11 @@ func TestApplyOutdoorScheduleWritesOnceAndFansOut(t *testing.T) {
 }
 
 func TestApplyOutdoorScheduleSkipsUnsetFields(t *testing.T) {
-	c, _ := outdoorCoordinator(t, "0J723746", "dev-a")
+	c, _ := outdoorCoordinator(t, "ODU0000000009", "dev-a")
 
 	// Only the silent mode is set: a nil field means "leave this alone", so
 	// the night block must not also reset the demand limit.
-	err := c.ApplySchedule(context.Background(), schedule.Target{OutdoorSerial: "0J723746"},
+	err := c.ApplySchedule(context.Background(), schedule.Target{OutdoorSerial: "ODU0000000009"},
 		schedule.Action{OutdoorSilent: new(true)})
 	if err != nil {
 		t.Fatalf("ApplySchedule: %v", err)
@@ -518,10 +518,10 @@ func TestApplyOutdoorScheduleUnknownGroup(t *testing.T) {
 }
 
 func TestPublishOutdoorScheduleStateOnEveryMember(t *testing.T) {
-	c, m := outdoorCoordinator(t, "0J723746", "dev-a", "dev-b")
+	c, m := outdoorCoordinator(t, "ODU0000000009", "dev-a", "dev-b")
 
 	next := time.Date(2026, 8, 13, 22, 0, 0, 0, time.UTC)
-	c.PublishScheduleState(context.Background(), schedule.Target{OutdoorSerial: "0J723746"},
+	c.PublishScheduleState(context.Background(), schedule.Target{OutdoorSerial: "ODU0000000009"},
 		schedule.DeviceState{
 			Active:     &schedule.Claim{ScheduleID: "nachtruhe", ScheduleName: "Nachtruhe", Label: "leise"},
 			NextChange: next,
@@ -541,8 +541,8 @@ func TestPublishOutdoorScheduleStateOnEveryMember(t *testing.T) {
 }
 
 func TestSchedulePointsIncludeOutdoorOnlyWhenUsed(t *testing.T) {
-	c, _ := outdoorCoordinator(t, "0J723746", "dev-a")
-	devices, err := model.ParseDevices(outdoorDevicesJSON("0J723746", "dev-a"))
+	c, _ := outdoorCoordinator(t, "ODU0000000009", "dev-a")
+	devices, err := model.ParseDevices(outdoorDevicesJSON("ODU0000000009", "dev-a"))
 	if err != nil {
 		t.Fatalf("ParseDevices: %v", err)
 	}
@@ -560,7 +560,7 @@ func TestSchedulePointsIncludeOutdoorOnlyWhenUsed(t *testing.T) {
 	withOutdoor := schedule.NewDocument()
 	withOutdoor.Schedules = []schedule.Schedule{{
 		ID: "nachtruhe", Name: "Nachtruhe", Type: schedule.TypeOutdoor,
-		Targets: []schedule.Target{{OutdoorSerial: "0J723746"}},
+		Targets: []schedule.Target{{OutdoorSerial: "ODU0000000009"}},
 	}}
 	c.AttachScheduler(&stubScheduler{doc: withOutdoor})
 	seen := map[string]bool{}
@@ -581,7 +581,7 @@ func TestSchedulePointsIncludeOutdoorOnlyWhenUsed(t *testing.T) {
 // the engine's next evaluation and left an untargeted device's advertised
 // state item without a value.
 func TestPollLeavesTargetedScheduleSensorsToTheEngine(t *testing.T) {
-	const serial = "0J723746"
+	const serial = "ODU0000000009"
 	m := newStubMQTT()
 	c := newCoordinator(t, &stubCloud{devices: outdoorDevicesJSON(serial, "dev-a", "dev-b")}, m)
 	doc := schedule.NewDocument()

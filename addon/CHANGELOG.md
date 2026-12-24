@@ -4,6 +4,13 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
+# Unreleased
+
+- Documentation: which readings of a multi-split appear per indoor unit and
+  which once per outdoor unit; the cleanup topics of Faikin's own discovery.
+- The heads of the files name the project's authors;
+  `THIRD-PARTY-NOTICES.md` replaces `NOTICE`.
+
 # 0.21.0 (2026-12-20)
 
 - Diagnostic reports: every failed start, cloud poll, Faikin connection or

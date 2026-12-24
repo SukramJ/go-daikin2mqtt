@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (C) 2026 The go-daikin2mqtt Authors.
+#
 # Home Assistant add-on manifest for go-daikin2mqtt.
 #
 # version MUST equal the published image tag (ghcr.io/sukramj/go-daikin2mqtt-addon-{arch})
@@ -18,7 +21,6 @@ arch:
 # (amd64/aarch64) and pulls <image>:<version>. This is distinct from the
 # distroless daemon image (ghcr.io/sukramj/go-daikin2mqtt), which runs the
 # binary directly and is NOT a valid add-on image (no run.sh to apply options).
-# Remove this key to build addon/Dockerfile locally instead.
 image: "ghcr.io/sukramj/go-daikin2mqtt-addon-{arch}"
 
 # The HA base image ships s6-overlay as its init; don't let the Supervisor

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package schedule
 
@@ -362,10 +362,10 @@ func TestTargetKeys(t *testing.T) {
 	// collide with a device id.
 	d.Schedules = append(d.Schedules, Schedule{
 		ID: "nachtruhe", Name: "Nachtruhe", Type: TypeOutdoor,
-		Targets: []Target{{OutdoorSerial: "0J723746"}},
+		Targets: []Target{{OutdoorSerial: "ODU0000000009"}},
 	})
 	got = d.TargetKeys()
-	if len(got) != 4 || got[3] != "outdoor:0J723746" {
+	if len(got) != 4 || got[3] != "outdoor:ODU0000000009" {
 		t.Fatalf("TargetKeys with an outdoor target = %v", got)
 	}
 }
@@ -402,7 +402,7 @@ func outdoorDoc(blocks ...Block) *Document {
 			Name:    "Nachtruhe",
 			Type:    TypeOutdoor,
 			Enabled: true,
-			Targets: []Target{{OutdoorSerial: "0J723746"}},
+			Targets: []Target{{OutdoorSerial: "ODU0000000009"}},
 			Blocks:  blocks,
 		}},
 	}
@@ -436,7 +436,7 @@ func TestTargetKey(t *testing.T) {
 	}{
 		{Target{DeviceID: "dev-1"}, "dev-1", false},
 		{Target{DeviceID: "dev-1", EmbeddedID: "zone2"}, "dev-1", false},
-		{Target{OutdoorSerial: "0J723746"}, "outdoor:0J723746", true},
+		{Target{OutdoorSerial: "ODU0000000009"}, "outdoor:ODU0000000009", true},
 	}
 	for _, c := range cases {
 		if got := c.target.Key(); got != c.want {
@@ -449,10 +449,10 @@ func TestTargetKey(t *testing.T) {
 
 	// A device id that happens to look like a serial cannot be mistaken for an
 	// outdoor key, because only outdoor keys carry the prefix.
-	if _, ok := OutdoorSerialOf("0J723746"); ok {
+	if _, ok := OutdoorSerialOf("ODU0000000009"); ok {
 		t.Error("a bare serial must not parse as an outdoor key")
 	}
-	if s, ok := OutdoorSerialOf(OutdoorKey("0J723746")); !ok || s != "0J723746" {
+	if s, ok := OutdoorSerialOf(OutdoorKey("ODU0000000009")); !ok || s != "ODU0000000009" {
 		t.Errorf("OutdoorSerialOf = (%q, %v)", s, ok)
 	}
 }
@@ -586,15 +586,13 @@ func TestCloneCopiesOutdoorPointers(t *testing.T) {
 	if !*a.OutdoorSilent || *a.Econo || *a.Demand != 70 {
 		t.Errorf("Clone shares outdoor pointers with the original: %+v", a)
 	}
-	if orig.Schedules[0].Targets[0].OutdoorSerial != "0J723746" {
+	if orig.Schedules[0].Targets[0].OutdoorSerial != "ODU0000000009" {
 		t.Error("Clone shares the targets slice with the original")
 	}
 }
 
-// TestSlugDivergesFromHassSlugifyOnTheHyphen pins F10 of the ADR 0070 phase 8
-// measurement: this package's Slug and internal/hass's slugify share a
-// transliteration table but NOT a hyphen rule, and a comment here used to claim
-// they matched.
+// TestSlugDivergesFromHassSlugifyOnTheHyphen pins that this package's Slug and
+// internal/hass's slugify share a transliteration table but NOT a hyphen rule.
 //
 // The divergence is deliberate and must stay: a schedule's slug is frozen at
 // creation, so "syncing" them would re-key every schedule whose name contains a
@@ -647,7 +645,7 @@ func TestSlugDivergesFromHassSlugifyOnTheHyphen(t *testing.T) {
 			t.Errorf("hass.slugify(%q) = %q, want %q", c.name, got, c.hass)
 		}
 		if Slug(c.name) == hassSlugify(c.name) {
-			t.Errorf("Slug and hass.slugify agree on %q — F10 is stale, update the comment in model.go", c.name)
+			t.Errorf("Slug and hass.slugify agree on %q — update the comment in model.go", c.name)
 		}
 	}
 }

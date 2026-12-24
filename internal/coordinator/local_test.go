@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package coordinator
 
@@ -19,7 +19,8 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/process"
 )
 
-// realFaikinState is a verbatim `state/Klima SZ` payload from a live module.
+// realFaikinState is a `state/<host>` payload with the fields of a Faikin module
+// this package reads.
 const realFaikinState = `{"online":true,"power":true,"target":22.50,"temp":21.00,"hum":66.00,"outside":28.00,"liquid":13.00,"demand":100,"consumption":120,"comp":25.0,"fanfreq":9.5,"energy":772600,"energyheat":71000,"energycool":117300,"mode":"cool","fan":"auto","streamer":false,"quiet":false,"econo":true,"comfort":false,"powerful":false,"swing":"off","preset":"eco"}`
 
 func localReadCoordinator(t *testing.T, faikinMQTT, mainMQTT *stubMQTT) *Coordinator {
@@ -515,7 +516,7 @@ func TestAggregateEnergySharedVsPerUnit(t *testing.T) {
 
 func TestApplyFaikinConfigURLs(t *testing.T) {
 	c := localReadCoordinator(t, newStubMQTT(), newStubMQTT()) // dev1 -> Klima SZ
-	c.lastLocal["dev1"] = &faikin.State{HasAC: true, IPv4: "172.18.9.135", IPv6: "2003::4320"}
+	c.lastLocal["dev1"] = &faikin.State{HasAC: true, IPv4: "192.0.2.35", IPv6: "2001:db8::35"}
 
 	infos := map[string]hass.DeviceInfo{
 		"dev1":  {Name: "Schlafzimmer"}, // locally mapped → Faikin URL
@@ -523,8 +524,8 @@ func TestApplyFaikinConfigURLs(t *testing.T) {
 	}
 	c.applyFaikinConfigURLs(infos)
 
-	if got := infos["dev1"].ConfigurationURL; got != "http://172.18.9.135/" {
-		t.Errorf("dev1 config URL = %q, want http://172.18.9.135/ (Faikin, IPv4 preferred)", got)
+	if got := infos["dev1"].ConfigurationURL; got != "http://192.0.2.35/" {
+		t.Errorf("dev1 config URL = %q, want http://192.0.2.35/ (Faikin, IPv4 preferred)", got)
 	}
 	if got := infos["other"].ConfigurationURL; got != "" {
 		t.Errorf("unmapped device config URL = %q, want empty (keeps cloud default)", got)
@@ -576,10 +577,7 @@ func TestDataSource(t *testing.T) {
 // TestTheArmedSweepClearsOnlyItsOwnOrphans drives the real armed sweep over the
 // four classes a shared discovery tree actually carries.
 //
-// It replaces TestClearOrphanConfigs, which drove the hand-rolled reconcile
-// this step removes. The classes and the verdicts are unchanged — what changed
-// is that the window, the ownership predicate and the retraction are now one
-// path instead of two.
+// The window, the ownership predicate and the retraction are one path.
 func TestTheArmedSweepClearsOnlyItsOwnOrphans(t *testing.T) {
 	br := newRetainedBroker()
 	c, _ := sweepCoordinator(t, br)
@@ -599,7 +597,7 @@ func TestTheArmedSweepClearsOnlyItsOwnOrphans(t *testing.T) {
 		`{"unique_id":"daikin_dev1_old_sensor","state_topic":"daikin/dev1/climateControl/old_sensor/state"}`)
 	br.retain(foreignTopic, `{"unique_id":"zigbee2mqtt_x","state_topic":"zigbee2mqtt/x"}`)
 	// A second go-daikin2mqtt instance's config: same namespace, same MQTT
-	// root, same topic form, a device this instance does not poll (F14).
+	// root, same topic form, a device this instance does not poll.
 	br.retain(siblingTopic,
 		`{"unique_id":"daikin_dev2_room_temperature","state_topic":"daikin/dev2/climateControl/room_temperature/state"}`)
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 package config
 
@@ -110,7 +110,7 @@ func TestMQTTTLSOptionsWithoutTLSWarn(t *testing.T) {
 const localYAML = `
 LOCAL_MODE: true
 LOCAL_DEVICE_MAP:
-  cfcbab3e: Klima GA
+  dev-ga: Klima GA
 `
 
 // TestFaikinFallbackSharesTheTLSConnection pins the safe default for the
@@ -169,7 +169,7 @@ func TestFaikinExplicitBrokerStaysPlainUnderTLS(t *testing.T) {
 	for _, tc := range []struct {
 		name, yaml, url string
 	}{
-		{"own server", "LOCAL_FAIKIN_SERVER: 172.18.4.22\n", "tcp://172.18.4.22:1883"},
+		{"own server", "LOCAL_FAIKIN_SERVER: 192.0.2.22\n", "tcp://192.0.2.22:1883"},
 		{"main host, own port", "LOCAL_FAIKIN_PORT: 1883\n", "tcp://broker.local:1883"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

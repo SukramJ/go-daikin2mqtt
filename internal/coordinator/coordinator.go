@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package coordinator orchestrates the Daikin → MQTT data flow: it polls the
 // cloud on an adaptive (day/night) interval, resolves devices against the
@@ -336,13 +336,13 @@ func (c *Coordinator) Run(ctx context.Context) error {
 // decided — the fresh runtime starts at 1, so a daemon whose upstream is usable
 // raises it to 2 at once. `<name>/info` follows (spec §6: on every connect).
 //
-// The discovery plane's own gate is re-opened with the runtime, and that is
-// F16 of the phase 8 measurement. lastDiscSig is a statement about what a
-// BROKER holds, and a broker restarted without its retained store holds nothing
-// — so a gate that outlived the connection it was computed on meant the device
-// documents never came back until the entity set happened to change. Clearing
-// it here is safe precisely because the library has a second, byte-level gate
-// underneath: an unchanged fleet re-renders and writes nothing.
+// The discovery plane's own gate is re-opened with the runtime, because
+// lastDiscSig is a statement about what a BROKER holds, and a broker restarted
+// without its retained store holds nothing — so a gate that outlived the
+// connection it was computed on meant the device documents never came back
+// until the entity set happened to change. Clearing it here is safe precisely
+// because the library has a second, byte-level gate underneath: an unchanged
+// fleet re-renders and writes nothing.
 //
 // priorLoaded is cleared for the same reason in the other direction: the
 // component sets the tombstone diff is taken against were read from the broker
@@ -350,8 +350,7 @@ func (c *Coordinator) Run(ctx context.Context) error {
 //
 // The level itself is publisher.Runtime's: the same object produced the Last
 // Will the broker publishes when this daemon dies ([RuntimeConfig]'s Layout).
-// That pairing used to be three independent literals in three packages, which
-// is how a sibling bridge ended up with a will no entity references.
+// Three independent literals could drift into a will no entity references.
 func (c *Coordinator) PublishOnline(ctx context.Context) {
 	if c.deps.StatePlane != nil {
 		if _, err := c.deps.StatePlane.Republish(ctx); err != nil {
@@ -495,7 +494,7 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 
 	if c.deps.HASS != nil {
 		// What this instance polls, and therefore which retained discovery
-		// configs it may ever claim as its own (F14). Stated before discovery
+		// configs it may ever claim as its own. Stated before discovery
 		// publishes, because the orphan reconcile that follows the publish is
 		// what consumes it — and before the first poll has resolved anything
 		// the claim set is empty and nothing is claimed at all.
@@ -506,19 +505,17 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 		// Each entity's data_source (cloud vs local Faikin), published every
 		// poll rather than only when the discovery signature moves.
 		//
-		// It used to run inside maybePublishDiscovery, after the `changed`
-		// gate. But data_source is a function of which PATH serves a device,
-		// and switching paths does not change the point set — so it does not
-		// change the signature, so the attribute was never republished. It
-		// could be stale for as long as the point set was stable, which is
-		// normally forever. That is F13 of the ADR 0070 phase 8 measurement.
+		// Not inside maybePublishDiscovery, after its `changed` gate:
+		// data_source is a function of which PATH serves a device, and
+		// switching paths does not change the point set — so it does not change
+		// the signature, and a gated attribute would stay stale for as long as
+		// the point set is stable, which is normally forever.
 		//
-		// Latent rather than live today, because localActiveFor is a function
-		// of the static LOCAL_DEVICE_MAP; it goes live the moment a
-		// fall-back-to-Faikin-on-timeout behaviour is added. The documents are
-		// retained and byte-identical between polls, so republishing them
-		// costs one retained write per entity per poll and moves no byte a
-		// subscriber sees.
+		// Today localActiveFor is a function of the static LOCAL_DEVICE_MAP, so
+		// the source of a device changes only with the configuration. The
+		// documents are retained and byte-identical between polls, so
+		// republishing them costs one retained write per entity per poll and
+		// moves no byte a subscriber sees.
 		c.publishDataSources(ctx, points)
 	}
 
@@ -746,9 +743,9 @@ func (c *Coordinator) updateModeCache(devices []model.Device) {
 //
 // It is copied into each Coordinator at construction rather than read from the
 // package: a test that shrinks it — two seconds of real time per sweep
-// assertion is two seconds a reviewer pays on every run — would otherwise be
-// writing a global that another test's reconcile goroutine is reading, which
-// the race detector correctly calls a race.
+// assertion is paid on every run — would otherwise be writing a global that
+// another test's reconcile goroutine is reading, which the race detector
+// correctly calls a race.
 const reconcileCollectWindow = 2 * time.Second
 
 // publishDataSources publishes a {"data_source": "cloud"|"local"} JSON-attributes
@@ -855,7 +852,7 @@ func (c *Coordinator) checkCommandDisjoint() error {
 // this poll resolved, and nothing else.
 //
 // The scheduler's reserved segment is deliberately NOT in it, and that omission
-// is the whole of F-A.
+// is deliberate.
 //
 // [layout.SchedulerDeviceID] is a compile-time literal ("scheduler"), and the
 // scheduler's Home Assistant device node id is likewise a constant
@@ -864,10 +861,10 @@ func (c *Coordinator) checkCommandDisjoint() error {
 // schedule switches to the same device-document topic and under the same
 // `<name>/status/scheduler/…` item. Claiming that segment made every one of
 // those topics resolve as "ours", so a sibling's live schedule switches passed
-// both payload predicates: its document became this instance's tombstone
-// prior state, its switches were marked removed, and its per-entity configs
-// were retracted. That is the hole F18 closed for the other 262 configs, and it
-// stayed open for these two until it was closed here.
+// both payload predicates: its document became this instance's tombstone prior
+// state, its switches were marked removed, and its per-entity configs were
+// retracted. The payload predicate that separates every other config cannot
+// separate these.
 //
 // Not claiming it is byte-neutral — the set is read by the two ownership
 // predicates and by nothing that publishes — and it costs exactly one thing:
@@ -879,12 +876,12 @@ func (c *Coordinator) checkCommandDisjoint() error {
 // phantom switch. Leaving an orphan is recoverable; deleting a sibling's live
 // entities is not.
 //
-// What remains open is F14 proper: two instances on the SAME ONECTA account
-// with different LOCAL_MODE or characteristics.yaml claim the same device ids
-// legitimately, and no predicate can separate them — a shrunken component set
-// is indistinguishable from this instance's own configuration change. That
-// needs an instance identifier (step 3(c)) and is pinned rather than fixed; see
-// TestTwoInstancesOnOneAccountStillOverwriteEachOther.
+// What remains open: two instances on the SAME ONECTA account with different
+// LOCAL_MODE or characteristics.yaml claim the same device ids legitimately,
+// and no predicate can separate them — a shrunken component set is
+// indistinguishable from this instance's own configuration change. That needs
+// an instance identifier, which this bridge does not have, and is pinned rather
+// than fixed; see TestTwoInstancesOnOneAccountStillOverwriteEachOther.
 func (c *Coordinator) claimedDeviceSegments(devices []model.Device) []string {
 	out := make([]string, 0, len(devices))
 	for i := range devices {

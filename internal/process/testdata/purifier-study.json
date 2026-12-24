@@ -1,0 +1,161 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-00000000a003",
+    "_id": "00000000-0000-4000-8000-00000000a003",
+    "embeddedId": 1,
+    "type": "demo-purifier-type",
+    "deviceModel": "demo-purifier",
+    "timestamp": "2026-02-15T11:58:00Z",
+    "isCloudConnectionUp": { "value": true, "settable": false },
+    "managementPoints": [
+      {
+        "managementPointType": "climateControl",
+        "embeddedId": "climateControl",
+        "managementPointCategory": "primary",
+        "managementPointSubType": "mainZone",
+        "airPurificationMode": {
+          "settable": true,
+          "value": "autoFan",
+          "values": ["circulator", "antiPollen", "econo", "autoFan", "manualFan"]
+        },
+        "onOffMode": { "settable": true, "value": "off", "values": ["off", "on"] },
+        "name": { "value": "Arbeitszimmer", "maxLength": 32, "settable": false },
+        "errorCode": { "value": "00", "settable": false },
+        "isInErrorState": { "value": false, "settable": false },
+        "isHolidayModeActive": { "value": false, "settable": false },
+        "holidayMode": {
+          "ref": "#holidayMode",
+          "settable": true,
+          "value": { "enabled": false }
+        },
+        "schedule": {
+          "ref": "#schedule",
+          "settable": true,
+          "value": {
+            "currentMode": { "settable": true, "value": "any", "values": ["any"] },
+            "modes": {
+              "any": {
+                "enabled": { "settable": true, "value": false },
+                "currentSchedule": { "settable": true, "value": "0", "values": ["0"] },
+                "0": {
+                  "actions": {
+                    "thursday": {
+                      "09:00:00": { "airPurificationMode": "autoFan" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sensoryData": {
+          "ref": "#sensoryData",
+          "value": {
+            "roomTemperature": {
+              "value": 22,
+              "minValue": -20,
+              "maxValue": 60,
+              "stepValue": 1,
+              "unit": "°C",
+              "settable": false
+            },
+            "roomHumidity": {
+              "value": 39,
+              "minValue": 0,
+              "maxValue": 100,
+              "stepValue": 1,
+              "unit": "%",
+              "settable": false
+            },
+            "pm1Concentration": {
+              "value": 3,
+              "minValue": 0,
+              "maxValue": 999,
+              "stepValue": 1,
+              "unit": "µg/m³",
+              "settable": false
+            },
+            "pm25Concentration": {
+              "value": 5,
+              "minValue": 0,
+              "maxValue": 999,
+              "stepValue": 1,
+              "unit": "µg/m³",
+              "settable": false
+            },
+            "pm10Concentration": {
+              "value": 8,
+              "minValue": 0,
+              "maxValue": 999,
+              "stepValue": 1,
+              "unit": "µg/m³",
+              "settable": false
+            }
+          },
+          "settable": false
+        },
+        "fanControl": {
+          "ref": "#fanControl",
+          "settable": true,
+          "value": {
+            "airPurificationModes": {
+              "manualFan": {
+                "fanSpeed": {
+                  "currentMode": { "settable": true, "value": "fixed", "values": ["fixed"] },
+                  "modes": {
+                    "fixed": {
+                      "value": 2,
+                      "minValue": 1,
+                      "maxValue": 4,
+                      "stepValue": 1,
+                      "settable": true
+                    }
+                  }
+                }
+              },
+              "autoFan": {
+                "fanSpeed": {
+                  "currentMode": { "settable": true, "value": "auto", "values": ["auto"] }
+                }
+              },
+              "econo": {
+                "fanSpeed": {
+                  "currentMode": { "settable": true, "value": "auto", "values": ["auto"] }
+                }
+              },
+              "antiPollen": {
+                "fanSpeed": {
+                  "currentMode": { "settable": true, "value": "auto", "values": ["auto"] }
+                }
+              },
+              "circulator": {
+                "fanSpeed": {
+                  "currentMode": { "settable": true, "value": "auto", "values": ["auto"] }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "managementPointType": "gateway",
+        "embeddedId": "gateway",
+        "managementPointCategory": "secondary",
+        "name": { "value": "Gateway", "maxLength": 32, "settable": false },
+        "firmwareVersion": { "value": "1.9.4", "settable": false },
+        "ipAddress": { "value": "192.0.2.41", "settable": false },
+        "macAddress": { "value": "02:00:5e:00:00:41", "settable": false },
+        "modelInfo": { "value": "DEMO-GW-1", "settable": false },
+        "isFirmwareUpdateSupported": { "value": false, "settable": false }
+      },
+      {
+        "managementPointType": "indoorUnit",
+        "embeddedId": "indoorUnit",
+        "managementPointCategory": "secondary",
+        "modelInfo": { "value": "DEMO-AIR-9", "settable": false },
+        "softwareVersion": { "value": "AIR-3.2", "settable": false },
+        "name": { "value": "Indoor unit", "maxLength": 32, "settable": false }
+      }
+    ]
+  }
+]

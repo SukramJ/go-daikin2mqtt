@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package faikin decodes the local MQTT interface exposed by Faikin / Faikout
 // ESP32 modules (revk/ESP32-Faikout) that replace the Daikin Wi-Fi adapter and
@@ -7,10 +7,10 @@
 //
 // Each module publishes its state to `state/<host>` (and the richer S21 view to
 // `state/<host>/status`), and accepts per-setting commands on
-// `command/<host>/<suffix>` (e.g. `command/<host>/quiet`, payload "true"/"false"). This
-// package is the translation layer between that local representation and the
-// daemon's domain model, so the coordinator can read and write a unit locally
-// instead of via the ONECTA cloud. It performs no I/O.
+// `command/<host>/<suffix>` (e.g. `command/<host>/quiet`, payload
+// "true"/"false"). This package is the translation layer between that local
+// representation and the daemon's domain model, so the coordinator can read and
+// write a unit locally instead of via the ONECTA cloud. It performs no I/O.
 package faikin
 
 import (
@@ -33,8 +33,8 @@ type State struct {
 
 	Online   bool   `json:"online"`
 	Power    bool   `json:"power"`
-	Mode     string `json:"mode"` // cool|heat|auto|dry|fan (off is Power=false)
-	Fan      string `json:"fan"`  // auto|1..5|quiet|… (firmware-defined)
+	Mode     string `json:"mode"` // firmware word: cool|heat|heat_cool|dry|fan_only|off
+	Fan      string `json:"fan"`  // firmware word: auto|low|…|high|night|quiet
 	Swing    string `json:"swing"`
 	Quiet    bool   `json:"quiet"` // outdoor silent / low-noise
 	Econo    bool   `json:"econo"`
@@ -52,7 +52,7 @@ type State struct {
 
 	// Live telemetry the cloud does not expose (local-only).
 	Consumption int     `json:"consumption"` // current power draw, W
-	Comp        float64 `json:"comp"`        // compressor frequency, Hz (shared outdoor value)
+	Comp        float64 `json:"comp"`        // compressor frequency, Hz (shared outdoor value); newer firmware names the key compfreq
 	// FanFreq is this indoor unit's OWN fan (S21 `RL` reports the responding
 	// unit; members differ), published by the firmware as rpm/60 in Hz with
 	// the default ha.fanrpm=0 setting. Consumers convert ×60 back to rpm.

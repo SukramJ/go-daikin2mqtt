@@ -47,3 +47,5 @@ token-store.json
 
 # local broker credentials for manual mosquitto tests
 .mqtt_cred
+.DS_Store
+.claude/settings.local.json

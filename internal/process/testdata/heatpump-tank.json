@@ -1,0 +1,307 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-00000000a004",
+    "_id": "00000000-0000-4000-8000-00000000a004",
+    "embeddedId": "4",
+    "type": "demo-heatpump-type",
+    "deviceModel": "demo-heatpump",
+    "timestamp": "2026-02-15T11:58:00Z",
+    "isCloudConnectionUp": { "value": true, "settable": false },
+    "managementPoints": [
+      {
+        "managementPointType": "userInterface",
+        "embeddedId": "5",
+        "managementPointCategory": "secondary"
+      },
+      {
+        "managementPointType": "outdoorUnit",
+        "embeddedId": "4",
+        "managementPointCategory": "secondary",
+        "softwareVersion": { "value": "OUT-3.0", "settable": false }
+      },
+      {
+        "managementPointType": "indoorUnitHydro",
+        "embeddedId": "3",
+        "managementPointCategory": "secondary",
+        "softwareVersion": { "value": "HYD-5.1", "settable": false },
+        "modelInfo": { "value": "DEMO-HYDRO-8", "settable": false }
+      },
+      {
+        "managementPointType": "climateControl",
+        "embeddedId": "1",
+        "managementPointCategory": "primary",
+        "managementPointSubType": "mainZone",
+        "name": { "value": "Heizkreis EG", "maxLength": 32, "settable": true },
+        "operationMode": {
+          "settable": true,
+          "value": "heating",
+          "values": ["auto", "heating", "cooling"]
+        },
+        "onOffMode": { "settable": true, "value": "on", "values": ["off", "on"] },
+        "powerfulMode": { "settable": true, "value": "off", "values": ["off", "on"] },
+        "isPowerfulModeActive": { "value": false, "settable": false },
+        "isHolidayModeActive": { "value": false, "settable": false },
+        "controlMode": {
+          "value": "leavingWaterTemperature",
+          "settable": false,
+          "values": ["externalRoomTemperature", "leavingWaterTemperature", "roomTemperature"]
+        },
+        "setpointMode": {
+          "value": "fixed",
+          "settable": false,
+          "values": ["fixed", "weatherDependent"]
+        },
+        "holidayMode": {
+          "ref": "#holidayMode",
+          "settable": true,
+          "value": { "enabled": false, "startDate": "2026-08-03", "endDate": "2026-08-17" }
+        },
+        "temperatureControl": {
+          "ref": "#temperatureControl",
+          "settable": true,
+          "value": {
+            "operationModes": {
+              "heating": {
+                "setpoints": {
+                  "leavingWaterOffset": {
+                    "value": 1,
+                    "minValue": -8,
+                    "maxValue": 8,
+                    "settable": true
+                  },
+                  "leavingWaterTemperature": {
+                    "value": 38,
+                    "minValue": 25,
+                    "maxValue": 50,
+                    "settable": true
+                  },
+                  "calculatedLeavingWaterTemperature": {
+                    "value": 36,
+                    "minValue": 25,
+                    "maxValue": 50,
+                    "settable": false
+                  }
+                }
+              },
+              "cooling": {
+                "setpoints": {
+                  "leavingWaterOffset": {
+                    "value": 0,
+                    "minValue": -8,
+                    "maxValue": 8,
+                    "settable": true
+                  },
+                  "leavingWaterTemperature": {
+                    "value": 16,
+                    "minValue": 7,
+                    "maxValue": 22,
+                    "settable": true
+                  },
+                  "calculatedLeavingWaterTemperature": {
+                    "value": 17,
+                    "minValue": 7,
+                    "maxValue": 22,
+                    "settable": false
+                  }
+                }
+              },
+              "auto": {
+                "setpoints": {
+                  "leavingWaterOffset": {
+                    "value": -2,
+                    "minValue": -8,
+                    "maxValue": 8,
+                    "settable": true
+                  },
+                  "leavingWaterTemperature": {
+                    "value": 33,
+                    "minValue": 25,
+                    "maxValue": 50,
+                    "settable": true
+                  },
+                  "calculatedLeavingWaterTemperature": {
+                    "value": 34,
+                    "minValue": 25,
+                    "maxValue": 50,
+                    "settable": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sensoryData": {
+          "ref": "#sensoryData",
+          "value": {
+            "outdoorTemperature": {
+              "value": 2,
+              "minValue": -40,
+              "maxValue": 60,
+              "settable": false
+            },
+            "roomTemperature": {
+              "value": 21,
+              "minValue": -20,
+              "maxValue": 60,
+              "settable": false
+            },
+            "leavingWaterTemperature": {
+              "value": 35,
+              "minValue": -20,
+              "maxValue": 120,
+              "settable": false
+            }
+          },
+          "settable": false
+        },
+        "consumptionData": {
+          "ref": "#consumptionData",
+          "value": {
+            "electrical": {
+              "unit": "kWh",
+              "heating": {
+                "d": [
+                  1, 1, 2, 2, 1, 1, 1, 2, 2, 2, 1, 1, 1, 2, 2, 3, null, null, null, null, null,
+                  null, null, null
+                ],
+                "w": [17, 19, 16, 21, 18, 17, 20, 16, 19, null, null, null, null, null],
+                "m": [
+                  512, 447, 361, 190, 52, 0, 0, 0, 37, 214, 388, 496, 530, 251, null, null,
+                  null, null, null, null, null, null, null, null
+                ]
+              },
+              "cooling": {
+                "d": [
+                  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, null, null, null, null, null,
+                  null, null, null
+                ],
+                "w": [0, 0, 0, 0, 0, 0, 0, 0, 0, null, null, null, null, null],
+                "m": [
+                  0, 0, 0, 0, 3, 14, 26, 22, 5, 0, 0, 0, 0, 1, null, null, null, null, null,
+                  null, null, null, null, null
+                ]
+              }
+            }
+          },
+          "settable": false
+        }
+      },
+      {
+        "managementPointType": "domesticHotWaterTank",
+        "embeddedId": "2",
+        "managementPointCategory": "primary",
+        "name": { "value": "Tank", "maxLength": 32, "settable": false },
+        "onOffMode": { "settable": true, "value": "on", "values": ["off", "on"] },
+        "powerfulMode": { "settable": true, "value": "off", "values": ["off", "on"] },
+        "isPowerfulModeActive": { "value": false, "settable": false },
+        "operationMode": { "value": "heating", "settable": false, "values": ["heating"] },
+        "setpointMode": {
+          "value": "fixed",
+          "settable": false,
+          "values": ["weatherDependent", "fixed"]
+        },
+        "heatupMode": {
+          "value": "reheatSchedule",
+          "settable": false,
+          "values": ["scheduleOnly", "reheatSchedule", "reheatOnly"]
+        },
+        "temperatureControl": {
+          "ref": "#temperatureControl",
+          "settable": true,
+          "value": {
+            "operationModes": {
+              "heating": {
+                "setpoints": {
+                  "domesticHotWaterTemperature": {
+                    "value": 48,
+                    "minValue": 35,
+                    "maxValue": 55,
+                    "stepValue": 1,
+                    "settable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sensoryData": {
+          "ref": "#sensoryData",
+          "value": {
+            "tankTemperature": {
+              "value": 46,
+              "minValue": 0,
+              "maxValue": 100,
+              "stepValue": 1,
+              "settable": false
+            }
+          },
+          "settable": false
+        },
+        "consumptionData": {
+          "ref": "#consumptionData",
+          "requiresReboot": false,
+          "value": {
+            "electrical": {
+              "heating": {
+                "d": [
+                  0, 1, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2, null, null, null, null, null,
+                  null, null, null
+                ],
+                "w": [4, 3, 5, 4, 4, 3, 4, 5, 3, null, null, null, null, null],
+                "m": [
+                  88, 79, 85, 71, 66, 60, 58, 57, 64, 72, 80, 86, 90, 41, null, null, null,
+                  null, null, null, null, null, null, null
+                ]
+              }
+            }
+          },
+          "settable": false
+        },
+        "isInErrorState": { "value": false, "settable": false },
+        "isInWarningState": { "value": false, "settable": false },
+        "isInInstallerState": { "value": false, "settable": false },
+        "isInEmergencyState": { "value": false, "settable": false },
+        "isHolidayModeActive": { "value": false, "settable": false },
+        "errorCode": { "maxLength": 4, "value": "", "settable": false },
+        "schedule": {
+          "ref": "#schedule",
+          "settable": true,
+          "value": {
+            "currentMode": { "settable": true, "value": "heating", "values": ["heating"] },
+            "modes": {
+              "heating": {
+                "enabled": { "settable": true, "value": true },
+                "currentSchedule": { "settable": true, "value": "tank1", "values": ["tank1"] },
+                "schedules": {
+                  "tank1": {
+                    "actions": {
+                      "sunday": {
+                        "05:15:00": { "domesticHotWaterTemperature": "comfort" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "managementPointType": "gateway",
+        "embeddedId": "gateway",
+        "managementPointCategory": "secondary",
+        "serialNumber": { "value": "GW0000000003", "settable": false },
+        "modelInfo": { "value": "DEMO-GW-2", "settable": false },
+        "name": { "value": "Gateway", "maxLength": 32, "settable": false },
+        "firmwareUpdateStatus": {
+          "value": "succeeded",
+          "settable": false,
+          "values": ["succeeded", "in-progress"]
+        },
+        "firmwareVersion": { "value": "4.0.1", "settable": false },
+        "macAddress": { "value": "02:00:5e:00:00:51", "settable": false },
+        "ipAddress": { "value": "192.0.2.51", "settable": false }
+      }
+    ]
+  }
+]

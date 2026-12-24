@@ -55,7 +55,7 @@ write-back commands from Home Assistant.
   rate-limited cloud, keeping the same HA entities — including fan speed, swing
   and the boost preset. Surfaces settings the cloud does not expose for a unit
   (econo, streamer, outdoor silent, demand) plus local-only telemetry (energy,
-  power, compressor / fan frequency, refrigerant / outdoor temperature). Each
+  power, compressor frequency, fan speed, refrigerant temperature). Each
   mapped device's HA link points at its Faikin web UI, and a per-unit
   **Restart Faikin module** button presses the firmware's own restart
   command (`command/<host>/restart`), so the module stays restartable from
@@ -69,9 +69,9 @@ write-back commands from Home Assistant.
   turning powerful on for any unit suspends eco group-wide and restores it when
   the boost ends (manually or after the 20-minute hardware timeout). Telemetry
   follows the physics: energy and power are **per indoor unit** and also
-  **summed** once per outdoor unit; values identical across the units (compressor
-  / fan frequency, refrigerant / outdoor temperature) are shown **once** at the
-  outdoor unit.
+  **summed** once per outdoor unit; fan speed and refrigerant temperature are per
+  indoor unit; compressor frequency and outdoor temperature are the outdoor
+  unit's and shown **once** there.
 - **Weekly schedules** (optional): a seven-day / 24-hour programme run by the
   daemon itself, edited in a calendar view in the web UI. Several schedules can
   target the same device and are layered by priority, so a base programme can be
@@ -355,7 +355,7 @@ On by default (mqtt-smarthome 2.0 §7):
 
 | Key | Default | |
 | --- | --- | --- |
-| `MQTT_MAINTENANCE` | `true` | `false` disables all three topics |
+| `MQTT_MAINTENANCE` | `true` | `false` disables all of these topics |
 | `MQTT_STATS_INTERVAL` | `60` | seconds; `0` switches the stats topic off |
 
 A restart is accepted when `DAIKIN_SUPERVISED=1` is set, or — when the
@@ -367,8 +367,9 @@ because the Supervisor does not restart an add-on that exited cleanly.
 > **Security:** anyone who may publish on the broker can restart the daemon
 > or raise its log level. Secure the broker with authentication and per-client
 > ACLs (the daemon needs `daikin/#` — its `MQTT_TOPIC` — and the discovery
-> prefix, nothing else), or set `MQTT_MAINTENANCE: false` on a broker that
-> cannot be secured.
+> prefix, in local mode also `state/<host>` and `command/<host>/#` of the mapped
+> Faikin modules), or set `MQTT_MAINTENANCE: false` on a broker that cannot be
+> secured.
 
 ## Home Assistant discovery
 
@@ -385,7 +386,7 @@ raw ONECTA device id. Do not compose it by hand. The daemon logs each
 document's exact topic at startup, one line per device:
 
 ```
-INFO coordinator.discovery_bundle_published topic=homeassistant/device/daikin_809d41d9-.../config components=16
+INFO coordinator.discovery_bundle_published topic=homeassistant/device/daikin_00000000-.../config components=16
 ```
 
 Upgrading from an earlier release needs no action: the old per-entity
@@ -450,19 +451,19 @@ was re-keyed.
 - [`docs/faikin-home-assistant.md`](./docs/faikin-home-assistant.md) — running
   local mode alongside the Faikin firmware without duplicate Home Assistant
   entities (and why `ha.enable` must stay on).
+- [`docs/schedule-design.md`](./docs/schedule-design.md) — weekly schedules.
+- [`docs/provenance.md`](./docs/provenance.md) — where the files and the facts
+  about the cloud, the Faikin firmware and Home Assistant come from.
 
 ## Acknowledgments
 
-This is an independent, ground-up Go re-implementation. It was inspired by the
-prior work of the Home Assistant
-[**Daikin Onecta**](https://github.com/jwillemsen/daikin_onecta) integration by
-**Johnny Willemsen** and contributors (licensed GPL-3.0). go-daikin2mqtt was
-built directly against the official Daikin ONECTA cloud API, using the Daikin
-Developer Portal (API documentation and mock endpoints) as the source of truth.
-It does not incorporate that project's source code, translation files, or other
-copyrightable content — only factual, non-copyrightable knowledge about the
-official ONECTA cloud API informed this work. Our thanks to the daikin_onecta
-authors. See [NOTICE](./NOTICE).
+go-daikin2mqtt was inspired by the Home Assistant integration
+[**Daikin Onecta**](https://github.com/jwillemsen/daikin_onecta) by
+**Johnny Willemsen** and contributors (GPL-3.0). Our thanks to them. The bridge
+is written in Go against the ONECTA cloud API as the
+[Daikin Developer Portal](https://developer.cloud.daikineurope.com) documents it
+and its mock endpoint answers. [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md)
+names the works this project uses.
 
 ## Development
 
