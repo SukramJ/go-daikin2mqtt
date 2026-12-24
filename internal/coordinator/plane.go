@@ -62,8 +62,8 @@ const (
 	CommandQoS = publisher.QoSAtLeastOnce
 	// DiscoveryQoS is publisher.Config.QoS — the retained device documents, the
 	// `<name>/connected` level, the Last Will it is paired with, and the
-	// sweep's snapshot window. Unchanged from what all fifteen of this daemon's
-	// transport calls passed before the library planes existed.
+	// sweep's snapshot window. Unchanged from what this daemon's transport
+	// calls passed before the library planes existed.
 	DiscoveryQoS = publisher.QoSAtMostOnce
 )
 
@@ -209,7 +209,7 @@ var publishedPlatforms = map[string]bool{
 //
 // publisher.Config.LegacyEntityTopics REPLACES the library's default rather
 // than extending it, and the default — the five-segment
-// publisher.LegacyTopicWithNodeID — reproduces 0 of this bridge's 264 retained
+// publisher.LegacyTopicWithNodeID — reproduces none of this bridge's retained
 // config topics (publisher.LegacyTopicByUniqueID reproduces all of them,
 // TestHamqttLegacyTopicForm). A runtime that omits the field therefore
 // publishes every device document while every per-entity config it conflicts

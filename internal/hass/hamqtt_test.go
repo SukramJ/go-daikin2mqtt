@@ -30,7 +30,7 @@ func testDiscovery(lang string) *Discovery { return New("homeassistant", "daikin
 
 func testPoint(topic, platform string) process.Point {
 	return process.Point{
-		DeviceID:   "809d41d9-4d42-45fa-af6a-84b512143672",
+		DeviceID:   "00000000-0000-4000-8000-00000000a007",
 		EmbeddedID: "climateControl",
 		MPType:     "climateControl",
 		Topic:      topic,
@@ -46,10 +46,10 @@ func TestHamqttLayoutMatchesInternalLayout(t *testing.T) {
 	lay := hamqttLayout{root: d.state}
 
 	for _, tc := range []struct{ device, embedded, topic string }{
-		{"809d41d9-4d42-45fa-af6a-84b512143672", "climateControl", "room_temperature"},
-		{"809d41d9-4d42-45fa-af6a-84b512143672", "climateControl", HVACModeTopic},
-		{"809d41d9-4d42-45fa-af6a-84b512143672", "gateway", "wifi_strength"},
-		{"11112222-3333-4444-5555-666677778888", "outdoorUnit", "outdoor_silent"},
+		{"00000000-0000-4000-8000-00000000a007", "climateControl", "room_temperature"},
+		{"00000000-0000-4000-8000-00000000a007", "climateControl", HVACModeTopic},
+		{"00000000-0000-4000-8000-00000000a007", "gateway", "wifi_strength"},
+		{"00000000-0000-4000-8000-00000000a006", "outdoorUnit", "outdoor_silent"},
 		{layout.SchedulerDeviceID, "werktag", layout.EnabledTopic},
 	} {
 		p := process.Point{DeviceID: tc.device, EmbeddedID: tc.embedded, Topic: tc.topic}
@@ -175,13 +175,13 @@ func TestHamqttContextUsesThisBridgesNormalisers(t *testing.T) {
 
 	// The entity-id seed. topic.Slug expands "ä" to "ae"; this bridge's slugify
 	// expands it to "a", matching Home Assistant's own slugify, and
-	// discovery.go says so at the point of definition. Four of the twelve
-	// scenarios carry a German device name, so the goldens catch a swap here
+	// discovery.go says so at the point of definition. The multisplit
+	// scenarios carry "Küche", so the goldens catch a swap here
 	// too — asserted anyway, because the published ids depend on it.
-	kitchen := hamqttDevice(device{Identifiers: []string{"daikin_809d41d9-4d42-45fa-af6a-84b512143672"}, Name: "Küche"})
+	kitchen := hamqttDevice(device{Identifiers: []string{"daikin_00000000-0000-4000-8000-00000000a007"}, Name: "Küche"})
 	sensor := &renderEntity{
 		EntityKey: "room_temperature", EntityPlatform: hacatalog.Platform("sensor"),
-		idBase: "daikin_809d41d9-4d42-45fa-af6a-84b512143672",
+		idBase: "daikin_00000000-0000-4000-8000-00000000a007",
 		seed:   "Küche",
 	}
 	const wantObject = "kuche_room_temperature"
@@ -197,7 +197,7 @@ func TestHamqttContextUsesThisBridgesNormalisers(t *testing.T) {
 	// and topic.Slug preserves both — so the probe is the shape where they
 	// diverge and which this bridge really publishes: a shared sub-device
 	// keyed on an UPPER-CASE component serial. sanitize preserves case;
-	// topic.Slug lower-cases. Fifteen of the 264 pinned unique ids carry one.
+	// topic.Slug lower-cases. The gateway and outdoor entities carry one.
 	outdoor := hamqttDevice(device{Identifiers: []string{"daikin_outdoor_ODU0000000001"}, Name: "Daikin Outdoor unit"})
 	silent := &renderEntity{
 		EntityKey: "outdoor_silent", EntityPlatform: hacatalog.Platform("switch"),
@@ -225,11 +225,11 @@ func TestHamqttContextUsesThisBridgesNormalisers(t *testing.T) {
 
 	// And the one that is genuinely equivalent, named rather than left as a
 	// blind spot: on a main device — a lower-case hyphenated UUID — sanitize
-	// and topic.Slug agree, so 249 of the 264 unique ids would survive the
-	// swap unchanged. The proof rests on the other fifteen.
+	// and topic.Slug agree, so those unique ids would survive the
+	// swap unchanged. The proof rests on the sub-devices with a serial.
 	main := &renderEntity{
 		EntityKey: "room_temperature", EntityPlatform: hacatalog.Platform("sensor"),
-		idBase: "daikin_809d41d9-4d42-45fa-af6a-84b512143672",
+		idBase: "daikin_00000000-0000-4000-8000-00000000a007",
 	}
 	if ctx.UniqueID(kitchen, main) != discovery.UniqueID("", kitchen, main) {
 		t.Error("sanitize and topic.Slug now disagree on a lower-case hyphenated UUID; " +
@@ -342,7 +342,7 @@ func TestHamqttStatusTemplates(t *testing.T) {
 		if sensor["json_attributes_template"] != AttributesTemplate {
 			t.Errorf("%s json_attributes_template = %v, want %q", lang, sensor["json_attributes_template"], AttributesTemplate)
 		}
-		if sensor["json_attributes_topic"] != "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_temperature/attributes" {
+		if sensor["json_attributes_topic"] != "daikin/status/00000000-0000-4000-8000-00000000a007/climateControl/room_temperature/attributes" {
 			t.Errorf("%s json_attributes_topic = %v", lang, sensor["json_attributes_topic"])
 		}
 

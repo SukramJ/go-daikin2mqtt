@@ -81,8 +81,8 @@ fields its blocks carry:
       "enabled": true,
       "priority": 0,            // higher wins; tie → later block start
       "targets": [
-        { "device_id": "cfcbab3e-…" },  // embedded_id optional, else the
-        { "device_id": "a91f77d2-…" }   // device's climateControl point
+        { "device_id": "<device 1>" },  // embedded_id optional, else the
+        { "device_id": "<device 2>" }   // device's climateControl point
       ],
       "blocks": [
         {
@@ -459,7 +459,7 @@ existing CSS custom properties and both themes.
 | **DST, October** | The doubled hour produces two identical switch points; the second is dropped by the idempotence check. |
 | **Multi-split mode conflict** | If one device schedules cooling while another on the same outdoor unit schedules heating, the hardware cannot comply. The UI checks this across all enabled schedules and warns with the time window and the devices involved. It still saves; at runtime the mode sync resolves it as "last write wins". |
 | **Partially mapped installation** | The backend choice is per device. A schedule targeting a Faikin device and a cloud-only device drives one locally and PATCHes the other, with no special case in the scheduler. |
-| **Cloud quota (unmapped devices only)** | Up to three PATCHes per device per switch. Three devices × four switches/day ≈ 36 requests — next to about 108 poll GETs a day at the default intervals. |
+| **Cloud quota (unmapped devices only)** | Up to three PATCHes per device per switch. Three devices × four switches/day ≈ 36 requests — next to 108 polls a day at the default intervals, of the 200 calls ONECTA allows. |
 | **Cold start** | Locally driven devices also need one cloud poll first (it fills `climateEmbedded` and `modeCache`); the engine waits for it. |
 | **Device offline / write fails** | Logged, not retried: the next block start re-establishes the target state anyway. `schedule_state` reports intent, not the actual device state. |
 | **Device gone from the cloud** | Targets whose device id is no longer reported are skipped and marked "unknown device" in the UI — never silently deleted, so a temporary cloud outage cannot destroy schedules. |

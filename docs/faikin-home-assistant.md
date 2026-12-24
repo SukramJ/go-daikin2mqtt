@@ -28,7 +28,7 @@ picks up **both** sets and you get **duplicate entities** — one German set und
 the go-daikin2mqtt devices (named after the ONECTA room, e.g. *Schlafzimmer*) and
 one English set under separate Faikin devices (named after the Faikin host, e.g.
 *Klima SZ*). They are genuinely separate devices — Faikin keys its device on the
-ESP chip id (e.g. `1020BA304320`), go-daikin2mqtt on `daikin_<deviceID>` — so
+ESP chip id (e.g. `020000000031`), go-daikin2mqtt on `daikin_<deviceID>` — so
 Home Assistant never merges them; they simply sit side by side.
 
 ---

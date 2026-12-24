@@ -43,8 +43,9 @@ import (
 //   - The messages are produced by the real builders (Coordinator.pollOnce ->
 //     hass.Discovery.Publish / PublishSchedules / the coordinator's own inline
 //     state-topic formatting) against the real characteristics.yaml and the
-//     real ONECTA fixtures. Nothing here is a stub except the cloud transport
-//     and the broker.
+//     device documents of the fixtures, which have the shape of an ONECTA
+//     answer. Nothing here is a stub except the cloud transport and the
+//     broker.
 //   - Comparison is on CANONICAL RE-ENCODING, not on file bytes: the golden is
 //     re-marshalled through encoding/json (which sorts object keys) and so is
 //     the freshly built message. Whitespace, key order and CRLF cannot make a
@@ -67,18 +68,18 @@ var updateSurfaceGolden = flag.Bool("update-surface-golden", false,
 // deliberately OUTSIDE testdata so that regenerating a golden cannot silently
 // re-bless a changed surface. -update-surface-golden never writes this map.
 var goldenDigests = map[string]string{
-	"air-to-air-dx4.en":             "41c73ad692a5407577bf5cd4eefdc7586890bb81d8eb68fcc53febeb6ad319ae",
-	"air-to-air-dx4.de":             "44533421b58f0a78ce58a06c4a53fd92a35c96a42b7026bb47016f2216b0cbde",
-	"airpurifier.en":                "b3e460e51b9f44736108c47d285eb77a255e233a332fedadb64d9ef719b4edbb",
-	"airpurifier.de":                "e0951559d94d714a5b14b541833579453ffa8a08f6a7281831d2f30ce15b993d",
-	"altherma-air-to-water-wlan.en": "fe25651a85eabcd857a688323b18035d64aa8cfdc7abc6644a0c17e9457253c2",
-	"altherma-air-to-water-wlan.de": "4061f53e0a5ae4d01d0e05bb4477c6eec28fa8c222488fabee89b75941a03caa",
-	"d2cnd-gas-boiler.en":           "8b38da9981eb5dcd8a6935c0f65a63ff25bb324e611ffcae6d315c11c269d333",
-	"d2cnd-gas-boiler.de":           "3c66372409056bb7c4305b9696b2b32064ce8b76109065f78c6695175ee72a36",
-	"multisplit.en":                 "e28b49c84e585fdba04f08817a140dd3133f71f05b4d9122c2d2fbfe6fcc11c8",
-	"multisplit.de":                 "7e4b338a6279de5dacf52d988d828f61bd3ebb76e3cddb2318ba1012426e24f6",
-	"multisplit.local.en":           "7523165453829d3932ec8ecdf6f59897276d2f40597a087346afcbe11a706767",
-	"multisplit.scheduler.en":       "3e2e63618fceefdbffc93bb523187d4f978fbbd719ddf1685d9fdd8405f34a30",
+	"split-bedroom.en":        "1162285a926264ff676cdc4ddc390c72eb47f65370f6b91ab6b9ea9fee86971b",
+	"split-bedroom.de":        "60e092b7a2724926b3da0837649e1f105d3f399471160747cb70fb1e9adc49d2",
+	"purifier-study.en":       "a9b10d446e1015efcdb23e7301da7b2e596757d57db4cfa917b7f8ee812b747f",
+	"purifier-study.de":       "600a3db6e1fc7be9411b72afbdcd01fd2863a7126c0c96c7df1bf4cdb7d580c9",
+	"heatpump-tank.en":        "9cac1376394017002a01e56ae63ce2f7e7572b1ce6c65abbc8d1125084be308e",
+	"heatpump-tank.de":        "999e2eddc80a75c3265a37a1b319c79dfd5ee0a1afebc367c7c73743962e9d99",
+	"boiler-basement.en":      "1bf5fe109e942b566460e5760c3137049223ab78dce56545ce1e60b3d5946a07",
+	"boiler-basement.de":      "e009da91b1a59b8e49f98ba11debdc417e2fe9e92c7aed0c3fddadb430d28b39",
+	"multisplit.en":           "b1e42469b90da1b659bae874820ab751c5dcf9a2e281972f1355a30693571d0e",
+	"multisplit.de":           "bce9178338256760c5fb1804bb8b2ad1eb8ab4a38c7d19e00d833af640202db3",
+	"multisplit.local.en":     "c7aadbaa09826712c6d58745af93ae6f52cc59003aed311d7ae272f232e4c12c",
+	"multisplit.scheduler.en": "f94566d105b1820966f9010b4313f604eb7240728bbf48f942107754e2655ed7",
 }
 
 // --- recording broker ------------------------------------------------------
@@ -197,36 +198,36 @@ var goldenClock = time.Date(2026, 2, 15, 12, 0, 0, 0, time.UTC)
 func surfaceScenarios() []surfaceScenario {
 	const pd = "../process/testdata/"
 	return []surfaceScenario{
-		{name: "air-to-air-dx4.en", fixture: pd + "air-to-air-dx4.json", lang: "en"},
-		{name: "air-to-air-dx4.de", fixture: pd + "air-to-air-dx4.json", lang: "de"},
-		{name: "altherma-air-to-water-wlan.en", fixture: pd + "altherma-air-to-water-wlan.json", lang: "en"},
-		{name: "altherma-air-to-water-wlan.de", fixture: pd + "altherma-air-to-water-wlan.json", lang: "de"},
-		{name: "d2cnd-gas-boiler.en", fixture: pd + "d2cnd-gas-boiler.json", lang: "en"},
-		{name: "d2cnd-gas-boiler.de", fixture: pd + "d2cnd-gas-boiler.json", lang: "de"},
-		{name: "airpurifier.en", fixture: pd + "airpurifier.json", lang: "en"},
-		{name: "airpurifier.de", fixture: pd + "airpurifier.json", lang: "de"},
+		{name: "split-bedroom.en", fixture: pd + "split-bedroom.json", lang: "en"},
+		{name: "split-bedroom.de", fixture: pd + "split-bedroom.json", lang: "de"},
+		{name: "heatpump-tank.en", fixture: pd + "heatpump-tank.json", lang: "en"},
+		{name: "heatpump-tank.de", fixture: pd + "heatpump-tank.json", lang: "de"},
+		{name: "boiler-basement.en", fixture: pd + "boiler-basement.json", lang: "en"},
+		{name: "boiler-basement.de", fixture: pd + "boiler-basement.json", lang: "de"},
+		{name: "purifier-study.en", fixture: pd + "purifier-study.json", lang: "en"},
+		{name: "purifier-study.de", fixture: pd + "purifier-study.json", lang: "de"},
 		// Two indoor units sharing one outdoor serial: the only shape that
 		// exercises the scope:outdoor dedup and the shared sub-device blocks.
-		{name: "multisplit.en", fixture: "testdata/multisplit-two-indoor.json", lang: "en"},
-		{name: "multisplit.de", fixture: "testdata/multisplit-two-indoor.json", lang: "de"},
+		{name: "multisplit.en", fixture: "testdata/two-rooms-one-outdoor.json", lang: "en"},
+		{name: "multisplit.de", fixture: "testdata/two-rooms-one-outdoor.json", lang: "de"},
 		// Local-first mode: adds the localOnlyPoints synthetic entities.
 		{
-			name: "multisplit.local.en", fixture: "testdata/multisplit-two-indoor.json", lang: "en",
+			name: "multisplit.local.en", fixture: "testdata/two-rooms-one-outdoor.json", lang: "en",
 			local: true,
 			devMap: map[string]string{
-				"809d41d9-4d42-45fa-af6a-84b512143672": "Klima WZ",
-				"11112222-3333-4444-5555-666677778888": "Klima KU",
+				"00000000-0000-4000-8000-00000000a007": "Klima WZ",
+				"00000000-0000-4000-8000-00000000a006": "Klima KU",
 			},
 		},
 		// Scheduler on: adds the per-schedule switches on the daemon device and
 		// the per-device schedule_state / schedule_next_change sensors.
-		{name: "multisplit.scheduler.en", fixture: "testdata/multisplit-two-indoor.json", lang: "en", sched: goldenScheduleDoc()},
+		{name: "multisplit.scheduler.en", fixture: "testdata/two-rooms-one-outdoor.json", lang: "en", sched: goldenScheduleDoc()},
 	}
 }
 
 // The two ids the scheduler scenario drives its schedule-state plane from.
 const (
-	goldenSchedDeviceID      = "809d41d9-4d42-45fa-af6a-84b512143672"
+	goldenSchedDeviceID      = "00000000-0000-4000-8000-00000000a007"
 	goldenSchedOutdoorSerial = "ODU0000000001"
 )
 
@@ -240,7 +241,7 @@ func goldenFaikinState() *faikin.State {
 		Target: 21.5, Temp: 20.5, Hum: 44, Outside: 4.5, Liquid: 31.5, Demand: 80,
 		Consumption: 610, Comp: 42, FanFreq: 14.5,
 		Energy: 1234500, EnergyHeat: 900000, EnergyCool: 334500,
-		IPv4: "192.168.0.31",
+		IPv4: "192.0.2.71",
 	}
 }
 
@@ -276,14 +277,12 @@ func scenarioConfig(sc surfaceScenario) *config.Config {
 // — the shape this bridge published from 0.1 up to and including 0.11.
 //
 // Read this before using it. Since 0.12 the live publish path emits device
-// DOCUMENTS, so the twelve goldens are no longer a snapshot of the current
-// wire. They are kept, unregenerated and with all twelve SHA-256 literals
-// intact, because they are now something else and something the migration needs
-// more: THE RETRACTION CONTRACT. Every one of the 264 config topics in them
-// must be superseded before a bundle lands, or Home Assistant refuses the
-// document and nothing appears. TestTheRetractionCoversTheWholePinnedFleet
-// compares the two directly, 264 of 264, so this file's content stays wired to
-// what the daemon actually does rather than becoming a museum piece.
+// DOCUMENTS, so the discovery half of the twelve goldens is no longer a snapshot
+// of the current wire. It is something the migration needs more: THE RETRACTION
+// CONTRACT. Every config topic in it must be superseded before a bundle lands,
+// or Home Assistant refuses the document and nothing appears.
+// TestTheRetractionCoversTheWholePinnedFleet compares the two topic by topic, so
+// this file's content stays wired to what the daemon actually does.
 //
 // The two halves therefore come from two places, on purpose:
 //
@@ -293,9 +292,9 @@ func scenarioConfig(sc surfaceScenario) *config.Config {
 //     re-derived inputs (TestHamqttInputsReproduceThePublishedConfigTopics
 //     proves that derivation reproduces this very golden).
 //
-// What the live path now writes under the discovery prefix — 31 documents and
-// their retractions — is pinned separately, by its own golden with its own
-// flag, in bundle_golden_test.go.
+// What the live path now writes under the discovery prefix — the device
+// documents and their retractions — is pinned separately, by its own golden with
+// its own flag, in bundle_golden_test.go.
 func buildSurface(t *testing.T, sc surfaceScenario) []recordedMsg {
 	t.Helper()
 	out := make([]recordedMsg, 0, 128)
@@ -335,8 +334,8 @@ func legacyDiscoverySurface(t *testing.T, sc surfaceScenario) []recordedMsg {
 }
 
 // buildSurfaceRecorder is buildSurface without the collapsing snapshot, for the
-// one assertion that is about REPEATS rather than about the surface: since step
-// 5 every retained state topic goes through the library's dedup gate, and a
+// one assertion that is about REPEATS rather than about the surface: every
+// retained state topic goes through the library's dedup gate, and a
 // publish path that bypassed it would write the same bytes twice across the two
 // poll cycles. The golden cannot see that — it collapses byte-identical
 // repeats, which is what makes it a pin on the surface rather than on the
@@ -391,7 +390,7 @@ func buildSurfaceRecorder(t *testing.T, sc surfaceScenario) *recorderMQTT {
 		// The Faikin read path owns the per-unit topics for a mapped device —
 		// the cloud poll skips them (localTopics). Feed each mapped device one
 		// full AC state so the pinned surface carries what that path publishes
-		// too, instead of leaving 22 advertised topics looking dead.
+		// too, instead of leaving advertised topics looking dead.
 		ids := slices.Sorted(maps.Keys(sc.devMap))
 		for _, id := range ids {
 			c.publishLocalState(ctx, id, goldenFaikinState())

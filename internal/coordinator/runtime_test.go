@@ -40,8 +40,9 @@ import (
 // TestQoSIsStatedNotDefaulted pins the QoS of every plane.
 //
 // publisher.QoS's zero value is QoSUnset and most runtime fields in that
-// package resolve it to QoS 1. This bridge publishes at QoS 0 — measured over
-// 1 083 recorded publishes — and since 0.14.0 subscribes its set items at QoS 1
+// package resolve it to QoS 1. This bridge publishes at QoS 0 — checked over
+// every publish of the scenarios by TestPublishQoSAndRetain — and since 0.14.0
+// subscribes its set items at QoS 1
 // (openccu-loom ADR 0083), so every one of its QoS fields has to SAY which. The
 // sentinel is 0x80, outside the wire's 0-2 range, precisely so that a struct
 // literal cannot arrive at "deliberately at most once" by omission.
@@ -107,8 +108,7 @@ func TestEveryLibraryPublishReachesTheWireAtQoS0(t *testing.T) {
 		t.Errorf("connected level = %q %q, want daikin/connected 1", got[0].topic, got[0].payload)
 	}
 	// The empty payload stays an empty payload: retained + zero bytes is how
-	// MQTT clears a retained topic, and four of the twelve pinned scenarios
-	// contain one.
+	// MQTT clears a retained topic, and the scheduler scenario contains some.
 	if len(got[2].payload) != 0 {
 		t.Errorf("the retained clear carried %q, want no bytes", got[2].payload)
 	}
@@ -127,7 +127,7 @@ func TestEveryLibraryPublishReachesTheWireAtQoS0(t *testing.T) {
 //
 // publisher.Config.LegacyEntityTopics REPLACES the library's default rather
 // than extending it. Unstated, it is the five-segment LegacyTopicWithNodeID,
-// which reproduces 0 of this bridge's 264 config topics
+// which reproduces none of this bridge's config topics
 // (TestHamqttLegacyTopicForm) — so a bundle would be published while every
 // per-entity config was still retained, Home Assistant would refuse it with one
 // WARNING line, and no entity would appear. Nothing on the wire would say why.
@@ -261,7 +261,7 @@ func TestReconnectRepublishesTheCachedStatus(t *testing.T) {
 // This bridge has three writers onto one topic tree and four filters. They fall
 // into two groups, and the groups are the answer:
 //
-//   - The PERMANENT ones — "<root>/+/+/+/set" on the main connection and
+//   - The PERMANENT ones — "<name>/set/+/+/+" on the main connection and
 //     "state/<faikin host>" on the Faikin connection — are structurally
 //     disjoint, tested here by registering them on one router: Handle refuses
 //     an overlapping pair outright.
@@ -353,8 +353,8 @@ func TestNothingThisDaemonPublishesIsAlsoSubscribed(t *testing.T) {
 	}
 
 	// The property behind the guard, asserted directly rather than only through
-	// it. Every topic this layout can produce ends in /state or /attributes
-	// while the command filter's last level is the literal `set`, so NO input
+	// it. Every item topic this layout publishes has the literal `status` as
+	// its second level while the command filter has `set` there, so NO input
 	// the catalogue can supply makes checkCommandDisjoint fail today — it is an
 	// upgrade tripwire for a future layout change, and a mutation that stops it
 	// failing is therefore equivalent. What is NOT equivalent is the layout
@@ -1055,8 +1055,8 @@ func TestAPollClaimsTheDevicesItResolved(t *testing.T) {
 // TestTheStatePlaneRefusesToPublishIntoItsOwnCommandTree asserts the library
 // guard StateConfig.CommandFilters buys, which no scenario can reach on its own.
 //
-// Every topic this bridge's layout produces ends in /state or /attributes while
-// the command filter's last level is the literal `set`, so nothing the
+// Every item topic this bridge's layout publishes has the literal `status` as
+// its second level while the command filter has `set` there, so nothing the
 // catalogue can supply lands inside the subscription — the guard is inert
 // today. Inert is not the same as absent: a state publish that DID land there
 // would be delivered straight back to this process as a command it issued to
@@ -1155,11 +1155,11 @@ func TestTheSweepIsArmedOnlyOverAPopulatedClaimSet(t *testing.T) {
 //
 // and the escape hatch is the whole defect: when a config carries no
 // `state_topic` the rule collapses to the `daikin_` namespace, which EVERY
-// instance of this bridge shares. 26 of the 266 pinned configs carry no
-// `state_topic` — the 14 composite climate entities, which name
+// instance of this bridge shares. Two classes of the pinned configs carry
+// no `state_topic` — the composite climate entities, which name
 // mode_state_topic / temperature_state_topic / current_temperature_topic and
-// never a plain one, and the 12 buttons (10 cloud refresh, 2 Faikin restart in
-// the local scenario), which are stateless by definition. Those 26 are exactly
+// never a plain one, and the buttons (the cloud refresh, and the Faikin restart in
+// local mode), which are stateless by definition. Those are exactly
 // this bridge's flagship entity and its two actions.
 //
 // So a second instance — a second ONECTA account, a holiday home, a staging
@@ -1198,13 +1198,13 @@ func TestASiblingsStatelessEntitiesAreNeverSwept(t *testing.T) {
 	// One instance polls the multi-split; a sibling polls a different device on
 	// the same broker, same root, same prefix.
 	own := surfaceOf(t, "multisplit.en")
-	sibling := configsOf(surfaceOf(t, "altherma-air-to-water-wlan.en"))
+	sibling := configsOf(surfaceOf(t, "heatpump-tank.en"))
 
 	br := newRetainedBroker()
 	c, _ := sweepCoordinator(t, br)
 	c.deps.HASS.ClaimDevices([]string{
-		"809d41d9-4d42-45fa-af6a-84b512143672",
-		"11112222-3333-4444-5555-666677778888",
+		"00000000-0000-4000-8000-00000000a007",
+		"00000000-0000-4000-8000-00000000a006",
 	})
 
 	retained := map[string][]byte{}
@@ -1272,8 +1272,8 @@ func TestASiblingsStatelessEntitiesAreNeverSwept(t *testing.T) {
 	br2 := newRetainedBroker()
 	c2, _ := sweepCoordinator(t, br2)
 	c2.deps.HASS.ClaimDevices([]string{
-		"809d41d9-4d42-45fa-af6a-84b512143672",
-		"11112222-3333-4444-5555-666677778888",
+		"00000000-0000-4000-8000-00000000a007",
+		"00000000-0000-4000-8000-00000000a006",
 	})
 	for topic, body := range otherRoot {
 		br2.retain(topic, string(body))

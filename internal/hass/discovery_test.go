@@ -301,9 +301,9 @@ func TestIsOwnConfig(t *testing.T) {
 		{"our climate (no state_topic)", `{"unique_id":"daikin_dev1_climate","mode_state_topic":"daikin/dev1/climateControl/hvac_mode/state"}`, true},
 		{"our schedule switch", `{"unique_id":"daikin_schedule_werktag","state_topic":"daikin/scheduler/werktag/enabled/state"}`, true},
 		// The two stateless classes, which is where the rule this replaces had
-		// its hole: 24 of the 264 pinned configs carry no `state_topic` — the
-		// 14 composite climates (they name mode_state_topic and friends, never
-		// a plain one) and the 10 refresh buttons (stateless by definition) —
+		// its hole: the composite climates carry no `state_topic` (they name
+		// mode_state_topic and friends, never a plain one), nor do the refresh
+		// and restart buttons (stateless by definition) —
 		// and the old rule, finding no state topic to key on, collapsed to the
 		// `daikin_` namespace, which every instance of this bridge shares.
 		{"our button", `{"unique_id":"daikin_outdoor_ODU1_refresh","command_topic":"daikin/dev1/climateControl/refresh/set"}`, true},
@@ -368,7 +368,7 @@ func TestIsOwnConfigClaimsNothingBeforeTheFirstPoll(t *testing.T) {
 // go-hamqtt's publisher.SupersededTopics defaults to LegacyTopicWithNodeID, the
 // FIVE-segment form "<prefix>/<platform>/<node_id>/<object_id>/config". This
 // bridge has never published that shape, so the default would retract nothing:
-// the device bundle would land while all 264 per-entity configs were still
+// the device bundle would land while every per-entity config was still
 // retained, Home Assistant would refuse it with one "Received a conflicting
 // MQTT discovery message", and no entities would appear.
 //
@@ -381,7 +381,7 @@ func TestLegacyConfigTopicFormNamesTheFormThisBridgePublishes(t *testing.T) {
 	d := New(prefix, "daikin", "en", nil)
 
 	// go-hamqtt publisher.LegacyTopicByUniqueID and LegacyTopicWithNodeID,
-	// transcribed. They delete themselves when the dependency is taken.
+	// transcribed, so that the comparison does not rest on the library alone.
 	byUniqueID := func(platform, nodeID, uid string) string {
 		_ = nodeID
 		return prefix + "/" + platform + "/" + uid + "/config"
@@ -391,8 +391,8 @@ func TestLegacyConfigTopicFormNamesTheFormThisBridgePublishes(t *testing.T) {
 	}
 
 	for _, c := range []struct{ platform, nodeID, uid string }{
-		{"sensor", "daikin_809d41d9", "daikin_809d41d9-4d42-45fa-af6a-84b512143672_room_temperature"},
-		{"climate", "daikin_809d41d9", "daikin_809d41d9-4d42-45fa-af6a-84b512143672_climate"},
+		{"sensor", "daikin_00000000", "daikin_00000000-0000-4000-8000-00000000a007_room_temperature"},
+		{"climate", "daikin_00000000", "daikin_00000000-0000-4000-8000-00000000a007_climate"},
 		{"switch", "daikin_scheduler", "daikin_schedule_werktag"},
 		{"button", "daikin_outdoor_ODU0000000001", "daikin_outdoor_ODU0000000001_refresh"},
 	} {

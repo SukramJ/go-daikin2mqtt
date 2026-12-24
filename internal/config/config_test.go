@@ -175,10 +175,10 @@ func TestLocalModeDefaultsAndFallbacks(t *testing.T) {
 MQTT_LOGIN: ha
 MQTT_PASSWORD: pw
 LOCAL_MODE: true
-LOCAL_FAIKIN_SERVER: 172.18.4.22
+LOCAL_FAIKIN_SERVER: 192.0.2.22
 LOCAL_DEVICE_MAP:
-  cfcbab3e: Klima GA
-  1921496f: Klima SZ
+  dev-ga: Klima GA
+  dev-sz: Klima SZ
 `
 	cfg, err := Load(strings.NewReader(y), mapEnv{})
 	if err != nil {
@@ -190,15 +190,15 @@ LOCAL_DEVICE_MAP:
 	if cfg.LocalFaikinPort != DefaultLocalFaikinPort || cfg.LocalFaikinPrefix != DefaultLocalFaikinPrefix {
 		t.Errorf("defaults not applied: port=%d prefix=%q", cfg.LocalFaikinPort, cfg.LocalFaikinPrefix)
 	}
-	if got := cfg.FaikinBrokerAddress(); got != "172.18.4.22:1883" {
+	if got := cfg.FaikinBrokerAddress(); got != "192.0.2.22:1883" {
 		t.Errorf("FaikinBrokerAddress = %q", got)
 	}
 	// Credentials fall back to the main MQTT creds when unset.
 	if cfg.FaikinLogin() != "ha" || cfg.FaikinPassword() != "pw" {
 		t.Errorf("creds fallback = %q/%q, want ha/pw", cfg.FaikinLogin(), cfg.FaikinPassword())
 	}
-	if h, ok := cfg.FaikinHost("cfcbab3e"); !ok || h != "Klima GA" {
-		t.Errorf("FaikinHost(cfcbab3e) = %q,%v", h, ok)
+	if h, ok := cfg.FaikinHost("dev-ga"); !ok || h != "Klima GA" {
+		t.Errorf("FaikinHost(dev-ga) = %q,%v", h, ok)
 	}
 	if _, ok := cfg.FaikinHost("unmapped"); ok {
 		t.Error("unmapped device should not resolve")
@@ -224,7 +224,7 @@ func TestLocalDeviceMapStringForm(t *testing.T) {
 	// Inline string form (as the add-on / env would deliver it).
 	y := minimalYAML + `
 LOCAL_MODE: true
-LOCAL_FAIKIN_SERVER: 172.18.4.22
+LOCAL_FAIKIN_SERVER: 192.0.2.22
 LOCAL_DEVICE_MAP: "id1=Klima GA, id2=Klima SZ"
 `
 	cfg, err := Load(strings.NewReader(y), mapEnv{})
@@ -243,7 +243,7 @@ func TestLocalDeviceMapFromEnv(t *testing.T) {
 	// The HA add-on passes the map via DAIKIN_LOCAL_DEVICE_MAP (a scalar).
 	env := mapEnv{
 		"DAIKIN_LOCAL_MODE":          "true",
-		"DAIKIN_LOCAL_FAIKIN_SERVER": "172.18.4.22",
+		"DAIKIN_LOCAL_FAIKIN_SERVER": "192.0.2.22",
 		"DAIKIN_LOCAL_DEVICE_MAP":    "abc=Klima WZ",
 	}
 	cfg, err := Load(strings.NewReader(minimalYAML), env)
@@ -260,7 +260,7 @@ func TestLocalDeviceMapFromEnv(t *testing.T) {
 
 // TestMQTTClientIDIsConfigurable pins the override of the client identifier:
 // with a fixed one two daemons on one broker present the same id and the broker
-// disconnects each in turn (MQTT 3.1.1 §3.1.3.2 / 5.0 §3.1.4).
+// disconnects each in turn (MQTT 3.1.1 §3.1.4 / 5.0 §3.1.4).
 //
 // Three things have to hold at once for the fix to be safe: the key works
 // from YAML, it works from the environment (the add-on supplies every

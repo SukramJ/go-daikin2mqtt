@@ -386,7 +386,7 @@ raw ONECTA device id. Do not compose it by hand. The daemon logs each
 document's exact topic at startup, one line per device:
 
 ```
-INFO coordinator.discovery_bundle_published topic=homeassistant/device/daikin_809d41d9-.../config components=16
+INFO coordinator.discovery_bundle_published topic=homeassistant/device/daikin_00000000-.../config components=16
 ```
 
 Upgrading from an earlier release needs no action: the old per-entity

@@ -15,9 +15,11 @@ options are required:
    for the one-time OAuth login.
 
 > **Redirect URI:** Daikin requires an **HTTPS** redirect URI registered in the
-> portal. Behind Ingress the default `http://localhost:8080/callback` is not
-> reachable, so set the `redirect_uri` option to an HTTPS URL that forwards to
-> the add-on's `:8080` (reverse proxy or tunnel) — see the add-on README.
+> portal. Leave the `redirect_uri` option empty: the add-on then derives the
+> URL from the request, which behind Ingress is its external HTTPS address. Open
+> the Web UI through that address, click **Connect to Daikin** once, and
+> register the value the log prints as `web.oauth_redirect_uri`. Set the option
+> only to use another HTTPS URL that forwards to the add-on's `:8080`.
 
 Everything else has sensible defaults; use the reference below to fine-tune.
 
@@ -50,7 +52,7 @@ Everything else has sensible defaults; use the reference below to fine-tune.
 | `local_faikin_login` | str | `""` | Faikin broker username. Empty → falls back to the main MQTT username. |
 | `local_faikin_password` | password | `""` | Faikin broker password. Empty → falls back to the main MQTT password. |
 | `local_faikin_prefix` | str | `Faikout` | **Deprecated and ignored.** The Faikin command topic is always `command/<host>/<setting>` (the firmware convention). |
-| `local_device_map` | list(str) | `[]` | Maps each ONECTA device to its Faikin host as `deviceID=Faikin host` entries (e.g. `cfcbab3e-…=Klima GA`). Only mapped devices are driven locally. See below. |
+| `local_device_map` | list(str) | `[]` | Maps each ONECTA device to its Faikin host as `deviceID=Faikin host` entries (e.g. `00000000-…=Klima GA`). Only mapped devices are driven locally. See below. |
 | `multisplit_mode_sync` | bool | `true` | Propagate a heat/cool change to the other running indoor units of the same outdoor unit (a standard multi-split cannot cool and heat at once). |
 | `multisplit_outdoor_aggregate` | bool | `true` | Surface outdoor-shared settings (outdoor silent, eco, demand) as one entity per outdoor unit, fanning writes out to every member unit. |
 | `schedule_enable` | bool | `false` | Run weekly schedules: a seven-day programme edited in the add-on's calendar view. Each schedule also becomes a Home Assistant switch. See "Weekly schedules" below. |
@@ -119,7 +121,7 @@ Take each topic **verbatim** from the add-on log — the node id is
 derived from the device identifier, not the raw ONECTA device id:
 
 ```
-INFO coordinator.discovery_bundle_published topic=homeassistant/device/daikin_809d41d9-.../config components=16
+INFO coordinator.discovery_bundle_published topic=homeassistant/device/daikin_00000000-.../config components=16
 ```
 
 Then, from a machine that can reach the broker:
@@ -186,8 +188,8 @@ Enable it with:
 
   ```yaml
   local_device_map:
-    - "cfcbab3e-7e55-42b4-9af7-21bb1feb2bbd=Klima GA"
-    - "1921496f-5316-4555-b79a-2d3c96da202f=Klima SZ"
+    - "00000000-0000-4000-8000-00000000b001=Klima GA"
+    - "00000000-0000-4000-8000-00000000b002=Klima SZ"
   ```
 
   Find each **device ID** in the web UI (the dashboard's device picker, or the raw cloud data page); the

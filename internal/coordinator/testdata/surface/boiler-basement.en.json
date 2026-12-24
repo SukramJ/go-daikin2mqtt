@@ -1,5 +1,5 @@
 {
-  "scenario": "d2cnd-gas-boiler.en",
+  "scenario": "boiler-basement.en",
   "messages": [
     {
       "topic": "daikin/connected",
@@ -14,7 +14,7 @@
       "text": "2"
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/0/gateway_error_state",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/0/gateway_error_state",
       "qos": 0,
       "retain": true,
       "json": {
@@ -24,7 +24,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/0/gateway_error_state/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/0/gateway_error_state/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -36,29 +36,17 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/0/gateway_ip_address",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/0/gateway_ip_address",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": "10.32.4.10"
+        "val": "192.0.2.61"
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/0/gateway_ip_address/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/climate/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/0/gateway_ip_address/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -70,7 +58,19 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/error_code",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/climate/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/error_code",
       "qos": 0,
       "retain": true,
       "json": {
@@ -80,7 +80,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/error_code/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/error_code/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -92,7 +92,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/error_state",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/error_state",
       "qos": 0,
       "retain": true,
       "json": {
@@ -102,7 +102,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/error_state/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/error_state/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -114,7 +114,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/holiday_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/holiday_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -124,7 +124,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/holiday_mode/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/holiday_mode/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -136,7 +136,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/hvac_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/hvac_mode",
       "qos": 0,
       "retain": true,
       "json": {
@@ -146,39 +146,17 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/operation_mode",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/operation_mode",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": "heatingNight"
+        "val": "heatingDay"
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/operation_mode/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/outdoor_temperature",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 9.5
-      }
-    },
-    {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/outdoor_temperature/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/operation_mode/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -190,7 +168,29 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/power",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/outdoor_temperature",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 4.5
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/outdoor_temperature/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/power",
       "qos": 0,
       "retain": true,
       "json": {
@@ -200,7 +200,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/power/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/power/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -212,39 +212,17 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/room_temperature",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/room_temperature",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": 23
+        "val": 19
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/room_temperature/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/temperature_setpoint",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 25
-      }
-    },
-    {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/temperature_setpoint/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/room_temperature/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -256,7 +234,29 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/warning_state",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/temperature_setpoint",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 20.5
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/temperature_setpoint/attributes",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": {
+          "data_source": "cloud"
+        }
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/warning_state",
       "qos": 0,
       "retain": true,
       "json": {
@@ -266,7 +266,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/1/warning_state/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/1/warning_state/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -278,7 +278,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/2/climate/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/climate/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -290,7 +290,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_error_state",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/dhw_error_state",
       "qos": 0,
       "retain": true,
       "json": {
@@ -300,7 +300,7 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_error_state/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/dhw_error_state/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -312,39 +312,17 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_power",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/dhw_power",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": false
+        "val": true
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_power/attributes",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": {
-          "data_source": "cloud"
-        }
-      }
-    },
-    {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_tank_temperature",
-      "qos": 0,
-      "retain": true,
-      "json": {
-        "lc": 1771156800000,
-        "ts": 1771156800000,
-        "val": 45
-      }
-    },
-    {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_tank_temperature/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/dhw_power/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -356,7 +334,17 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/2/refresh/attributes",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/dhw_tank_temperature",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": 52
+      }
+    },
+    {
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/dhw_tank_temperature/attributes",
       "qos": 0,
       "retain": true,
       "json": {
@@ -368,216 +356,228 @@
       }
     },
     {
-      "topic": "daikin/status/c6ab0361-e117-4048-b67f-232b7df29cb0/online",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/2/refresh/attributes",
       "qos": 0,
       "retain": true,
       "json": {
         "lc": 1771156800000,
         "ts": 1771156800000,
-        "val": false
+        "val": {
+          "data_source": "cloud"
+        }
       }
     },
     {
-      "topic": "homeassistant/binary_sensor/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_dhw_error_state/config",
+      "topic": "daikin/status/00000000-0000-4000-8000-00000000a005/online",
+      "qos": 0,
+      "retain": true,
+      "json": {
+        "lc": 1771156800000,
+        "ts": 1771156800000,
+        "val": true
+      }
+    },
+    {
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a005_dhw_error_state/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "default_entity_id": "binary_sensor.climate_control_dhw_error_state",
+        "default_entity_id": "binary_sensor.heizung_keller_dhw_error_state",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "device_class": "problem",
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_error_state/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/dhw_error_state/attributes",
         "name": "Domestic hot water error",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_off": "false",
         "payload_on": "true",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_error_state/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_dhw_error_state"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/dhw_error_state/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_dhw_error_state"
       }
     },
     {
-      "topic": "homeassistant/binary_sensor/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_error_state/config",
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a005_error_state/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "default_entity_id": "binary_sensor.climate_control_error_state",
+        "default_entity_id": "binary_sensor.heizung_keller_error_state",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "device_class": "problem",
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/error_state/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/error_state/attributes",
         "name": "Error",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_off": "false",
         "payload_on": "true",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/error_state/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_error_state"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/error_state/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_error_state"
       }
     },
     {
-      "topic": "homeassistant/binary_sensor/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_gateway_error_state/config",
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a005_gateway_error_state/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "default_entity_id": "binary_sensor.climate_control_gateway_error_state",
+        "default_entity_id": "binary_sensor.heizung_keller_gateway_error_state",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "device_class": "problem",
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/0/gateway_error_state/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/0/gateway_error_state/attributes",
         "name": "Gateway error",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_off": "false",
         "payload_on": "true",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/0/gateway_error_state/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_gateway_error_state"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/0/gateway_error_state/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_gateway_error_state"
       }
     },
     {
-      "topic": "homeassistant/binary_sensor/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_holiday_mode/config",
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a005_holiday_mode/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "default_entity_id": "binary_sensor.climate_control_holiday_mode",
+        "default_entity_id": "binary_sensor.heizung_keller_holiday_mode",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/holiday_mode/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/holiday_mode/attributes",
         "name": "Holiday mode",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_off": "false",
         "payload_on": "true",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/holiday_mode/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_holiday_mode"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/holiday_mode/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_holiday_mode"
       }
     },
     {
-      "topic": "homeassistant/binary_sensor/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_warning_state/config",
+      "topic": "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a005_warning_state/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "default_entity_id": "binary_sensor.climate_control_warning_state",
+        "default_entity_id": "binary_sensor.heizung_keller_warning_state",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "device_class": "problem",
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/warning_state/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/warning_state/attributes",
         "name": "Warning",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_off": "false",
         "payload_on": "true",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/warning_state/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_warning_state"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/warning_state/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_warning_state"
       }
     },
     {
-      "topic": "homeassistant/button/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_refresh/config",
+      "topic": "homeassistant/button/daikin_00000000-0000-4000-8000-00000000a005_refresh/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/2/refresh/set",
-        "default_entity_id": "button.climate_control_refresh",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/refresh/set",
+        "default_entity_id": "button.heizung_keller_refresh",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "icon": "mdi:cloud-refresh",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/2/refresh/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/refresh/attributes",
         "name": "Refresh from cloud",
         "payload_available": "online",
         "payload_not_available": "offline",
         "payload_press": "PRESS",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_refresh"
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_refresh"
       }
     },
     {
-      "topic": "homeassistant/climate/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_climate/config",
+      "topic": "homeassistant/climate/daikin_00000000-0000-4000-8000-00000000a005_climate/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "current_temperature_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/room_temperature/state",
-        "default_entity_id": "climate.climate_control_thermostat",
+        "current_temperature_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/room_temperature/state",
+        "default_entity_id": "climate.heizung_keller_thermostat",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/climate/attributes",
-        "max_temp": 30,
-        "min_temp": 10,
-        "mode_command_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/hvac_mode/set",
-        "mode_state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/hvac_mode/state",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/climate/attributes",
+        "max_temp": 28,
+        "min_temp": 8,
+        "mode_command_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/hvac_mode/set",
+        "mode_state_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/hvac_mode/state",
         "modes": [
           "off",
           "heat",
@@ -590,172 +590,172 @@
         "payload_available": "online",
         "payload_not_available": "offline",
         "temp_step": 0.5,
-        "temperature_command_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/temperature_setpoint/set",
-        "temperature_state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/temperature_setpoint/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_climate"
+        "temperature_command_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/temperature_setpoint/set",
+        "temperature_state_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/temperature_setpoint/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_climate"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_dhw_tank_temperature/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a005_dhw_tank_temperature/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "default_entity_id": "sensor.climate_control_dhw_tank_temperature",
+        "default_entity_id": "sensor.heizung_keller_dhw_tank_temperature",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "device_class": "temperature",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_tank_temperature/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/dhw_tank_temperature/attributes",
         "name": "Tank temperature",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_tank_temperature/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_dhw_tank_temperature",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/dhw_tank_temperature/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_dhw_tank_temperature",
         "unit_of_measurement": "°C"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_error_code/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a005_error_code/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "default_entity_id": "sensor.climate_control_error_code",
+        "default_entity_id": "sensor.heizung_keller_error_code",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/error_code/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/error_code/attributes",
         "name": "Error code",
         "payload_available": "online",
         "payload_not_available": "offline",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/error_code/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_error_code"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/error_code/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_error_code"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_gateway_ip_address/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a005_gateway_ip_address/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "default_entity_id": "sensor.climate_control_gateway_ip_address",
+        "default_entity_id": "sensor.heizung_keller_gateway_ip_address",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "entity_category": "diagnostic",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/0/gateway_ip_address/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/0/gateway_ip_address/attributes",
         "name": "Gateway IP address",
         "payload_available": "online",
         "payload_not_available": "offline",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/0/gateway_ip_address/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_gateway_ip_address"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/0/gateway_ip_address/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_gateway_ip_address"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_outdoor_temperature/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a005_outdoor_temperature/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "default_entity_id": "sensor.climate_control_outdoor_temperature",
+        "default_entity_id": "sensor.heizung_keller_outdoor_temperature",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "device_class": "temperature",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/outdoor_temperature/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/outdoor_temperature/attributes",
         "name": "Outdoor temperature",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/outdoor_temperature/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_outdoor_temperature",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/outdoor_temperature/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_outdoor_temperature",
         "unit_of_measurement": "°C"
       }
     },
     {
-      "topic": "homeassistant/sensor/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_room_temperature/config",
+      "topic": "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a005_room_temperature/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "default_entity_id": "sensor.climate_control_room_temperature",
+        "default_entity_id": "sensor.heizung_keller_room_temperature",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
         "device_class": "temperature",
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/room_temperature/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/room_temperature/attributes",
         "name": "Room temperature",
         "payload_available": "online",
         "payload_not_available": "offline",
         "state_class": "measurement",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/1/room_temperature/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_room_temperature",
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/1/room_temperature/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_room_temperature",
         "unit_of_measurement": "°C"
       }
     },
     {
-      "topic": "homeassistant/switch/daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_dhw_power/config",
+      "topic": "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a005_dhw_power/config",
       "qos": 0,
       "retain": true,
       "json": {
         "availability_topic": "daikin/bridge/status",
-        "command_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_power/set",
-        "default_entity_id": "switch.climate_control_dhw_power",
+        "command_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/dhw_power/set",
+        "default_entity_id": "switch.heizung_keller_dhw_power",
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0"
+            "daikin_00000000-0000-4000-8000-00000000a005"
           ],
           "manufacturer": "Daikin",
-          "model": "D2CND",
-          "model_id": "NDJ",
-          "name": "Climate control",
-          "sw_version": "03_AD_C"
+          "model": "DEMO-GAS-24",
+          "model_id": "demo-boiler",
+          "name": "Heizung Keller",
+          "sw_version": "GAS-1.1"
         },
-        "json_attributes_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_power/attributes",
+        "json_attributes_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/dhw_power/attributes",
         "name": "Domestic hot water",
         "payload_available": "online",
         "payload_not_available": "offline",
@@ -763,8 +763,8 @@
         "payload_on": "on",
         "state_off": "off",
         "state_on": "on",
-        "state_topic": "daikin/c6ab0361-e117-4048-b67f-232b7df29cb0/2/dhw_power/state",
-        "unique_id": "daikin_c6ab0361-e117-4048-b67f-232b7df29cb0_dhw_power"
+        "state_topic": "daikin/00000000-0000-4000-8000-00000000a005/2/dhw_power/state",
+        "unique_id": "daikin_00000000-0000-4000-8000-00000000a005_dhw_power"
       }
     }
   ]

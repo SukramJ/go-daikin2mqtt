@@ -1,0 +1,721 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-00000000a007",
+    "_id": "00000000-0000-4000-8000-00000000a007",
+    "embeddedId": 1,
+    "type": "demo-split-type",
+    "deviceModel": "demo-split",
+    "timestamp": "2026-02-15T11:58:00Z",
+    "isCloudConnectionUp": { "value": true, "settable": false },
+    "managementPoints": [
+      {
+        "managementPointType": "outdoorUnit",
+        "embeddedId": "outdoorUnit",
+        "managementPointCategory": "secondary",
+        "name": { "value": "Outdoor unit", "maxLength": 32, "settable": false },
+        "softwareVersion": { "value": "OUT-1.4", "settable": false },
+        "modelInfo": { "value": "DEMO-OUT-50", "settable": false },
+        "serialNumber": { "value": "ODU0000000001", "settable": false }
+      },
+      {
+        "managementPointType": "indoorUnit",
+        "embeddedId": "indoorUnit",
+        "managementPointCategory": "secondary",
+        "softwareVersion": { "value": "IN-2.7", "settable": false },
+        "modelInfo": { "value": "DEMO-IN-25", "settable": false },
+        "name": { "value": "Indoor unit", "maxLength": 32, "settable": false },
+        "serialNumber": { "value": "IDU0000000001", "settable": false }
+      },
+      {
+        "managementPointType": "climateControl",
+        "embeddedId": "climateControl",
+        "managementPointCategory": "primary",
+        "managementPointSubType": "mainZone",
+        "name": { "value": "Wohnzimmer", "maxLength": 32, "settable": false },
+        "operationMode": {
+          "settable": true,
+          "value": "auto",
+          "values": ["heating", "cooling", "auto", "dry", "fanOnly"]
+        },
+        "onOffMode": { "settable": true, "value": "on", "values": ["off", "on"] },
+        "temperatureControl": {
+          "ref": "#temperatureControl",
+          "settable": true,
+          "value": {
+            "operationModes": {
+              "cooling": {
+                "setpoints": {
+                  "roomTemperature": {
+                    "value": 24,
+                    "minValue": 18,
+                    "maxValue": 32,
+                    "stepValue": 0.5,
+                    "settable": true
+                  }
+                }
+              },
+              "heating": {
+                "setpoints": {
+                  "roomTemperature": {
+                    "value": 21.5,
+                    "minValue": 10,
+                    "maxValue": 30,
+                    "stepValue": 0.5,
+                    "settable": true
+                  }
+                }
+              },
+              "auto": {
+                "setpoints": {
+                  "roomTemperature": {
+                    "value": 23,
+                    "minValue": 18,
+                    "maxValue": 30,
+                    "stepValue": 0.5,
+                    "settable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fanControl": {
+          "ref": "#fanControl",
+          "settable": true,
+          "value": {
+            "operationModes": {
+              "heating": {
+                "fanSpeed": {
+                  "currentMode": {
+                    "settable": true,
+                    "value": "auto",
+                    "values": ["quiet", "auto", "fixed"]
+                  },
+                  "modes": {
+                    "fixed": {
+                      "value": 2,
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "stepValue": 1,
+                      "settable": true
+                    }
+                  }
+                },
+                "fanDirection": {
+                  "vertical": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  },
+                  "horizontal": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  }
+                }
+              },
+              "cooling": {
+                "fanSpeed": {
+                  "currentMode": {
+                    "settable": true,
+                    "value": "auto",
+                    "values": ["quiet", "auto", "fixed"]
+                  },
+                  "modes": {
+                    "fixed": {
+                      "value": 2,
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "stepValue": 1,
+                      "settable": true
+                    }
+                  }
+                },
+                "fanDirection": {
+                  "vertical": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  },
+                  "horizontal": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  }
+                }
+              },
+              "auto": {
+                "fanSpeed": {
+                  "currentMode": {
+                    "settable": true,
+                    "value": "auto",
+                    "values": ["quiet", "auto", "fixed"]
+                  },
+                  "modes": {
+                    "fixed": {
+                      "value": 3,
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "stepValue": 1,
+                      "settable": true
+                    }
+                  }
+                },
+                "fanDirection": {
+                  "vertical": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  },
+                  "horizontal": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "swing",
+                      "values": ["stop", "swing"]
+                    }
+                  }
+                }
+              },
+              "fanOnly": {
+                "fanSpeed": {
+                  "currentMode": {
+                    "settable": true,
+                    "value": "auto",
+                    "values": ["quiet", "auto", "fixed"]
+                  },
+                  "modes": {
+                    "fixed": {
+                      "value": 2,
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "stepValue": 1,
+                      "settable": true
+                    }
+                  }
+                },
+                "fanDirection": {
+                  "vertical": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  },
+                  "horizontal": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  }
+                }
+              },
+              "dry": {
+                "fanSpeed": {
+                  "currentMode": { "settable": true, "value": "auto", "values": ["auto"] }
+                },
+                "fanDirection": {
+                  "vertical": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "swing",
+                      "values": ["stop", "swing"]
+                    }
+                  },
+                  "horizontal": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sensoryData": {
+          "ref": "#sensoryData",
+          "value": {
+            "roomHumidity": {
+              "value": 41,
+              "minValue": 0,
+              "maxValue": 100,
+              "stepValue": 1,
+              "unit": "%",
+              "settable": false
+            },
+            "roomTemperature": {
+              "value": 20.5,
+              "minValue": -20,
+              "maxValue": 60,
+              "stepValue": 0.5,
+              "unit": "°C",
+              "settable": false
+            },
+            "outdoorTemperature": {
+              "value": 3.5,
+              "minValue": -30,
+              "maxValue": 60,
+              "stepValue": 0.5,
+              "unit": "°C",
+              "settable": false
+            }
+          },
+          "settable": false
+        },
+        "powerfulMode": { "settable": true, "value": "off", "values": ["off", "on"] },
+        "isPowerfulModeActive": { "value": false, "settable": false },
+        "isHolidayModeActive": { "value": false, "settable": false },
+        "isInErrorState": { "value": false, "settable": false },
+        "errorCode": { "value": "00", "settable": false },
+        "holidayMode": {
+          "ref": "#holidayMode",
+          "settable": true,
+          "value": { "enabled": false }
+        },
+        "consumptionData": {
+          "ref": "#consumptionData",
+          "value": {
+            "electrical": {
+              "unit": "kWh",
+              "heating": {
+                "d": [0, 0, 1, 2, 1, 0, 0, 0, 1, 2, 2, 1, 0, 1, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0],
+                "w": [9, 8, 11, 10, 7, 12, 9, 8, 10, 7, null, null, null, null],
+                "m": [
+                  142, 128, 97, 41, 8, 0, 0, 0, 6, 44, 103, 136, 151, 72, 0, 0, 0, 0, 0, 0, 0,
+                  0, 0, 0
+                ]
+              },
+              "cooling": {
+                "d": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                "w": [0, 0.1, 0, 0, 0, 0.2, 0, 0.1, 0, 0, null, null, null, null],
+                "m": [
+                  0, 0, 0, 0, 1.5, 8.4, 15.3, 12.6, 4, 0.2, 0, 0, 0, 0.3, 0, 0, 0, 0, 0, 0, 0,
+                  0, 0, 0
+                ]
+              }
+            }
+          },
+          "settable": false
+        },
+        "schedule": {
+          "ref": "#schedule",
+          "settable": true,
+          "value": {
+            "currentMode": { "settable": true, "value": "any", "values": ["any"] },
+            "modes": {
+              "any": {
+                "enabled": { "settable": true, "value": false },
+                "currentSchedule": { "settable": true, "value": "0", "values": ["0"] },
+                "meta": {
+                  "value": {
+                    "maxSchedules": 2,
+                    "maxActionsPerActionPeriod": 4,
+                    "minIntervalBetweenActions": "00:20:00"
+                  },
+                  "settable": false
+                },
+                "0": {
+                  "actions": {
+                    "saturday": {
+                      "08:00:00": {
+                        "operationMode": "heating",
+                        "roomTemperature": 22,
+                        "fanSpeed": { "currentMode": "auto" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "managementPointType": "gateway",
+        "embeddedId": "gateway",
+        "managementPointCategory": "secondary",
+        "modelInfo": { "value": "DEMO-GW-1", "settable": false },
+        "macAddress": { "value": "02:00:5e:00:00:31", "settable": false },
+        "ipAddress": { "value": "192.0.2.31", "settable": false },
+        "firmwareVersion": { "value": "1.9.4", "settable": false },
+        "isFirmwareUpdateSupported": { "value": true, "settable": false },
+        "name": { "value": "Gateway", "maxLength": 32, "settable": false },
+        "serialNumber": { "value": "GW0000000001", "settable": false }
+      }
+    ]
+  },
+  {
+    "id": "00000000-0000-4000-8000-00000000a006",
+    "_id": "00000000-0000-4000-8000-00000000a006",
+    "embeddedId": 2,
+    "type": "demo-split-type",
+    "deviceModel": "demo-split",
+    "timestamp": "2026-02-15T11:58:00Z",
+    "isCloudConnectionUp": { "value": true, "settable": false },
+    "managementPoints": [
+      {
+        "managementPointType": "outdoorUnit",
+        "embeddedId": "outdoorUnit",
+        "managementPointCategory": "secondary",
+        "name": { "value": "Outdoor unit", "maxLength": 32, "settable": false },
+        "softwareVersion": { "value": "OUT-1.4", "settable": false },
+        "modelInfo": { "value": "DEMO-OUT-50", "settable": false },
+        "serialNumber": { "value": "ODU0000000001", "settable": false }
+      },
+      {
+        "managementPointType": "indoorUnit",
+        "embeddedId": "indoorUnit",
+        "managementPointCategory": "secondary",
+        "softwareVersion": { "value": "IN-2.7", "settable": false },
+        "modelInfo": { "value": "DEMO-IN-25", "settable": false },
+        "name": { "value": "Indoor unit", "maxLength": 32, "settable": false },
+        "serialNumber": { "value": "IDU0000000002", "settable": false }
+      },
+      {
+        "managementPointType": "climateControl",
+        "embeddedId": "climateControl",
+        "managementPointCategory": "primary",
+        "managementPointSubType": "mainZone",
+        "name": { "value": "Küche", "maxLength": 32, "settable": false },
+        "operationMode": {
+          "settable": true,
+          "value": "cooling",
+          "values": ["heating", "cooling", "auto", "dry", "fanOnly"]
+        },
+        "onOffMode": { "settable": true, "value": "on", "values": ["off", "on"] },
+        "temperatureControl": {
+          "ref": "#temperatureControl",
+          "settable": true,
+          "value": {
+            "operationModes": {
+              "cooling": {
+                "setpoints": {
+                  "roomTemperature": {
+                    "value": 26,
+                    "minValue": 18,
+                    "maxValue": 32,
+                    "stepValue": 0.5,
+                    "settable": true
+                  }
+                }
+              },
+              "heating": {
+                "setpoints": {
+                  "roomTemperature": {
+                    "value": 19,
+                    "minValue": 10,
+                    "maxValue": 30,
+                    "stepValue": 0.5,
+                    "settable": true
+                  }
+                }
+              },
+              "auto": {
+                "setpoints": {
+                  "roomTemperature": {
+                    "value": 21,
+                    "minValue": 18,
+                    "maxValue": 30,
+                    "stepValue": 0.5,
+                    "settable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "fanControl": {
+          "ref": "#fanControl",
+          "settable": true,
+          "value": {
+            "operationModes": {
+              "heating": {
+                "fanSpeed": {
+                  "currentMode": {
+                    "settable": true,
+                    "value": "auto",
+                    "values": ["quiet", "auto", "fixed"]
+                  },
+                  "modes": {
+                    "fixed": {
+                      "value": 2,
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "stepValue": 1,
+                      "settable": true
+                    }
+                  }
+                },
+                "fanDirection": {
+                  "vertical": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  },
+                  "horizontal": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  }
+                }
+              },
+              "cooling": {
+                "fanSpeed": {
+                  "currentMode": {
+                    "settable": true,
+                    "value": "quiet",
+                    "values": ["quiet", "auto", "fixed"]
+                  },
+                  "modes": {
+                    "fixed": {
+                      "value": 1,
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "stepValue": 1,
+                      "settable": true
+                    }
+                  }
+                },
+                "fanDirection": {
+                  "vertical": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "swing",
+                      "values": ["stop", "swing"]
+                    }
+                  },
+                  "horizontal": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "swing",
+                      "values": ["stop", "swing"]
+                    }
+                  }
+                }
+              },
+              "auto": {
+                "fanSpeed": {
+                  "currentMode": {
+                    "settable": true,
+                    "value": "auto",
+                    "values": ["quiet", "auto", "fixed"]
+                  },
+                  "modes": {
+                    "fixed": {
+                      "value": 2,
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "stepValue": 1,
+                      "settable": true
+                    }
+                  }
+                },
+                "fanDirection": {
+                  "vertical": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  },
+                  "horizontal": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  }
+                }
+              },
+              "fanOnly": {
+                "fanSpeed": {
+                  "currentMode": {
+                    "settable": true,
+                    "value": "auto",
+                    "values": ["quiet", "auto", "fixed"]
+                  },
+                  "modes": {
+                    "fixed": {
+                      "value": 2,
+                      "minValue": 1,
+                      "maxValue": 5,
+                      "stepValue": 1,
+                      "settable": true
+                    }
+                  }
+                },
+                "fanDirection": {
+                  "vertical": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  },
+                  "horizontal": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  }
+                }
+              },
+              "dry": {
+                "fanSpeed": {
+                  "currentMode": { "settable": true, "value": "auto", "values": ["auto"] }
+                },
+                "fanDirection": {
+                  "vertical": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "swing",
+                      "values": ["stop", "swing"]
+                    }
+                  },
+                  "horizontal": {
+                    "currentMode": {
+                      "settable": true,
+                      "value": "stop",
+                      "values": ["stop", "swing"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sensoryData": {
+          "ref": "#sensoryData",
+          "value": {
+            "roomHumidity": {
+              "value": 52,
+              "minValue": 0,
+              "maxValue": 100,
+              "stepValue": 1,
+              "unit": "%",
+              "settable": false
+            },
+            "roomTemperature": {
+              "value": 23,
+              "minValue": -20,
+              "maxValue": 60,
+              "stepValue": 0.5,
+              "unit": "°C",
+              "settable": false
+            },
+            "outdoorTemperature": {
+              "value": 3.5,
+              "minValue": -30,
+              "maxValue": 60,
+              "stepValue": 0.5,
+              "unit": "°C",
+              "settable": false
+            }
+          },
+          "settable": false
+        },
+        "powerfulMode": { "settable": true, "value": "off", "values": ["off", "on"] },
+        "isPowerfulModeActive": { "value": false, "settable": false },
+        "isHolidayModeActive": { "value": false, "settable": false },
+        "isInErrorState": { "value": false, "settable": false },
+        "errorCode": { "value": "00", "settable": false },
+        "holidayMode": {
+          "ref": "#holidayMode",
+          "settable": true,
+          "value": { "enabled": false }
+        },
+        "consumptionData": {
+          "ref": "#consumptionData",
+          "value": {
+            "electrical": {
+              "unit": "kWh",
+              "heating": {
+                "d": [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                "w": [2, 1, 2, 3, 2, 1, 2, 1, 2, 1, null, null, null, null],
+                "m": [
+                  33, 30, 21, 9, 1, 0, 0, 0, 1, 8, 20, 31, 35, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+                ]
+              },
+              "cooling": {
+                "d": [
+                  0, 0, 0, 0, 0.1, 0.2, 0.2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.3, 0.2, 0, 0, 0, 0,
+                  0, 0
+                ],
+                "w": [0.5, 0.5, 0.4, 0.6, 0, 0.3, 0.2, 0.4, 0.1, 0.5, null, null, null, null],
+                "m": [
+                  0, 0, 0, 0.4, 2.2, 6.1, 9.9, 10.4, 2.7, 0, 0, 0, 0.8, 2.1, 0, 0, 0, 0, 0, 0,
+                  0, 0, 0, 0
+                ]
+              }
+            }
+          },
+          "settable": false
+        },
+        "schedule": {
+          "ref": "#schedule",
+          "settable": true,
+          "value": {
+            "currentMode": { "settable": true, "value": "any", "values": ["any"] },
+            "modes": {
+              "any": {
+                "enabled": { "settable": true, "value": false },
+                "currentSchedule": { "settable": true, "value": "0", "values": ["0"] },
+                "meta": {
+                  "value": {
+                    "maxSchedules": 2,
+                    "maxActionsPerActionPeriod": 4,
+                    "minIntervalBetweenActions": "00:20:00"
+                  },
+                  "settable": false
+                },
+                "0": {
+                  "actions": {
+                    "monday": {
+                      "17:45:00": {
+                        "operationMode": "cooling",
+                        "roomTemperature": 25,
+                        "fanSpeed": {
+                          "currentMode": "fixed",
+                          "modes": { "fixed": 3 }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "managementPointType": "gateway",
+        "embeddedId": "gateway",
+        "managementPointCategory": "secondary",
+        "modelInfo": { "value": "DEMO-GW-1", "settable": false },
+        "macAddress": { "value": "02:00:5e:00:00:32", "settable": false },
+        "ipAddress": { "value": "192.0.2.32", "settable": false },
+        "firmwareVersion": { "value": "1.9.4", "settable": false },
+        "isFirmwareUpdateSupported": { "value": true, "settable": false },
+        "name": { "value": "Gateway", "maxLength": 32, "settable": false },
+        "serialNumber": { "value": "GW0000000002", "settable": false }
+      }
+    ]
+  }
+]

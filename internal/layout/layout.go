@@ -28,8 +28,9 @@
 //	<name>/info, <name>/maintenance/…                        instance topics
 //
 // The function sits at the second level instead of the old `/state` and
-// `/set` suffixes, so every item is three levels below it and one wildcard
-// filter, `<name>/set/+/+/+`, covers every command this bridge advertises.
+// `/set` suffixes, so every command item is three levels below it and one
+// wildcard filter, `<name>/set/+/+/+`, covers every command this bridge
+// advertises.
 //
 // [Legacy] is the 0.13 layout, kept for exactly two readers: the start-up
 // sweep that clears what an older release left retained, which must match the

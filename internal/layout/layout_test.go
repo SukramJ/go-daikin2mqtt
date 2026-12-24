@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	dev = "809d41d9-4d42-45fa-af6a-84b512143672"
+	dev = "00000000-0000-4000-8000-00000000a007"
 	emb = "climateControl"
 )
 

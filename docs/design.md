@@ -290,7 +290,7 @@ so they must be filtered out (see OS/heartbeat filtering above).
 
 ## Testing
 
-Pure layers are table-tested against the real captured Faikin payload
+Pure layers are table-tested against a Faikin state payload
 (`internal/faikin`), the translation/routing (`backend_test.go`), the local read
 path (`local_test.go`), the group/dependency engine (`outdoor_test.go`), the
 config parser including the string/env device-map form (`config_test.go`), and

@@ -578,7 +578,7 @@ func TestTheClaimSetIsPopulatedByTheDocumentsThatWentOut(t *testing.T) {
 // TestARuntimeWithoutTheLegacyFormIsABootPanic pins the composition root.
 //
 // publisher.Config.LegacyEntityTopics REPLACES the library's default rather
-// than extending it, and the default reproduces 0 of this bridge's 264 retained
+// than extending it, and the default reproduces none of this bridge's retained
 // config topics. Omitting it therefore publishes every document into a live
 // conflict and shows no entities, with nothing in any log to say why.
 //

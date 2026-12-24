@@ -1,25 +1,25 @@
 {
-  "scenario": "air-to-air-dx4.en",
+  "scenario": "split-bedroom.en",
   "documents": [
     {
-      "topic": "homeassistant/device/daikin_809d41d9-4d42-45fa-af6a-84b512143672/config",
+      "topic": "homeassistant/device/daikin_00000000-0000-4000-8000-00000000a002/config",
       "superseded": [
-        "homeassistant/binary_sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_error_state/config",
-        "homeassistant/binary_sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_holiday_mode/config",
-        "homeassistant/button/daikin_809d41d9-4d42-45fa-af6a-84b512143672_refresh/config",
-        "homeassistant/climate/daikin_809d41d9-4d42-45fa-af6a-84b512143672_climate/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_daily/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_monthly/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_weekly/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_error_code/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_gateway_ip_address/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_daily/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_monthly/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_weekly/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_outdoor_temperature/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_room_humidity/config",
-        "homeassistant/sensor/daikin_809d41d9-4d42-45fa-af6a-84b512143672_room_temperature/config",
-        "homeassistant/switch/daikin_809d41d9-4d42-45fa-af6a-84b512143672_powerful_mode/config"
+        "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a002_error_state/config",
+        "homeassistant/binary_sensor/daikin_00000000-0000-4000-8000-00000000a002_holiday_mode/config",
+        "homeassistant/button/daikin_00000000-0000-4000-8000-00000000a002_refresh/config",
+        "homeassistant/climate/daikin_00000000-0000-4000-8000-00000000a002_climate/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_daily/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_monthly/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_weekly/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_error_code/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_gateway_ip_address/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_heating_energy_daily/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_heating_energy_monthly/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_heating_energy_weekly/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_outdoor_temperature/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_room_humidity/config",
+        "homeassistant/sensor/daikin_00000000-0000-4000-8000-00000000a002_room_temperature/config",
+        "homeassistant/switch/daikin_00000000-0000-4000-8000-00000000a002_powerful_mode/config"
       ],
       "document": {
         "components": {
@@ -34,17 +34,17 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
             "current_temperature_template": "{{ value_json.val }}",
-            "current_temperature_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_temperature",
-            "default_entity_id": "climate.my_mock_a2a_hp_thermostat",
-            "fan_mode_command_topic": "daikin/set/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/fan_mode",
+            "current_temperature_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/room_temperature",
+            "default_entity_id": "climate.schlafzimmer_thermostat",
+            "fan_mode_command_topic": "daikin/set/00000000-0000-4000-8000-00000000a002/climateControl/fan_mode",
             "fan_mode_state_template": "{{ value_json.val }}",
-            "fan_mode_state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/fan_mode",
+            "fan_mode_state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/fan_mode",
             "fan_modes": [
               "quiet",
               "auto",
@@ -55,12 +55,12 @@
               "5"
             ],
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/climate/attributes",
-            "max_temp": 30,
-            "min_temp": 18,
-            "mode_command_topic": "daikin/set/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/hvac_mode",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/climate/attributes",
+            "max_temp": 29,
+            "min_temp": 17,
+            "mode_command_topic": "daikin/set/00000000-0000-4000-8000-00000000a002/climateControl/hvac_mode",
             "mode_state_template": "{{ value_json.val }}",
-            "mode_state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/hvac_mode",
+            "mode_state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/hvac_mode",
             "modes": [
               "off",
               "heat",
@@ -71,31 +71,31 @@
             ],
             "name": "Thermostat",
             "platform": "climate",
-            "preset_mode_command_topic": "daikin/set/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/preset_mode",
-            "preset_mode_state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/preset_mode",
+            "preset_mode_command_topic": "daikin/set/00000000-0000-4000-8000-00000000a002/climateControl/preset_mode",
+            "preset_mode_state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/preset_mode",
             "preset_mode_value_template": "{{ value_json.val }}",
             "preset_modes": [
               "boost"
             ],
-            "swing_horizontal_mode_command_topic": "daikin/set/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/swing_h_mode",
+            "swing_horizontal_mode_command_topic": "daikin/set/00000000-0000-4000-8000-00000000a002/climateControl/swing_h_mode",
             "swing_horizontal_mode_state_template": "{{ value_json.val }}",
-            "swing_horizontal_mode_state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/swing_h_mode",
+            "swing_horizontal_mode_state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/swing_h_mode",
             "swing_horizontal_modes": [
               "stop",
               "swing"
             ],
-            "swing_mode_command_topic": "daikin/set/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/swing_mode",
+            "swing_mode_command_topic": "daikin/set/00000000-0000-4000-8000-00000000a002/climateControl/swing_mode",
             "swing_mode_state_template": "{{ value_json.val }}",
-            "swing_mode_state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/swing_mode",
+            "swing_mode_state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/swing_mode",
             "swing_modes": [
               "stop",
               "swing"
             ],
             "temp_step": 0.5,
-            "temperature_command_topic": "daikin/set/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/temperature_setpoint",
+            "temperature_command_topic": "daikin/set/00000000-0000-4000-8000-00000000a002/climateControl/temperature_setpoint",
             "temperature_state_template": "{{ value_json.val }}",
-            "temperature_state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/temperature_setpoint",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_climate"
+            "temperature_state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/temperature_setpoint",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_climate"
           },
           "cooling_energy_daily": {
             "availability": [
@@ -108,20 +108,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_cooling_energy_daily",
+            "default_entity_id": "sensor.schlafzimmer_cooling_energy_daily",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_daily/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_daily/attributes",
             "name": "Cooling energy today",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_daily",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_daily",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_daily",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_daily",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -136,20 +136,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_cooling_energy_monthly",
+            "default_entity_id": "sensor.schlafzimmer_cooling_energy_monthly",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_monthly/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_monthly/attributes",
             "name": "Cooling energy this month",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_monthly",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_monthly",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_monthly",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_monthly",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -164,20 +164,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_cooling_energy_weekly",
+            "default_entity_id": "sensor.schlafzimmer_cooling_energy_weekly",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_weekly/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_weekly/attributes",
             "name": "Cooling energy this week",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/cooling_energy_weekly",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_cooling_energy_weekly",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/cooling_energy_weekly",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_cooling_energy_weekly",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -192,19 +192,19 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_error_code",
+            "default_entity_id": "sensor.schlafzimmer_error_code",
             "entity_category": "diagnostic",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_code/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/error_code/attributes",
             "name": "Error code",
             "platform": "sensor",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_code",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_error_code",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/error_code",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_error_code",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
           "error_state": {
@@ -218,22 +218,22 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "binary_sensor.my_mock_a2a_hp_error_state",
+            "default_entity_id": "binary_sensor.schlafzimmer_error_state",
             "device_class": "problem",
             "entity_category": "diagnostic",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_state/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/error_state/attributes",
             "name": "Error",
             "payload_off": "false",
             "payload_on": "true",
             "platform": "binary_sensor",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/error_state",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_error_state",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/error_state",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_error_state",
             "value_template": "{{ value_json.val | lower }}"
           },
           "gateway_ip_address": {
@@ -247,19 +247,19 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_gateway_ip_address",
+            "default_entity_id": "sensor.schlafzimmer_gateway_ip_address",
             "entity_category": "diagnostic",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/gateway/gateway_ip_address/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/gateway/gateway_ip_address/attributes",
             "name": "Gateway IP address",
             "platform": "sensor",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/gateway/gateway_ip_address",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_gateway_ip_address",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/gateway/gateway_ip_address",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_gateway_ip_address",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
           "heating_energy_daily": {
@@ -273,20 +273,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_heating_energy_daily",
+            "default_entity_id": "sensor.schlafzimmer_heating_energy_daily",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_daily/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_daily/attributes",
             "name": "Heating energy today",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_daily",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_daily",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_daily",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_heating_energy_daily",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -301,20 +301,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_heating_energy_monthly",
+            "default_entity_id": "sensor.schlafzimmer_heating_energy_monthly",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_monthly/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_monthly/attributes",
             "name": "Heating energy this month",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_monthly",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_monthly",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_monthly",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_heating_energy_monthly",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -329,20 +329,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_heating_energy_weekly",
+            "default_entity_id": "sensor.schlafzimmer_heating_energy_weekly",
             "device_class": "energy",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_weekly/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_weekly/attributes",
             "name": "Heating energy this week",
             "platform": "sensor",
             "state_class": "total_increasing",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/heating_energy_weekly",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_heating_energy_weekly",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/heating_energy_weekly",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_heating_energy_weekly",
             "unit_of_measurement": "kWh",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -357,21 +357,21 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "binary_sensor.my_mock_a2a_hp_holiday_mode",
+            "default_entity_id": "binary_sensor.schlafzimmer_holiday_mode",
             "entity_category": "diagnostic",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/holiday_mode/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/holiday_mode/attributes",
             "name": "Holiday mode",
             "payload_off": "false",
             "payload_on": "true",
             "platform": "binary_sensor",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/holiday_mode",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_holiday_mode",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/holiday_mode",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_holiday_mode",
             "value_template": "{{ value_json.val | lower }}"
           },
           "outdoor_temperature": {
@@ -385,20 +385,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_outdoor_temperature",
+            "default_entity_id": "sensor.schlafzimmer_outdoor_temperature",
             "device_class": "temperature",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_temperature/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/outdoor_temperature/attributes",
             "name": "Outdoor temperature",
             "platform": "sensor",
             "state_class": "measurement",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/outdoor_temperature",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_outdoor_temperature",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/outdoor_temperature",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_outdoor_temperature",
             "unit_of_measurement": "°C",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -413,21 +413,21 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "command_topic": "daikin/set/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/powerful_mode",
-            "default_entity_id": "switch.my_mock_a2a_hp_powerful_mode",
+            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a002/climateControl/powerful_mode",
+            "default_entity_id": "switch.schlafzimmer_powerful_mode",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/powerful_mode/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/powerful_mode/attributes",
             "name": "Powerful mode",
             "payload_off": "false",
             "payload_on": "true",
             "platform": "switch",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/powerful_mode",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_powerful_mode",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/powerful_mode",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_powerful_mode",
             "value_template": "{{ value_json.val | lower }}"
           },
           "refresh": {
@@ -441,20 +441,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "command_topic": "daikin/set/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/refresh",
-            "default_entity_id": "button.my_mock_a2a_hp_refresh",
+            "command_topic": "daikin/set/00000000-0000-4000-8000-00000000a002/climateControl/refresh",
+            "default_entity_id": "button.schlafzimmer_refresh",
             "icon": "mdi:cloud-refresh",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/refresh/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/refresh/attributes",
             "name": "Refresh from cloud",
             "payload_press": "PRESS",
             "platform": "button",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_refresh"
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_refresh"
           },
           "room_humidity": {
             "availability": [
@@ -467,20 +467,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_room_humidity",
+            "default_entity_id": "sensor.schlafzimmer_room_humidity",
             "device_class": "humidity",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_humidity/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/room_humidity/attributes",
             "name": "Room humidity",
             "platform": "sensor",
             "state_class": "measurement",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_humidity",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_room_humidity",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/room_humidity",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_room_humidity",
             "unit_of_measurement": "%",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           },
@@ -495,20 +495,20 @@
               {
                 "payload_available": "true",
                 "payload_not_available": "false",
-                "topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/online",
+                "topic": "daikin/status/00000000-0000-4000-8000-00000000a002/online",
                 "value_template": "{{ value_json.val | lower }}"
               }
             ],
             "availability_mode": "all",
-            "default_entity_id": "sensor.my_mock_a2a_hp_room_temperature",
+            "default_entity_id": "sensor.schlafzimmer_room_temperature",
             "device_class": "temperature",
             "json_attributes_template": "{{ value_json.val | tojson }}",
-            "json_attributes_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_temperature/attributes",
+            "json_attributes_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/room_temperature/attributes",
             "name": "Room temperature",
             "platform": "sensor",
             "state_class": "measurement",
-            "state_topic": "daikin/status/809d41d9-4d42-45fa-af6a-84b512143672/climateControl/room_temperature",
-            "unique_id": "daikin_809d41d9-4d42-45fa-af6a-84b512143672_room_temperature",
+            "state_topic": "daikin/status/00000000-0000-4000-8000-00000000a002/climateControl/room_temperature",
+            "unique_id": "daikin_00000000-0000-4000-8000-00000000a002_room_temperature",
             "unit_of_measurement": "°C",
             "value_template": "{% if value_json is defined and value_json.val is defined and value_json.val is not none and value_json.val != '' %}{{ value_json.val }}{% else %}None{% endif %}"
           }
@@ -516,13 +516,13 @@
         "device": {
           "configuration_url": "https://onecta.daikineurope.com",
           "identifiers": [
-            "daikin_809d41d9-4d42-45fa-af6a-84b512143672"
+            "daikin_00000000-0000-4000-8000-00000000a002"
           ],
           "manufacturer": "Daikin",
-          "model": "FTXTA30C2V1BW",
-          "model_id": "dx4",
-          "name": "my mock A2A HP",
-          "sw_version": "2100AA00"
+          "model": "DEMO-IN-25",
+          "model_id": "demo-split",
+          "name": "Schlafzimmer",
+          "sw_version": "IN-2.7"
         },
         "origin": {
           "name": "go-daikin2mqtt",

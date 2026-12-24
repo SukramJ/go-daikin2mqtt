@@ -476,7 +476,7 @@ func clientPublishSize(mc *mqtt.TCPClient) func(topic string, payload []byte, qo
 // broker connection. It is read from the config, not from a constant: before
 // MQTT_CLIENT_ID existed every installation presented the same string, and a
 // broker MUST disconnect an existing session when a second client presents the
-// identifier it holds (MQTT 3.1.1 §3.1.3.2 / 5.0 §3.1.4), so two daemons on one
+// identifier it holds (MQTT 3.1.1 §3.1.4 / 5.0 §3.1.4), so two daemons on one
 // broker took each other down in a loop with nothing in either log saying why.
 func mainClientID(cfg *config.Config) string { return cfg.MQTTClientID }
 
@@ -537,7 +537,8 @@ func loadConfig(configPath string, logger *slog.Logger) (*config.Config, error) 
 	// No config file (explicit or located): build the config from environment
 	// variables and defaults alone. The Home Assistant add-on supplies every
 	// setting via DAIKIN_* env and ships no file, so a missing file must not be
-	// fatal — Validate still enforces the required values (CLIENT_ID, etc.).
+	// fatal — Validate still enforces the required values, such as
+	// MQTT_SERVER.
 	if path == "" {
 		cfg, err := config.Load(strings.NewReader(""), env)
 		if err != nil {

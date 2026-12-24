@@ -191,7 +191,7 @@ func renderHamqtt(t *testing.T, in hamqttInputs) []hass.HamqttConfig {
 // hang off. A change to any of them strands a registered entity.
 var identityKeys = []string{"unique_id", "default_entity_id", "device"}
 
-// TestHamqttKeepsThePinnedConfigIdentities renders every one of the 264 pinned
+// TestHamqttKeepsThePinnedConfigIdentities renders every one of the pinned
 // per-entity configs across the twelve scenarios through go-hamqtt and requires
 // the same config topic and the same identity keys as the golden FILES — while
 // every topic the entity names has moved to the mqtt-smarthome layout.
@@ -381,7 +381,7 @@ func TestHamqttRenderPathPublishesNothing(t *testing.T) {
 // rather than extending it — so saying nothing keeps the five-segment default,
 // which retracts nothing here.
 //
-// All three forms the library ships are transcribed against all 264 pinned
+// All three forms the library ships are transcribed against all pinned
 // topics, so the test cannot pass vacuously: one must reproduce every topic and
 // the other two must reproduce none.
 func TestHamqttLegacyTopicForm(t *testing.T) {

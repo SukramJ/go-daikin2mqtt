@@ -286,7 +286,7 @@ func newHamqttContext(lay hamqttLayout, lang string) hamqttContext {
 // [sanitize] is the third of this bridge's normalisers and the one most easily
 // missed, because it is not a slug: it PRESERVES case and keeps "-", which is
 // what leaves the ONECTA UUID's four hyphens standing in
-// "daikin_809d41d9-4d42-45fa-af6a-84b512143672_room_temperature".
+// "daikin_00000000-0000-4000-8000-00000000a007_room_temperature".
 func (c hamqttContext) UniqueID(_ *model.Device, e model.Entity) string {
 	re, ok := e.(*renderEntity)
 	if !ok {
@@ -862,7 +862,7 @@ func Layout(stateRoot string) hatopic.SmartHomeLayout {
 //
 // Stated because the field REPLACES the library's default rather than extending
 // it: an unstated list is the five-segment publisher.LegacyTopicWithNodeID,
-// which reproduces 0 of this bridge's 264 config topics and would therefore
+// which reproduces none of this bridge's config topics and would therefore
 // retract nothing — leaving every per-entity config retained under the bundle
 // and Home Assistant refusing the document with a single WARNING line.
 // publisher.Runtime.LegacyForms() makes the choice assertable

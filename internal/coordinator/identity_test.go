@@ -33,11 +33,11 @@ type identityComponent struct {
 // changed", proved against the release before it.
 //
 // testdata/identity/v0.13.0.json is the identity projection of the twelve
-// device-bundle goldens as v0.13.0 pinned them — extracted once from that
-// release's testdata/bundle and never regenerated, because the point is that it
-// is the OTHER side of the migration. This renders every scenario through the
-// production path today, projects it the same way and requires equality: the
-// same discovery topics, the same device identifiers and parents, the same
+// device-bundle goldens as v0.13.0 renders them: written by that release's own
+// TestDeviceBundleGolden over the same fixtures, never by the code of today,
+// because the point is that it is the OTHER side of the migration. This renders
+// every scenario through the production path today, projects it the same way and
+// requires equality: the same discovery topics, the same device identifiers and parents, the same
 // component keys, platforms, unique_ids and entity-id seeds.
 //
 // Home Assistant re-points an existing entity to the new topics because its

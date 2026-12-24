@@ -617,7 +617,7 @@ func (d *Discovery) ConfigFilter() string { return d.baseTopic + "/+/+/config" }
 // climate builder and the schedule switch builder — because the form is a
 // contract with the installed base rather than a local formatting choice, and
 // because [LegacyConfigTopicForm] has to name something that is true of all
-// three. Verified over all 264 config topics of the twelve pinned scenarios by
+// three. Verified over all config topics of the twelve pinned scenarios by
 // TestConfigTopicForm.
 func (d *Discovery) ConfigTopic(platform, uid string) string {
 	return d.baseTopic + "/" + platform + "/" + uid + "/config"
@@ -630,7 +630,7 @@ func (d *Discovery) ConfigTopic(platform, uid string) string {
 // It is publisher.LegacyTopicByUniqueID — the FOUR-segment form
 // "<prefix>/<platform>/<unique_id>/config" — and not the five-segment
 // publisher.LegacyTopicWithNodeID that a consumer gets by saying nothing. All
-// 264 config topics across the twelve pinned scenarios have exactly four
+// config topics across the twelve pinned scenarios have exactly four
 // levels, with the third byte-equal to the payload's own unique_id and no
 // node-id level anywhere (TestConfigTopicForm).
 //

@@ -45,8 +45,8 @@ import (
 // this daemon owns:
 //
 //   - The legacy FORM. publisher.Config.LegacyEntityTopics replaces the
-//     library's default rather than extending it, and the default reproduces 0
-//     of this bridge's 264 config topics. It is stated once, in RuntimeConfig,
+//     library's default rather than extending it, and the default reproduces
+//     none of this bridge's config topics. It is stated once, in RuntimeConfig,
 //     and a runtime built any other way is a boot panic (see newBundleRuntime's
 //     check in New).
 //   - The runtime's AGE. Its memo of what it has superseded is a statement
@@ -294,9 +294,8 @@ func withheldKeys(ct *discovery.Containment) []string {
 // nothing. The guard can therefore only ever prevent a publish that would
 // genuinely have failed.
 //
-// Measured for this bridge: 31 documents across the twelve pinned scenarios,
-// the largest 13 951 bytes of payload on a 71-byte topic — see
-// TestBundleDocumentsFitCommonBrokerLimits.
+// TestBundleDocumentsFitCommonBrokerLimits measures this bridge's documents: the
+// largest of the pinned scenarios makes a packet of about 25 KB.
 func (c *Coordinator) bundleFits(b hass.Bundle) bool {
 	if c.deps.BrokerMaxPacketSize == nil {
 		return true

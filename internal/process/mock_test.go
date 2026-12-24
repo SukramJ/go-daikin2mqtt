@@ -12,9 +12,9 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/model"
 )
 
-// resolveMock loads the real repo catalog and a mock fixture, returning the
+// resolveFile loads the real repo catalog and a fixture, returning the
 // resolved points indexed by topic.
-func resolveMock(t *testing.T, fixture string) map[string]Point {
+func resolveFile(t *testing.T, fixture string) map[string]Point {
 	t.Helper()
 	cat, err := catalog.LoadFile("../../characteristics.yaml")
 	if err != nil {
@@ -36,11 +36,11 @@ func resolveMock(t *testing.T, fixture string) map[string]Point {
 	return byTopic
 }
 
-// TestResolveAlthermaMock verifies the catalog covers an Altherma air-to-water
-// unit (domestic hot water + leaving-water control) using the official mock
-// API example response.
-func TestResolveAlthermaMock(t *testing.T) {
-	pts := resolveMock(t, "testdata/altherma-air-to-water-wlan.json")
+// TestResolveAlthermaFixture verifies the catalog covers an Altherma air-to-water
+// unit (domestic hot water + leaving-water control) using the device
+// document of a made-up one.
+func TestResolveAlthermaFixture(t *testing.T) {
+	pts := resolveFile(t, "testdata/heatpump-tank.json")
 	if len(pts) == 0 {
 		t.Fatal("no points resolved from altherma fixture")
 	}
@@ -67,10 +67,10 @@ func TestResolveAlthermaMock(t *testing.T) {
 	}
 }
 
-// TestResolveAirToAirMock verifies the air-to-air (room temperature) path
+// TestResolveAirToAirFixture verifies the air-to-air (room temperature) path
 // against the mock example.
-func TestResolveAirToAirMock(t *testing.T) {
-	pts := resolveMock(t, "testdata/air-to-air-dx4.json")
+func TestResolveAirToAirFixture(t *testing.T) {
+	pts := resolveFile(t, "testdata/split-bedroom.json")
 	for _, topic := range []string{"power", "operation_mode", "room_temperature", "temperature_setpoint"} {
 		if _, ok := pts[topic]; !ok {
 			t.Errorf("air-to-air: expected topic %q to resolve", topic)
@@ -78,10 +78,10 @@ func TestResolveAirToAirMock(t *testing.T) {
 	}
 }
 
-// TestResolveEnergyMock verifies consumptionData is summed into energy
+// TestResolveEnergyFixture verifies consumptionData is summed into energy
 // sensors with kWh units.
-func TestResolveEnergyMock(t *testing.T) {
-	pts := resolveMock(t, "testdata/air-to-air-dx4.json")
+func TestResolveEnergyFixture(t *testing.T) {
+	pts := resolveFile(t, "testdata/split-bedroom.json")
 	for _, topic := range []string{"cooling_energy_daily", "cooling_energy_weekly", "heating_energy_daily"} {
 		p, ok := pts[topic]
 		if !ok {
@@ -100,9 +100,9 @@ func TestResolveEnergyMock(t *testing.T) {
 	}
 }
 
-// TestResolveAirPurifierMock verifies the air purifier select.
-func TestResolveAirPurifierMock(t *testing.T) {
-	pts := resolveMock(t, "testdata/airpurifier.json")
+// TestResolveAirPurifierFixture verifies the air purifier select.
+func TestResolveAirPurifierFixture(t *testing.T) {
+	pts := resolveFile(t, "testdata/purifier-study.json")
 	p, ok := pts["air_purification_mode"]
 	if !ok {
 		t.Fatal("air_purification_mode missing")
@@ -112,11 +112,11 @@ func TestResolveAirPurifierMock(t *testing.T) {
 	}
 }
 
-// TestResolveHydroInfoMock verifies the Altherma-specific leaving-water control
+// TestResolveHydroInfoFixture verifies the Altherma-specific leaving-water control
 // resolves. (Hydro unit model and software version are carried in the HA device
 // info, not as point sensors.)
-func TestResolveHydroInfoMock(t *testing.T) {
-	pts := resolveMock(t, "testdata/altherma-air-to-water-wlan.json")
+func TestResolveHydroInfoFixture(t *testing.T) {
+	pts := resolveFile(t, "testdata/heatpump-tank.json")
 	if _, ok := pts["leaving_water_setpoint"]; !ok {
 		t.Error("leaving_water_setpoint missing for altherma")
 	}

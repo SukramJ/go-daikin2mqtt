@@ -16,15 +16,15 @@ const (
 	DefaultRedirectURI       = "http://localhost:8080/callback"
 	DefaultOAuthCallbackBind = "127.0.0.1:8080"
 
-	// DefaultRefreshDayInterval / DefaultRefreshNightInterval are slow on
-	// purpose: the ONECTA cloud API is rate limited per minute and per day.
-	DefaultRefreshDayInterval   = 600  // 10 min
-	DefaultRefreshNightInterval = 1800 // 30 min
+	// The polling plan fits into the 200 calls a day ONECTA allows. The window
+	// from 7 to 22 is 15 hours, at six polls an hour 90 calls; the remaining 9
+	// hours at two an hour are 18. That makes 108 polls a day and leaves 92
+	// calls for commands, refreshes by hand and retries. Polling every ten
+	// minutes around the clock would take 144.
 	DefaultDayStartHour         = 7
 	DefaultDayEndHour           = 22
-	// DefaultScanIgnore skips GETs for a short window after a PATCH because
-	// the cloud may return the old values right after a write.
-	DefaultScanIgnore = 30
+	DefaultRefreshNightInterval = 30 * 60 // seconds
+	DefaultRefreshDayInterval   = 10 * 60 // seconds
 
 	DefaultMQTTPort = 1883
 	// DefaultMQTTTLSPort is the IANA-registered MQTT-over-TLS port, the
@@ -47,10 +47,18 @@ const (
 	DefaultLanguage = "en"
 
 	// DefaultLocalFaikinPort / DefaultLocalFaikinPrefix match the revk Faikin
-	// firmware defaults: plain MQTT on 1883 and the "Faikout" app prefix on the
-	// command topics.
+	// firmware defaults: plain MQTT on 1883 and the app name "Faikout". The
+	// prefix is deprecated and ignored, see [Config.LocalFaikinPrefix].
 	DefaultLocalFaikinPort   = 1883
 	DefaultLocalFaikinPrefix = "Faikout"
+
+	// DefaultScanIgnore is the pause between a write and the next poll, in
+	// seconds. The daemon remembers the mode and power it wrote, because the
+	// address of a setpoint contains the mode. A poll that overtakes the change
+	// in the cloud would replace both by the old ones, and nothing corrects that
+	// before the next poll, ten minutes or more later. Half a minute is shorter
+	// than either polling interval, so a write costs one poll at most.
+	DefaultScanIgnore = 30
 
 	// DefaultScheduleCatchup is one scheduling slot: a restart inside the slot
 	// that just started still establishes its state, while anything older is
@@ -78,17 +86,17 @@ func applyDefaults(c *Config) {
 	if c.OAuthCallbackBind == "" {
 		c.OAuthCallbackBind = DefaultOAuthCallbackBind
 	}
-	if c.RefreshDayInterval == 0 {
-		c.RefreshDayInterval = DefaultRefreshDayInterval
-	}
-	if c.RefreshNightInterval == 0 {
-		c.RefreshNightInterval = DefaultRefreshNightInterval
-	}
 	// DayStartHour/DayEndHour: 0 is a legitimate hour, so only default when
 	// both are zero (i.e. the field was omitted entirely).
 	if c.DayStartHour == 0 && c.DayEndHour == 0 {
 		c.DayStartHour = DefaultDayStartHour
 		c.DayEndHour = DefaultDayEndHour
+	}
+	if c.RefreshNightInterval == 0 {
+		c.RefreshNightInterval = DefaultRefreshNightInterval
+	}
+	if c.RefreshDayInterval == 0 {
+		c.RefreshDayInterval = DefaultRefreshDayInterval
 	}
 	if c.ScanIgnore == 0 {
 		c.ScanIgnore = DefaultScanIgnore

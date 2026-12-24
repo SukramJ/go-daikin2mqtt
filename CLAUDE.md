@@ -273,8 +273,8 @@ Load config → load catalog → build `auth.TokenSource` → `client.Client` �
 3. **Rate-limit accounting** — parses `X-RateLimit-*` headers; HTTP 429 → `ErrRateLimited`
    and is **not** a circuit-breaker fault.
 4. **Retry + circuit breaker** — GETs retry 3× with exponential backoff + jitter on net/5xx;
-   a breaker opens after repeated 5xx. 401/429/auth errors never trip the breaker. A 401
-   triggers one token refresh + retry.
+   a breaker opens after repeated network errors and 5xx, on GETs and PATCHes.
+   401/429/auth errors never trip the breaker. A 401 triggers one token refresh + retry.
 
 ### Auth (`internal/daikin/auth/`)
 OAuth2 Authorization-Code + **PKCE**. `callback.go` runs a temporary HTTP server for the

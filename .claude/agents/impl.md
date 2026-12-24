@@ -31,7 +31,8 @@ Stop and return immediately when the work would require any of:
 - a new dependency, or any `go.mod` change
 - a change under `internal/daikin/auth/` or to the token store
 - a change to the topic layout or a discovery payload
-- a version bump (the carriers in `Makefile`, `addon/config.yaml`, `changelog.md`)
+- a version bump (carriers: `internal/version/version.go`, `addon/config.yaml`,
+  `changelog.md` and `addon/CHANGELOG.md`)
 - a decision that reads like it deserves an ADR or a `CLAUDE.md` rule
 - the acceptance command still failing after two honest attempts
 

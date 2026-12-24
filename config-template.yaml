@@ -20,12 +20,14 @@ OAUTH_CALLBACK_BIND: "127.0.0.1:8080"
 # ($XDG_CONFIG_HOME/daikin2mqtt/token-store.json).
 TOKEN_STORE_PATH: ""
 
-# --- Polling / rate limiting (the ONECTA API is rate limited) ---
-REFRESH_DAY_INTERVAL: 600     # seconds, during day hours
-REFRESH_NIGHT_INTERVAL: 1800  # seconds, during night hours
-DAY_START_HOUR: 7             # local hour the day window starts (inclusive)
-DAY_END_HOUR: 22              # local hour the day window ends (exclusive)
-SCAN_IGNORE: 30               # seconds to skip GETs after a PATCH (stale data)
+# --- Polling ---
+# ONECTA allows 200 calls a day. These values poll 90 times by day and 18 times
+# by night, 108 in all; the rest is left for commands.
+DAY_START_HOUR: 7             # local hour the day begins
+DAY_END_HOUR: 22              # local hour the night begins
+REFRESH_NIGHT_INTERVAL: 1800  # seconds between two polls at night
+REFRESH_DAY_INTERVAL: 600     # seconds between two polls by day
+SCAN_IGNORE: 30               # seconds without a poll after a command
 
 # --- MQTT ---
 MQTT_SERVER: localhost
@@ -96,7 +98,7 @@ LOCAL_FAIKIN_PREFIX: Faikout
 # Map each ONECTA device ID to its Faikin host name. Only mapped devices are
 # driven locally; unmapped devices stay cloud-only even in local mode.
 LOCAL_DEVICE_MAP: {}
-#  cfcbab3e-7e55-42b4-9af7-21bb1feb2bbd: "Klima GA"
+#  00000000-0000-4000-8000-00000000b001: "Klima GA"
 
 # --- Multi-split outdoor-unit constraints (all default on) ---
 # These govern settings ONECTA exposes per indoor unit but that are physically

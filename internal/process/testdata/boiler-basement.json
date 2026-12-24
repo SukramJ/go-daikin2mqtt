@@ -1,0 +1,202 @@
+[
+  {
+    "id": "00000000-0000-4000-8000-00000000a005",
+    "_id": "00000000-0000-4000-8000-00000000a005",
+    "embeddedId": "5",
+    "type": "demo-boiler-type",
+    "deviceModel": "demo-boiler",
+    "timestamp": "2026-02-15T11:58:00Z",
+    "isCloudConnectionUp": { "value": true, "settable": false },
+    "managementPoints": [
+      {
+        "managementPointType": "gateway",
+        "embeddedId": "0",
+        "managementPointCategory": "secondary",
+        "name": { "value": "Gateway", "maxLength": 32, "settable": false },
+        "ipAddress": { "value": "192.0.2.61", "settable": false },
+        "macAddress": { "value": "02:00:5e:00:00:61", "settable": false },
+        "firmwareVersion": { "value": "0.8.2", "settable": false },
+        "modelInfo": { "value": "DEMO-GW-3", "settable": false },
+        "errorCode": { "value": "", "settable": false },
+        "isInErrorState": { "value": false, "settable": false },
+        "isFirmwareUpdateSupported": { "value": false, "settable": false }
+      },
+      {
+        "managementPointType": "climateControl",
+        "embeddedId": "1",
+        "managementPointCategory": "primary",
+        "managementPointSubType": "mainZone",
+        "name": { "value": "Heizung Keller", "maxLength": 32, "settable": false },
+        "operationMode": {
+          "settable": true,
+          "value": "heatingDay",
+          "values": ["heatingNight", "heatingDay"]
+        },
+        "onOffMode": { "settable": true, "value": "on", "values": ["off", "on"] },
+        "controlMode": {
+          "value": "roomTemperature",
+          "settable": false,
+          "values": ["roomTemperature"]
+        },
+        "temperatureControl": {
+          "ref": "#temperatureControl",
+          "settable": true,
+          "value": {
+            "operationModes": {
+              "heatingDay": {
+                "setpoints": {
+                  "roomTemperature": {
+                    "value": 20.5,
+                    "minValue": 8,
+                    "maxValue": 28,
+                    "stepValue": 0.5,
+                    "settable": true
+                  }
+                }
+              },
+              "heatingNight": {
+                "setpoints": {
+                  "roomTemperature": {
+                    "value": 16,
+                    "minValue": 8,
+                    "maxValue": 28,
+                    "stepValue": 0.5,
+                    "settable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sensoryData": {
+          "ref": "#sensoryData",
+          "value": {
+            "roomTemperature": { "value": 19, "settable": false },
+            "outdoorTemperature": { "value": 4.5, "settable": false }
+          },
+          "settable": false
+        },
+        "holidayMode": {
+          "ref": "#holidayMode",
+          "settable": true,
+          "value": { "enabled": false, "startDate": "2026-10-05", "endDate": "2026-10-12" }
+        },
+        "schedule": {
+          "ref": "#schedule",
+          "settable": true,
+          "value": {
+            "currentMode": { "settable": true, "value": "heating", "values": ["heating"] },
+            "modes": {
+              "heating": {
+                "enabled": { "settable": true, "value": true },
+                "currentSchedule": { "settable": true, "value": "1", "values": ["1", "2"] },
+                "schedules": {
+                  "1": {
+                    "actions": {
+                      "workdays": {
+                        "06:00:00": { "operationMode": "heatingDay" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "errorCode": { "value": "", "settable": false },
+        "isInErrorState": { "value": false, "settable": false },
+        "isInWarningState": { "value": false, "settable": false },
+        "isHolidayModeActive": { "value": false, "settable": false }
+      },
+      {
+        "managementPointType": "domesticHotWaterTank",
+        "embeddedId": "2",
+        "managementPointCategory": "primary",
+        "name": { "value": "Tank", "maxLength": 32, "settable": false },
+        "operationMode": {
+          "settable": true,
+          "value": "standby",
+          "values": ["standby", "heating"]
+        },
+        "onOffMode": { "settable": true, "value": "on", "values": ["off", "on"] },
+        "sensoryData": {
+          "ref": "#sensoryData",
+          "value": {
+            "tankTemperature": { "value": 52, "settable": false }
+          },
+          "settable": false
+        },
+        "temperatureControl": {
+          "ref": "#temperatureControl",
+          "settable": true,
+          "value": {
+            "operationModes": {
+              "standby": {
+                "setpoints": {}
+              },
+              "heating": {
+                "setpoints": {
+                  "domesticHotWaterTemperature": {
+                    "value": 54,
+                    "minValue": 40,
+                    "maxValue": 65,
+                    "stepValue": 1,
+                    "settable": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "schedule": {
+          "ref": "#schedule",
+          "settable": true,
+          "value": {
+            "currentMode": { "settable": true, "value": "heating", "values": ["heating"] },
+            "modes": {
+              "heating": {
+                "enabled": { "settable": true, "value": true },
+                "currentSchedule": { "settable": true, "value": "1", "values": ["1", "2"] },
+                "schedules": {
+                  "1": {
+                    "actions": {
+                      "workdays": {
+                        "06:00:00": { "operationMode": "heatingDay" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "errorCode": { "value": "", "settable": false },
+        "isInWarningState": { "value": false, "settable": false },
+        "isInErrorState": { "value": false, "settable": false },
+        "isHolidayModeActive": { "value": false, "settable": false }
+      },
+      {
+        "managementPointType": "outdoorUnit",
+        "embeddedId": "4",
+        "managementPointCategory": "secondary",
+        "name": { "value": "Outdoor unit", "maxLength": 32, "settable": false },
+        "softwareVersion": { "value": "OUT-0.6", "settable": false }
+      },
+      {
+        "managementPointType": "userInterface",
+        "embeddedId": "5",
+        "managementPointCategory": "secondary",
+        "name": { "value": "Panel", "maxLength": 32, "settable": false },
+        "softwareVersion": { "value": "UI-2.2", "settable": false }
+      },
+      {
+        "managementPointType": "indoorUnitHydro",
+        "embeddedId": "3",
+        "managementPointCategory": "secondary",
+        "name": { "value": "Boiler", "maxLength": 32, "settable": false },
+        "modelInfo": { "value": "DEMO-GAS-24", "settable": false },
+        "softwareVersion": { "value": "GAS-1.1", "settable": false }
+      }
+    ]
+  }
+]

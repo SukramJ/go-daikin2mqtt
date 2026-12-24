@@ -226,7 +226,7 @@ func TestAttemptsReportRules(t *testing.T) {
 // identifier of the device.
 func TestReportsKeepSecrets(t *testing.T) {
 	const secret, access, refresh, password = "client-secret-abcdef", "eyJhbGciOi.access.token", "refresh-token-xyz123", "mqtt-pass-123"
-	const devID, serial, mac = "6f3c1c2e-1111-2222-3333-444455556666", "E000123456", "a4:cf:12:34:56:78"
+	const devID, serial, mac = "6f3c1c2e-1111-2222-3333-444455556666", "E000123456", "02:00:5e:00:00:78"
 	st, logger := memReports(t, secret, access, refresh, password)
 	a := &Attempts{Store: st, FailAfter: 1}
 	done := a.Attempt(Attempt{Subject: devID, Model: "dx23", Step: StepFaikinState, Identifiers: []string{devID, serial, mac, "living-room"}})

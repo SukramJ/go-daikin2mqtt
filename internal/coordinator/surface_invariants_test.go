@@ -405,7 +405,7 @@ func TestAvailabilityIsConnectedAndDeviceOnline(t *testing.T) {
 // TestPublishQoSAndRetain pins the delivery guarantee of every single publish.
 //
 // go-hamqtt's publisher.QoS zero value means UNSET and resolves to QoS 1. This
-// bridge passes mqtt.QoS0 at all fifteen call sites, so the migration must
+// bridge publishes at mqtt.QoS0 throughout, so the migration must
 // spell it publisher.QoSAtMostOnce (0x80) or silently upgrade the whole surface.
 func TestPublishQoSAndRetain(t *testing.T) {
 	t.Parallel()
@@ -430,17 +430,17 @@ func TestPublishQoSAndRetain(t *testing.T) {
 func TestDeviceBlocksArePinned(t *testing.T) {
 	t.Parallel()
 	want := map[string]string{
-		"air-to-air-dx4.en": `["daikin_809d41d9-4d42-45fa-af6a-84b512143672"]`,
-		"multisplit.en": `["daikin_11112222-3333-4444-5555-666677778888"],` +
-			`["daikin_809d41d9-4d42-45fa-af6a-84b512143672"],` +
+		"split-bedroom.en": `["daikin_00000000-0000-4000-8000-00000000a002"]`,
+		"multisplit.en": `["daikin_00000000-0000-4000-8000-00000000a006"],` +
+			`["daikin_00000000-0000-4000-8000-00000000a007"],` +
 			`["daikin_gateway_GW0000000001"],["daikin_gateway_GW0000000002"],` +
 			`["daikin_outdoor_ODU0000000001"]`,
-		"multisplit.scheduler.en": `["daikin_11112222-3333-4444-5555-666677778888"],` +
-			`["daikin_809d41d9-4d42-45fa-af6a-84b512143672"],` +
+		"multisplit.scheduler.en": `["daikin_00000000-0000-4000-8000-00000000a006"],` +
+			`["daikin_00000000-0000-4000-8000-00000000a007"],` +
 			`["daikin_gateway_GW0000000001"],["daikin_gateway_GW0000000002"],` +
 			`["daikin_outdoor_ODU0000000001"],["daikin_scheduler"]`,
-		"altherma-air-to-water-wlan.en": `["daikin_63731cd9-3240-476c-9d2b-7c41dc94d82c"],` +
-			`["daikin_gateway_ABCDEF0123456789"]`,
+		"heatpump-tank.en": `["daikin_00000000-0000-4000-8000-00000000a004"],` +
+			`["daikin_gateway_GW0000000003"]`,
 	}
 	for scenario, wantIDs := range want {
 		var seen []string
@@ -482,10 +482,10 @@ func TestIdentityIsLanguageIndependent(t *testing.T) {
 	t.Parallel()
 	localizedSeeds := 0
 	for _, pair := range [][2]string{
-		{"air-to-air-dx4.en", "air-to-air-dx4.de"},
-		{"altherma-air-to-water-wlan.en", "altherma-air-to-water-wlan.de"},
-		{"d2cnd-gas-boiler.en", "d2cnd-gas-boiler.de"},
-		{"airpurifier.en", "airpurifier.de"},
+		{"split-bedroom.en", "split-bedroom.de"},
+		{"heatpump-tank.en", "heatpump-tank.de"},
+		{"boiler-basement.en", "boiler-basement.de"},
+		{"purifier-study.en", "purifier-study.de"},
 		{"multisplit.en", "multisplit.de"},
 	} {
 		en, de := configsOf(surfaceOf(t, pair[0])), configsOf(surfaceOf(t, pair[1]))
@@ -548,10 +548,9 @@ func TestIdentityIsLanguageIndependent(t *testing.T) {
 
 // --- slug agreement --------------------------------------------------------
 
-// librarySlug is a verbatim transcription of go-hamqtt v0.32.0's topic.Slug
-// (topic/topic.go), kept here so the divergence can be counted without taking
-// the dependency one phase early. It is unreachable from any production path
-// and is deleted when the bridge actually adopts the library.
+// librarySlug is a transcription of go-hamqtt v0.32.0's topic.Slug
+// (topic/topic.go), kept here so the divergence is counted against a fixed
+// text. No production path reaches it.
 var libraryTransliterations = strings.NewReplacer(
 	"ä", "ae", "ö", "oe", "ü", "ue",
 	"Ä", "ae", "Ö", "oe", "Ü", "ue",
@@ -617,7 +616,7 @@ func bridgeSlug(s string) string {
 // TestSlugAgreementOverTheRealCatalogue counts, rather than assumes, how far
 // this bridge's slugify and go-hamqtt's topic.Slug disagree.
 //
-// Two populations: the 55 catalog topics (pure ASCII snake_case) and the device
+// Two populations: the catalog topics (pure ASCII snake_case) and the device
 // names, which are operator- and cloud-supplied and are where every divergence
 // lives. The expected divergence rows are Go literals — a change to either
 // function moves them and fails here.
@@ -708,7 +707,7 @@ func TestTwoDefaultInstancesCollideOnEveryString(t *testing.T) {
 
 // TestSurfaceCensus holds the measured entity counts as Go literals, so a
 // silent change in what the bridge publishes is visible without reading a
-// 2 500-line golden.
+// golden.
 //
 // 0.14.1 lowered two message counts: the poll no longer clears the retained
 // state of the discovery-only points another plane owns (22 clears of the
@@ -720,18 +719,18 @@ func TestSurfaceCensus(t *testing.T) {
 		entities, messages int
 		platforms          string
 	}{
-		"airpurifier.en":                {8, 28, "binary_sensor=2 select=1 sensor=4 switch=1"},
-		"airpurifier.de":                {8, 28, "binary_sensor=2 select=1 sensor=4 switch=1"},
-		"air-to-air-dx4.en":             {16, 60, "binary_sensor=2 button=1 climate=1 sensor=11 switch=1"},
-		"air-to-air-dx4.de":             {16, 60, "binary_sensor=2 button=1 climate=1 sensor=11 switch=1"},
-		"altherma-air-to-water-wlan.en": {20, 70, "binary_sensor=2 button=1 climate=1 number=2 sensor=11 switch=3"},
-		"altherma-air-to-water-wlan.de": {20, 70, "binary_sensor=2 button=1 climate=1 number=2 sensor=11 switch=3"},
-		"d2cnd-gas-boiler.en":           {13, 48, "binary_sensor=5 button=1 climate=1 sensor=5 switch=1"},
-		"d2cnd-gas-boiler.de":           {13, 48, "binary_sensor=5 button=1 climate=1 sensor=5 switch=1"},
-		"multisplit.en":                 {30, 116, "binary_sensor=4 button=1 climate=2 sensor=21 switch=2"},
-		"multisplit.de":                 {30, 116, "binary_sensor=4 button=1 climate=2 sensor=21 switch=2"},
-		"multisplit.local.en":           {54, 206, "binary_sensor=4 button=3 climate=2 number=1 sensor=38 switch=6"},
-		"multisplit.scheduler.en":       {38, 142, "binary_sensor=4 button=1 climate=2 sensor=27 switch=4"},
+		"purifier-study.en":       {8, 28, "binary_sensor=2 select=1 sensor=4 switch=1"},
+		"purifier-study.de":       {8, 28, "binary_sensor=2 select=1 sensor=4 switch=1"},
+		"split-bedroom.en":        {16, 60, "binary_sensor=2 button=1 climate=1 sensor=11 switch=1"},
+		"split-bedroom.de":        {16, 60, "binary_sensor=2 button=1 climate=1 sensor=11 switch=1"},
+		"heatpump-tank.en":        {20, 70, "binary_sensor=2 button=1 climate=1 number=2 sensor=11 switch=3"},
+		"heatpump-tank.de":        {20, 70, "binary_sensor=2 button=1 climate=1 number=2 sensor=11 switch=3"},
+		"boiler-basement.en":      {13, 48, "binary_sensor=5 button=1 climate=1 sensor=5 switch=1"},
+		"boiler-basement.de":      {13, 48, "binary_sensor=5 button=1 climate=1 sensor=5 switch=1"},
+		"multisplit.en":           {30, 116, "binary_sensor=4 button=1 climate=2 sensor=21 switch=2"},
+		"multisplit.de":           {30, 116, "binary_sensor=4 button=1 climate=2 sensor=21 switch=2"},
+		"multisplit.local.en":     {54, 206, "binary_sensor=4 button=3 climate=2 number=1 sensor=38 switch=6"},
+		"multisplit.scheduler.en": {38, 142, "binary_sensor=4 button=1 climate=2 sensor=27 switch=4"},
 	}
 	for _, sc := range surfaceScenarios() {
 		msgs := buildSurface(t, sc)

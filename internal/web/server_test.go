@@ -785,7 +785,7 @@ func TestDeviceViewMarksSchedulable(t *testing.T) {
         {"embeddedId":"climateControl","managementPointType":"climateControl",
          "name":{"value":"Wohnzimmer"}},
         {"embeddedId":"outdoorUnit","managementPointType":"outdoorUnit",
-         "serialNumber":{"value":"0J723746"}}]},
+         "serialNumber":{"value":"ODU0000000009"}}]},
       {"id":"dev-hub","managementPoints":[
         {"embeddedId":"gateway","managementPointType":"gateway",
          "softwareVersion":{"value":"1.2.3"}}]}
