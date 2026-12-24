@@ -1,5 +1,6 @@
 #!/usr/bin/with-contenv bashio
 # SPDX-License-Identifier: MIT
+# Copyright (C) 2026 The go-daikin2mqtt Authors.
 # Home Assistant add-on entrypoint for go-daikin2mqtt.
 #
 # Reads the user's add-on options (/data/options.json) via bashio, maps them

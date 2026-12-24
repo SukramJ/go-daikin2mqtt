@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package process resolves parsed ONECTA devices against the curated
 // catalog into a flat list of publishable [Point]s. It handles the nested

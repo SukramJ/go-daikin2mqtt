@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 //
 // Diagnostic UI logic for go-daikin2mqtt. Plain vanilla JS (no framework,
 // no build step). All fetch/asset URLs are relative so the page works both

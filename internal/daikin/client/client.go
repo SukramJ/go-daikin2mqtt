@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package client implements the ONECTA Cloud HTTP transport used to read
 // gateway devices and patch their characteristics. It encapsulates the

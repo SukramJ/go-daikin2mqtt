@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package hass builds and publishes Home Assistant MQTT discovery configs
 // for the resolved Daikin data points, so entities appear automatically.

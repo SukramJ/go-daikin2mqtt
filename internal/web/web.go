@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package web serves the optional web UI for go-daikin2mqtt and hosts the
 // OAuth2 authorization callback.

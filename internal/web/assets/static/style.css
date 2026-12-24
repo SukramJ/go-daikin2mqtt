@@ -1,6 +1,6 @@
 /*
-  SPDX-License-Identifier: MIT
-  Copyright (C) 2026 SukramJ
+/* SPDX-License-Identifier: MIT */
+/* Copyright (C) 2026 The go-daikin2mqtt Authors. */
   Styling for the embedded daikin2mqtt diagnostic UI. Home-Assistant-flavoured
   cards + status grid, dark by default with a light theme via
   [data-theme="light"]. Plain CSS, no framework.

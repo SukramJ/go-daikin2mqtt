@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package faikin decodes the local MQTT interface exposed by Faikin / Faikout
 // ESP32 modules (revk/ESP32-Faikout) that replace the Daikin Wi-Fi adapter and

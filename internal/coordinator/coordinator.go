@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package coordinator orchestrates the Daikin → MQTT data flow: it polls the
 // cloud on an adaptive (day/night) interval, resolves devices against the

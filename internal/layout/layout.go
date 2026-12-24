@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package layout composes every MQTT topic this bridge publishes to or
 // subscribes to, so the string exists in exactly one place.

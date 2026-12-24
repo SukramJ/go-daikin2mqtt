@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: MIT
+# Copyright (C) 2026 The go-daikin2mqtt Authors.
 # Multi-stage build for go-daikin2mqtt.
 #
 # CGO is disabled so the resulting binary is statically linked against

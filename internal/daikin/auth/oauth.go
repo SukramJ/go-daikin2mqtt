@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package auth implements the OAuth2 Authorization Code flow (with PKCE)
 // against the Daikin ONECTA identity provider, plus refresh-token

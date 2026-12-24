@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Copyright (C) 2026 SukramJ
+// Copyright (C) 2026 The go-daikin2mqtt Authors.
 
 // Package model parses the JSON returned by the Daikin ONECTA
 // "gateway-devices" endpoint into a typed representation.
