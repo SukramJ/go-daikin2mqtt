@@ -118,7 +118,7 @@ func TestLocalOnlyPointsSynthesizeFaikinRestart(t *testing.T) {
 	if !found {
 		t.Fatal("localOnlyPoints did not synthesize faikin_restart for the mapped device")
 	}
-	if c.dataSource("dev1", FaikinRestartTopic) != "local" {
+	if c.dataSource("dev1", "climateControl", FaikinRestartTopic) != "local" {
 		t.Error("faikin_restart data_source should be local for a mapped device")
 	}
 }

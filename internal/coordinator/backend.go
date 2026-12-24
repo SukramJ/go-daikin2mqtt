@@ -15,8 +15,8 @@ import (
 )
 
 // setCharacteristic applies one setting change to a management point, choosing
-// the control backend per device: the local Faikin interface when local mode is
-// enabled and the device is mapped to a Faikin host AND the characteristic is
+// the control backend per point: the local Faikin interface when a Faikin module
+// serves the point (see [Coordinator.localServes]) AND the characteristic is
 // locally controllable, otherwise the ONECTA cloud (PATCH). Characteristics
 // Faikin does not model (e.g. mode-scoped fan direction the local firmware
 // expresses differently) fall through to the cloud, so local mode degrades
@@ -32,7 +32,7 @@ func (c *Coordinator) setCharacteristic(ctx context.Context, deviceID, embeddedI
 // applySet routes one setting change to the local Faikin command topic or the
 // ONECTA cloud (see setCharacteristic).
 func (c *Coordinator) applySet(ctx context.Context, deviceID, embeddedID, characteristic string, value any, path string) error {
-	if host, ok := c.localHost(deviceID); ok {
+	if host, ok := c.localHost(deviceID); ok && c.localServes(deviceID, embeddedID) {
 		if suffix, payload, ok := faikinCommand(characteristic, value); ok {
 			topic := faikin.CommandTopic(host, suffix)
 			if err := c.deps.FaikinMQTT.Publish(ctx, topic, []byte(payload), mqtt.QoS0, false); err != nil {
@@ -55,7 +55,10 @@ func (c *Coordinator) noteWrite(deviceID, embeddedID, characteristic string, val
 	switch characteristic {
 	case "onOffMode":
 		c.mu.Lock()
-		c.powerCache[deviceID] = truthy(value)
+		// The power of the unit, not that of its hot water tank.
+		if emb, ok := c.climateEmbedded[deviceID]; !ok || emb == embeddedID {
+			c.powerCache[deviceID] = truthy(value)
+		}
 		c.mu.Unlock()
 	case "operationMode":
 		if s := toStr(value); s != "" {

@@ -6,6 +6,16 @@ top-level changelog.md. Newest version first.
 
 # Unreleased
 
+- Fixed: schedules of a heat pump or boiler with a hot water tank switched the
+  tank instead of the room heating. Check the schedules of such a device after
+  the update. Its refresh button and schedule sensors move to the room
+  heating's topics; entities and their history stay.
+- Fixed in local mode: outdoor temperatures below zero were shown as 0 °C;
+  automatic and fan-only were shown as "off"; the fan speeds 1 to 5 and quiet
+  were not shown; the compressor frequency stayed at 0 with Faikin firmware
+  from December 2026 on; comfort airflow with horizontal swing was shown as
+  "stop"; switching the hot water tank switched the whole unit.
+- Local mode: demand control can be set from 30 % (was 40 %).
 - Documentation: which readings of a multi-split appear per indoor unit and
   which once per outdoor unit; the cleanup topics of Faikin's own discovery.
 - The heads of the files name the project's authors;

@@ -83,9 +83,17 @@ const (
 //     entity of the device depend on;
 //   - a leaf not in OtherOwnerLeaves — the scheduler's sensors, which its
 //     engine publishes on its own schedule rather than from the poll.
+//
+// Both of the other writers stay on one management point of a device, the one
+// ClimatePoint names. On any other point of the device the cloud poll is the
+// only writer whatever the leaf, so the first and the last limit do not hold
+// there. Earlier releases put these items on the hot water tank of a device
+// that has one, and that is how they go. A device ClimatePoint does not name
+// keeps the limits everywhere.
 type sweepScope struct {
 	Owned, Schedules, Current     map[string]bool
 	CloudServed, OtherOwnerLeaves map[string]bool
+	ClimatePoint                  map[string]string
 }
 
 // staleCandidate reports whether segs (a status topic split below the root:
@@ -94,7 +102,13 @@ func (s sweepScope) staleCandidate(topic string, segs []string) bool {
 	if len(segs) < 4 || !s.Owned[segs[1]] || s.Current[topic] {
 		return false
 	}
-	return s.CloudServed[segs[1]] && segs[2] != "" && !s.OtherOwnerLeaves[segs[3]]
+	if segs[2] == "" {
+		return false
+	}
+	if emb, ok := s.ClimatePoint[segs[1]]; ok && emb != segs[2] {
+		return true
+	}
+	return s.CloudServed[segs[1]] && !s.OtherOwnerLeaves[segs[3]]
 }
 
 // classifyRetained decides one retained topic against scope.
@@ -169,10 +183,14 @@ func (c *Coordinator) sweepLegacyTopics(ctx context.Context, devices []string) {
 		Current:          map[string]bool{},
 		CloudServed:      map[string]bool{},
 		OtherOwnerLeaves: map[string]bool{},
+		ClimatePoint:     map[string]string{},
 	}
 	for id := range owned {
 		if !c.localActiveFor(id) {
 			scope.CloudServed[id] = true
+		}
+		if emb, ok := c.climateEmbeddedID(id); ok {
+			scope.ClimatePoint[id] = emb
 		}
 	}
 	if c.scheduleEngine() != nil {

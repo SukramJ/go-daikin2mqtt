@@ -33,9 +33,9 @@ type State struct {
 
 	Online   bool   `json:"online"`
 	Power    bool   `json:"power"`
-	Mode     string `json:"mode"` // firmware word: cool|heat|heat_cool|dry|fan_only|off
-	Fan      string `json:"fan"`  // firmware word: auto|low|…|high|night|quiet
-	Swing    string `json:"swing"`
+	Mode     string `json:"mode"`  // firmware word: cool|heat|heat_cool|dry|fan_only|off
+	Fan      string `json:"fan"`   // firmware word: auto|low|…|high|night|quiet
+	Swing    string `json:"swing"` // firmware word: off|H|V|H+V|C|H+C|on
 	Quiet    bool   `json:"quiet"` // outdoor silent / low-noise
 	Econo    bool   `json:"econo"`
 	Powerful bool   `json:"powerful"`
@@ -43,16 +43,18 @@ type State struct {
 	Comfort  bool   `json:"comfort"`
 	Preset   string `json:"preset"`
 
-	Target  float64 `json:"target"`  // setpoint °C
-	Temp    float64 `json:"temp"`    // room temperature °C
-	Hum     float64 `json:"hum"`     // relative humidity %
-	Outside float64 `json:"outside"` // outdoor temperature °C
-	Liquid  float64 `json:"liquid"`  // refrigerant liquid-line temperature °C, this unit's own coil (per member, not shared)
-	Demand  int     `json:"demand"`  // demand-control limit %
+	Target float64 `json:"target"` // setpoint °C
+	Temp   float64 `json:"temp"`   // room temperature °C
+	Hum    float64 `json:"hum"`    // relative humidity %
+	// Outside is the outdoor temperature in °C. Nil when the document does not
+	// carry it: the firmware leaves it out until the unit has told it.
+	Outside *float64 `json:"outside"`
+	Liquid  float64  `json:"liquid"` // refrigerant liquid-line temperature °C, this unit's own coil (per member, not shared)
+	Demand  int      `json:"demand"` // demand-control limit %
 
 	// Live telemetry the cloud does not expose (local-only).
 	Consumption int     `json:"consumption"` // current power draw, W
-	Comp        float64 `json:"comp"`        // compressor frequency, Hz (shared outdoor value); newer firmware names the key compfreq
+	Comp        float64 `json:"comp"`        // compressor frequency, Hz (shared outdoor value); key comp or compfreq, see ParseState
 	// FanFreq is this indoor unit's OWN fan (S21 `RL` reports the responding
 	// unit; members differ), published by the firmware as rpm/60 in Hz with
 	// the default ha.fanrpm=0 setting. Consumers convert ×60 back to rpm.
@@ -83,6 +85,9 @@ func (s *State) WebURL() string {
 // ParseState decodes a `state/<host>` payload, tagging it with its host. It
 // also sets [State.HasAC] from the presence of the "power" key so callers can
 // ignore the OS/heartbeat documents Faikin interleaves on the same topic.
+//
+// The compressor frequency is read from either of its keys: `comp` in older
+// firmware, `compfreq` since December 2026.
 func ParseState(host string, payload []byte) (*State, error) {
 	var s State
 	if err := json.Unmarshal(payload, &s); err != nil {
@@ -92,6 +97,11 @@ func ParseState(host string, payload []byte) (*State, error) {
 	var probe map[string]json.RawMessage
 	if json.Unmarshal(payload, &probe) == nil {
 		_, s.HasAC = probe["power"]
+		if raw, ok := probe["compfreq"]; ok {
+			if err := json.Unmarshal(raw, &s.Comp); err != nil {
+				return nil, fmt.Errorf("faikin: parse state %q: compfreq: %w", host, err)
+			}
+		}
 	}
 	return &s, nil
 }
@@ -142,10 +152,15 @@ func (s *State) HAMode() string {
 	return "off"
 }
 
+// faikinToHA has the words of the firmware's state document (heat_cool and
+// fan_only for the automatic and the fan-only mode) and the short forms auto
+// and fan.
 var faikinToHA = map[string]string{
-	"cool": "cool",
-	"heat": "heat",
-	"auto": "heat_cool",
-	"dry":  "dry",
-	"fan":  "fan_only",
+	"cool":      "cool",
+	"heat":      "heat",
+	"heat_cool": "heat_cool",
+	"auto":      "heat_cool",
+	"dry":       "dry",
+	"fan_only":  "fan_only",
+	"fan":       "fan_only",
 }

@@ -161,9 +161,6 @@ var commandTopicKeys = []string{
 // It is EMPTY, and it stays as an empty declaration rather than being deleted,
 // because "there are no dead advertised topics" is the claim worth stating.
 //
-// In local mode the Faikin read path owns fan_mode and publishes it only for a
-// `fan` word faikinFanToCloud maps; the pinned local state uses `"3"`.
-//
 // Anything appearing here again is a builder divergence and fails the test.
 var knownAdvertisedButUnpublished = map[string][]string{}
 
@@ -723,10 +720,10 @@ func TestSurfaceCensus(t *testing.T) {
 		"purifier-study.de":       {8, 28, "binary_sensor=2 select=1 sensor=4 switch=1"},
 		"split-bedroom.en":        {16, 60, "binary_sensor=2 button=1 climate=1 sensor=11 switch=1"},
 		"split-bedroom.de":        {16, 60, "binary_sensor=2 button=1 climate=1 sensor=11 switch=1"},
-		"heatpump-tank.en":        {20, 70, "binary_sensor=2 button=1 climate=1 number=2 sensor=11 switch=3"},
-		"heatpump-tank.de":        {20, 70, "binary_sensor=2 button=1 climate=1 number=2 sensor=11 switch=3"},
-		"boiler-basement.en":      {13, 48, "binary_sensor=5 button=1 climate=1 sensor=5 switch=1"},
-		"boiler-basement.de":      {13, 48, "binary_sensor=5 button=1 climate=1 sensor=5 switch=1"},
+		"heatpump-tank.en":        {20, 69, "binary_sensor=2 button=1 climate=1 number=2 sensor=11 switch=3"},
+		"heatpump-tank.de":        {20, 69, "binary_sensor=2 button=1 climate=1 number=2 sensor=11 switch=3"},
+		"boiler-basement.en":      {13, 47, "binary_sensor=5 button=1 climate=1 sensor=5 switch=1"},
+		"boiler-basement.de":      {13, 47, "binary_sensor=5 button=1 climate=1 sensor=5 switch=1"},
 		"multisplit.en":           {30, 116, "binary_sensor=4 button=1 climate=2 sensor=21 switch=2"},
 		"multisplit.de":           {30, 116, "binary_sensor=4 button=1 climate=2 sensor=21 switch=2"},
 		"multisplit.local.en":     {54, 206, "binary_sensor=4 button=3 climate=2 number=1 sensor=38 switch=6"},

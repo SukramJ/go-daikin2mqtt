@@ -27,7 +27,7 @@ import (
 //     matches its own names but falls back to the first character, so the
 //     single-char codes `A`/`Q`/`1`..`5` work for any unit (3- or 5-speed).
 //   - Swing: the cloud has two axes (vertical `swing_mode`, horizontal
-//     `swing_h_mode`); Faikin has one combined `swing` (off/H/V/H+V/C). A
+//     `swing_h_mode`); Faikin has one combined `swing` (off/H/V/H+V/C/H+C). A
 //     per-axis write is combined with the other axis's current state.
 
 // cloudFanToFaikin maps a canonical cloud fan value to a `command/<host>/fan`
@@ -58,8 +58,9 @@ func cloudFanToFaikin(v string) (string, bool) {
 // The firmware names the speeds in words. By its source (ESP32-Faikout,
 // ESP/main/Faikout.c, fans_5_auto and fans_3_auto) the state document says
 // auto, low, lowMedium, medium, mediumHigh, high or night on a unit with five
-// speeds, and auto, low, medium, high or quiet on one with three. Only auto
-// and quiet of these are mapped here; for any other word nothing is published.
+// speeds, and auto, low, medium, high or quiet on one with three. Its commands
+// name the same steps A, 1..5 and Q, on both kinds of unit: low is 1, medium 3
+// and high 5, and Q is what one calls night and the other quiet.
 //
 // In local mode the Faikin read path OWNS fan_mode: the cloud poll is
 // suppressed for a mapped device (see localFanSwing in publishClimateAux).
@@ -67,6 +68,18 @@ func faikinFanToCloud(v string) (string, bool) {
 	switch v {
 	case "auto", "quiet", "1", "2", "3", "4", "5":
 		return v, true
+	case "low":
+		return "1", true
+	case "lowMedium":
+		return "2", true
+	case "medium":
+		return "3", true
+	case "mediumHigh":
+		return "4", true
+	case "high":
+		return "5", true
+	case "night":
+		return "quiet", true
 	}
 	return "", false
 }
@@ -83,15 +96,22 @@ func faikinSwingAxes(s string) (vertical, horizontal string) {
 		return "swing", "swing"
 	case "C":
 		return "windnice", "stop" // comfort airflow is vertical
+	case "H+C":
+		return "windnice", "swing"
 	default: // "off"
 		return "stop", "stop"
 	}
 }
 
 // faikinSwingCombine builds Faikin's combined `swing` command from the desired
-// vertical+horizontal cloud states.
-func faikinSwingCombine(vertical, horizontal string) string {
+// vertical+horizontal cloud states. knowsHC says that the firmware has a word
+// for comfort airflow with horizontal swing; older firmware reads `H+C` as "no
+// swing, no comfort", so there comfort is sent alone.
+func faikinSwingCombine(vertical, horizontal string, knowsHC bool) string {
 	if vertical == "windnice" {
+		if horizontal == "swing" && knowsHC {
+			return "H+C"
+		}
 		return "C" // comfort airflow
 	}
 	switch v, h := vertical == "swing", horizontal == "swing"; {
@@ -317,7 +337,7 @@ func (c *Coordinator) publishClimateAux(ctx context.Context, devices []model.Dev
 			}
 			// In local mode the Faikin read path owns fan/swing (the cloud poll's
 			// values are stale for a locally-controlled unit), so skip them here.
-			localFanSwing := c.localActiveFor(d.ID)
+			localFanSwing := c.localServes(d.ID, mp.EmbeddedID)
 			// The status items carry the token; discovery maps it onto the
 			// localized option Home Assistant lists.
 			if len(a.fanModes) > 0 && !localFanSwing {
@@ -357,7 +377,7 @@ func (c *Coordinator) handleFanModeWrite(ctx context.Context, req writeReq) {
 	// The token, in any case; a localized label is reversed to it.
 	payload := canonicalAux(strings.TrimSpace(req.payload), fanModeDE)
 	// Local-first: route to Faikin's command/<host>/fan when mapped.
-	if host, ok := c.localHost(req.deviceID); ok {
+	if host, ok := c.localHost(req.deviceID); ok && c.localServes(req.deviceID, req.embeddedID) {
 		if fv, ok := cloudFanToFaikin(payload); ok {
 			if err := c.faikinAux(ctx, host, "fan", fv); err != nil {
 				c.rejectWriteErr("coordinator.local_fan_failed", req, err)
@@ -386,14 +406,16 @@ func (c *Coordinator) handleSwingWrite(ctx context.Context, req writeReq, direct
 	// Local-first: combine this axis with the other axis's current state into
 	// Faikin's single `swing` command. floorheatingairflow has no Faikin
 	// equivalent, so it still goes to the cloud.
-	if host, ok := c.localHost(req.deviceID); ok && daikinVal != "floorheatingairflow" {
-		v, h := faikinSwingAxes(c.currentFaikinSwing(req.deviceID))
+	if host, ok := c.localHost(req.deviceID); ok && c.localServes(req.deviceID, req.embeddedID) &&
+		daikinVal != "floorheatingairflow" {
+		current := c.currentFaikinSwing(req.deviceID)
+		v, h := faikinSwingAxes(current)
 		if direction == "vertical" {
 			v = daikinVal
 		} else {
 			h = daikinVal
 		}
-		if err := c.faikinAux(ctx, host, "swing", faikinSwingCombine(v, h)); err != nil {
+		if err := c.faikinAux(ctx, host, "swing", faikinSwingCombine(v, h, current == "H+C")); err != nil {
 			c.rejectWriteErr("coordinator.local_swing_failed", req, err)
 		}
 		return

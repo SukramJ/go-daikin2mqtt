@@ -297,11 +297,17 @@ func TestCloudFanFaikinMapping(t *testing.T) {
 			t.Errorf("faikinFanToCloud(%q) = %q,%v — the fan dropdown would sit at unknown", v, back, ok)
 		}
 	}
-	// The words are not among the values the entity advertises.
-	for _, v := range []string{"low", "lowMedium", "medium", "mediumHigh", "high", "night"} {
-		if got, ok := faikinFanToCloud(v); ok {
-			t.Errorf("faikinFanToCloud(%q) = %q — not a value the entity advertises", v, got)
+	// The firmware's words, of a unit with five speeds and of one with three,
+	// are the numbers the entity offers.
+	for word, want := range map[string]string{
+		"low": "1", "lowMedium": "2", "medium": "3", "mediumHigh": "4", "high": "5", "night": "quiet",
+	} {
+		if got, ok := faikinFanToCloud(word); !ok || got != want {
+			t.Errorf("faikinFanToCloud(%q) = %q,%v want %q", word, got, ok, want)
 		}
+	}
+	if got, ok := faikinFanToCloud("turbo"); ok {
+		t.Errorf("faikinFanToCloud(turbo) = %q, want no value for a word the firmware does not have", got)
 	}
 }
 
@@ -312,6 +318,7 @@ func TestFaikinSwingMapping(t *testing.T) {
 		{"H", "stop", "swing"},
 		{"H+V", "swing", "swing"},
 		{"C", "windnice", "stop"},
+		{"H+C", "windnice", "swing"},
 	}
 	for _, c := range axes {
 		if v, h := faikinSwingAxes(c.s); v != c.v || h != c.h {
@@ -327,8 +334,30 @@ func TestFaikinSwingMapping(t *testing.T) {
 		{"windnice", "swing", "C"},
 	}
 	for _, c := range comb {
-		if got := faikinSwingCombine(c.v, c.h); got != c.want {
+		if got := faikinSwingCombine(c.v, c.h, false); got != c.want {
 			t.Errorf("faikinSwingCombine(%q,%q) = %q want %q", c.v, c.h, got, c.want)
+		}
+	}
+}
+
+// TestComfortKeepsTheHorizontalSwing holds that a unit that reports comfort
+// with horizontal swing is not told to stop the horizontal swing.
+func TestComfortKeepsTheHorizontalSwing(t *testing.T) {
+	for _, tc := range []struct{ reported, direction, payload, want string }{
+		{"H+C", "vertical", "windnice", "H+C"},
+		{"H+C", "vertical", "stop", "H"},
+		{"H+C", "horizontal", "stop", "C"},
+		// Older firmware does not know "H+C" and would stop every swing.
+		{"H", "vertical", "windnice", "C"},
+	} {
+		module := newStubMQTT()
+		c := localCoordinator(&stubCloud{}, newStubMQTT(), module)
+		c.lastLocal = map[string]*faikin.State{"dev1": {HasAC: true, Swing: tc.reported}}
+		c.handleSwingWrite(context.Background(), writeReq{
+			deviceID: "dev1", embeddedID: "climateControl", payload: tc.payload,
+		}, tc.direction)
+		if msg, _ := module.get("command/Klima SZ/swing"); msg.payload != tc.want {
+			t.Errorf("unit reports %s, %s set to %s: sent %q, want %q", tc.reported, tc.direction, tc.payload, msg.payload, tc.want)
 		}
 	}
 }
