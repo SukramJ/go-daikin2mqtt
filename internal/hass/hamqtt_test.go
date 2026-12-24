@@ -18,10 +18,10 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/process"
 )
 
-// Unit pins for the ADR 0070 phase 8 step 4 rendering path.
+// Unit pins for the library rendering path (hamqtt.go).
 //
-// The byte-equality proof lives in internal/coordinator, against the twelve
-// pinned scenario goldens. What lives here is everything that proof cannot
+// The comparison with the twelve pinned scenario goldens lives in
+// internal/coordinator. What lives here is everything that comparison cannot
 // reach: the places where a mutation changes no published byte, which is
 // exactly where a blind spot hides. Each of these is a thing asserted directly
 // because it could not be made to fail through the goldens.
@@ -39,8 +39,8 @@ func testPoint(topic, platform string) process.Point {
 }
 
 // TestHamqttLayoutMatchesInternalLayout pins the library path's topics against
-// the DAEMON's own builders, builder to builder — the F3 standard — rather
-// than through a golden, which a regeneration would re-bless.
+// the DAEMON's own builders, builder to builder, rather than through a golden,
+// which a regeneration would re-bless.
 func TestHamqttLayoutMatchesInternalLayout(t *testing.T) {
 	d := testDiscovery("en")
 	lay := hamqttLayout{root: d.state}
@@ -78,8 +78,7 @@ func TestHamqttLayoutMatchesInternalLayout(t *testing.T) {
 		t.Errorf("Maintenance = %q, want %q", got, want)
 	}
 	// The schedule pair — one topic composed in two packages from two
-	// constants, which is the shape the phase-8 step-2 corrections found F3
-	// had missed. The library path must agree with both halves.
+	// constants. The library path must agree with both halves.
 	sched := hamqttSlot(layout.SchedulerDeviceID, "werktag", layout.EnabledTopic)
 	if got, want := lay.State(sched), d.ScheduleStateTopic("werktag"); got != want {
 		t.Errorf("schedule state: layout %q, Discovery.ScheduleStateTopic %q", got, want)
@@ -149,7 +148,7 @@ func TestHamqttLayoutIsNotTheLibraryDefault(t *testing.T) {
 		t.Error("topic.Default reproduces this bridge's command topic")
 	}
 	if def.Availability(s) == "" {
-		t.Error("topic.Default renders no per-device availability topic; F8's trap would not exist")
+		t.Error("topic.Default renders no per-device availability topic; the override would not be needed")
 	}
 	// Nor is the library's own SmartHome State usable: it puts the slot's
 	// bucket into the item path.
@@ -161,12 +160,12 @@ func TestHamqttLayoutIsNotTheLibraryDefault(t *testing.T) {
 
 // TestHamqttContextUsesThisBridgesNormalisers proves the three Context
 // overrides are load-bearing rather than a restatement of the library's own
-// defaults — the question decision F4 settled and this step may not reopen.
+// defaults.
 //
 // UniqueID and ObjectID are both caught by the twelve goldens (the fixtures
 // carry "Küche" and "Außengerät", and every device id is a hyphenated UUID).
-// NodeID is NOT: no published topic of this bridge contains a node id, so a
-// mutation there moves no pinned byte. It is asserted here instead.
+// NodeID is NOT: a per-entity config topic contains no node id, so a mutation
+// there moves no byte of theirs. It is asserted here instead.
 func TestHamqttContextUsesThisBridgesNormalisers(t *testing.T) {
 	d := testDiscovery("en")
 	ctx, ok := d.HamqttContext().(hamqttContext)
@@ -174,12 +173,11 @@ func TestHamqttContextUsesThisBridgesNormalisers(t *testing.T) {
 		t.Fatalf("HamqttContext is %T, want hamqttContext", d.HamqttContext())
 	}
 
-	// The entity-id seed. topic.Slug expands "ä" to "ae"; this bridge's
-	// slugify expands it to "a", matching Home Assistant's own slugify, and
+	// The entity-id seed. topic.Slug expands "ä" to "ae"; this bridge's slugify
+	// expands it to "a", matching Home Assistant's own slugify, and
 	// discovery.go says so at the point of definition. Four of the twelve
 	// scenarios carry a German device name, so the goldens catch a swap here
-	// too — asserted anyway, because the divergence class is the whole of
-	// decision F4.
+	// too — asserted anyway, because the published ids depend on it.
 	kitchen := hamqttDevice(device{Identifiers: []string{"daikin_809d41d9-4d42-45fa-af6a-84b512143672"}, Name: "Küche"})
 	sensor := &renderEntity{
 		EntityKey: "room_temperature", EntityPlatform: hacatalog.Platform("sensor"),
@@ -214,9 +212,9 @@ func TestHamqttContextUsesThisBridgesNormalisers(t *testing.T) {
 		t.Errorf("the library's own UniqueID also yields %q; the override would be inert", got)
 	}
 
-	// The node id reaches no retained topic of this bridge — the config topic
-	// is four segments (F5) — so no golden can catch a mutation here. It is
-	// asserted directly, on the same case-bearing probe.
+	// No per-entity golden contains a node id (their config topic is four
+	// segments), so none of them can catch a mutation here. It is asserted
+	// directly, on the same case-bearing probe.
 	const wantNode = "daikin_outdoor_ODU0000000001"
 	if got := ctx.NodeID(outdoor); got != wantNode {
 		t.Errorf("NodeID = %q, want %q", got, wantNode)
@@ -425,14 +423,14 @@ func TestHamqttButtonDeclinesAStateTopic(t *testing.T) {
 	}
 }
 
-// TestHamqttCompositeClimateIsBindingsAndABuilder pins the shape of the one
-// composite entity in the programme.
+// TestHamqttCompositeClimateIsBindingsAndABuilder pins the shape of the
+// composite climate.
 //
 // Five of its seven roles are SYNTHETIC — backed by no catalogue entry and no
-// register — and ADR 0070 §3.5 says that class must need no runtime special
-// case. This asserts it does not: they are ordinary model.Slots on the same
-// device and management point, resolved by the same Layout, and the only thing
-// that knows how Home Assistant spells each role is the entity's own Builder.
+// register — and that class must need no runtime special case. This asserts it
+// does not: they are ordinary model.Slots on the same device and management
+// point, resolved by the same Layout, and the only thing that knows how Home
+// Assistant spells each role is the entity's own Builder.
 func TestHamqttCompositeClimateIsBindingsAndABuilder(t *testing.T) {
 	d := testDiscovery("en")
 	lay := hamqttLayout{root: d.state}
@@ -508,10 +506,8 @@ func TestHamqttCompositeClimateIsBindingsAndABuilder(t *testing.T) {
 	}
 
 	body := renderBody(t, d, e)
-	// The composite reads a SIBLING component's state topic — the open
-	// question the measurement flagged as needing a live Home Assistant.
-	// Nothing in the library objects; the question is Home Assistant's, and
-	// it is recorded rather than answered here.
+	// The composite reads a SIBLING component's state topic. Nothing in the
+	// library objects; what Home Assistant does with it is not checked here.
 	if body["current_temperature_topic"] != d.StateTopic(current) {
 		t.Errorf("current_temperature_topic = %v, want %q", body["current_temperature_topic"], d.StateTopic(current))
 	}
@@ -625,10 +621,9 @@ func TestHamqttScheduleEntityIDIsTheUniqueID(t *testing.T) {
 	}
 }
 
-// TestHamqttOriginIsAbsent pins the third library setting that would have been
-// a silent 264-row diff. RenderComponent attaches an origin block whenever its
-// name is non-empty; this bridge publishes none (F12, deferred past this step
-// deliberately so it is not a payload addition inside the byte-equality proof).
+// TestHamqttOriginIsAbsent pins the per-entity form without an origin block.
+// RenderComponent attaches an origin block whenever its name is non-empty; the
+// per-entity configs of 0.11 and earlier carried none.
 func TestHamqttOriginIsAbsent(t *testing.T) {
 	d := testDiscovery("en")
 	lay := hamqttLayout{root: d.state}

@@ -10,3 +10,11 @@ script/headercheck/*.tsv	-	a list a check reads
 .dockerignore	-	a list of patterns
 .claude/	-	configuration of a tool
 *.png	-	an image, made for this project
+internal/coordinator/testdata/bundle/	-	JSON has no comments: the device documents the daemon publishes, written by TestDeviceBundleGolden with -update-bundle-golden
+internal/coordinator/testdata/surface/	-	JSON has no comments: the published surface, written by TestPublishedSurfaceGolden with -update-surface-golden
+internal/coordinator/testdata/identity/	-	JSON has no comments: the Home Assistant identities of release 0.13.0
+internal/coordinator/testdata/multisplit-two-indoor.json	-	JSON has no comments: the air-to-air-dx4 answer of internal/process/testdata as two indoor units on one outdoor unit
+internal/daikin/model/testdata/	-	JSON has no comments: device documents made up for the tests
+internal/process/testdata/	-	JSON has no comments: example answers of the ONECTA mock endpoint, named by their example id
+internal/web/assets/tools-i18n/	-	JSON has no comments: the labels of the tools page
+internal/web/i18n/	-	JSON has no comments: the labels of the dashboard

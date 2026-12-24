@@ -175,8 +175,8 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	// and the level the coordinator announces on every connect are the same
 	// topic, `<name>/connected`, and that topic is the one every discovery
 	// payload's bridge availability entry names (RuntimeConfig's Layout derives
-	// it from internal/layout). Three literals in three packages is how a
-	// sibling bridge ended up with a will no entity reads.
+	// it from internal/layout). Three literals in three packages could drift
+	// into a will no entity reads.
 	will, err := bootRuntime.Will()
 	if err != nil {
 		return fmt.Errorf("mqtt will: %w", err)
@@ -435,11 +435,11 @@ func upstreamMode(cfg *config.Config) string {
 // field and with no literal of its own.
 //
 // A function rather than an inline literal because run() is a composition root
-// that dials a broker and blocks, so nothing can assert what it passed; this can
-// be asserted, and what it asserts is that the CONNECT will and the connected
-// level the coordinator announces come from one object. Two literals in two
-// packages is how a sibling bridge ended up with a will no entity reads — the
-// broker dutifully writes its will on a crash and every entity stays available
+// that dials a broker and blocks, so nothing can assert what it passed; this
+// can be asserted, and what it asserts is that the CONNECT will and the
+// connected level the coordinator announces come from one object. Two literals
+// in two packages could drift into a will no entity reads — the broker
+// dutifully writes its will on a crash and every entity stays available
 // forever, showing the last value it ever saw.
 func bridgeWill(w publisher.Will) *mqtt.Will {
 	return &mqtt.Will{
@@ -476,9 +476,8 @@ func clientPublishSize(mc *mqtt.TCPClient) func(topic string, payload []byte, qo
 // broker connection. It is read from the config, not from a constant: before
 // MQTT_CLIENT_ID existed every installation presented the same string, and a
 // broker MUST disconnect an existing session when a second client presents the
-// identifier it holds (MQTT 3.1.1 §3.1.3.2 / 5.0 §3.1.4), so two daemons on
-// one broker took each other down in a loop with nothing in either log saying
-// why. That is F1 of the ADR 0070 phase 8 measurement.
+// identifier it holds (MQTT 3.1.1 §3.1.3.2 / 5.0 §3.1.4), so two daemons on one
+// broker took each other down in a loop with nothing in either log saying why.
 func mainClientID(cfg *config.Config) string { return cfg.MQTTClientID }
 
 // faikinClientID is the identifier for the second connection opened when the

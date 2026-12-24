@@ -101,7 +101,7 @@ LOCAL_DEVICE_MAP: {}
 # --- Multi-split outdoor-unit constraints (all default on) ---
 # These govern settings ONECTA exposes per indoor unit but that are physically
 # shared across all indoor units on one outdoor unit.
-MULTISPLIT_MODE_SYNC: true          # propagate heat/cool to all units of an outdoor unit
+MULTISPLIT_MODE_SYNC: true          # propagate heat/cool to the running units of an outdoor unit
 MULTISPLIT_OUTDOOR_AGGREGATE: true  # one entity per outdoor unit for outdoor-shared settings
 ENFORCE_MUTUAL_EXCLUSIVE: true      # econo on clears powerful; powerful on suspends+restores econo group-wide
 

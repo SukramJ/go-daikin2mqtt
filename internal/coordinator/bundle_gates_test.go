@@ -78,15 +78,15 @@ func measureDocuments(t *testing.T, withScheduler bool, victim ...string) map[st
 	return out
 }
 
-// TestATombstonedDocumentIsGatedInTheShapeItIsPublished is F-C.
+// TestATombstonedDocumentIsGatedInTheShapeItIsPublished pins that the gates see
+// the published shape.
 //
-// The order used to be buildBundles (validate, fit) -> loadPriorComponents ->
-// tombstone -> publishBundles, so both gates judged a document the daemon never
-// published: [hass.ApplyTombstones] ADDS a platform-only entry per removed
-// component, measured at +42 bytes each. A document that passed the preflight
-// by less than that had its per-entity configs retracted and then failed the
-// PUBLISH — the exact irreversible failure bundleFits exists to prevent, with
-// the gate in place.
+// A gate in front of the tombstones would judge a document the daemon never
+// publishes: [hass.ApplyTombstones] ADDS a platform-only entry per removed
+// component, measured at +42 bytes each. A document that passed such a
+// preflight by less than that would have its per-entity configs retracted and
+// then fail the PUBLISH — the irreversible failure bundleFits exists to
+// prevent.
 //
 // This drives the real removal (a characteristics.yaml edit across a restart)
 // with the broker's advertised maximum set to EXACTLY what the untombstoned
@@ -150,16 +150,15 @@ func TestATombstonedDocumentIsGatedInTheShapeItIsPublished(t *testing.T) {
 	}
 }
 
-// TestTheOversizeMarginCoversTheMQTTPacketHeader is F-D.
+// TestTheOversizeMarginCoversTheMQTTPacketHeader pins that the preflight counts
+// the whole packet.
 //
-// The preflight used to add a 64-byte bundlePublishOverhead to the document and
-// its topic, and that margin was READ by a test and never CHECKED: mutating it
-// to 0 survived. At 0 a document whose payload plus topic exactly equals the
-// broker's advertised maximum passes the preflight, has its per-entity configs
-// retracted, and then fails the PUBLISH on the fixed header, the
-// remaining-length varint and the topic-length prefix — bytes that are not in
-// the document and are on the wire. Since go-mqtt v1.9.0 the preflight measures
-// the packet with go-mqtt's own encoder (mqtt.TCPClient.PublishSize) instead.
+// Measured without the packet header, a document whose payload plus topic
+// exactly equals the broker's advertised maximum passes the preflight, has its
+// per-entity configs retracted, and then fails the PUBLISH on the fixed header,
+// the remaining-length varint and the topic-length prefix — bytes that are not
+// in the document and are on the wire. The preflight therefore measures the
+// packet with go-mqtt's own encoder (mqtt.TCPClient.PublishSize).
 //
 // So the measure is asserted where it acts: a document offered a limit equal to
 // its own payload and topic must be REFUSED, because the packet it becomes is
@@ -248,14 +247,12 @@ func TestThePublishSizeHookIsTheMeasure(t *testing.T) {
 	}
 }
 
-// TestAnOversizedDocumentWithholdsTheWholeBatch is F-E.
+// TestAnOversizedDocumentWithholdsTheWholeBatch pins that one refused device
+// withholds every document.
 //
-// The doc comment used to say "one withheld device withholds the SWEEP for the
-// whole batch, not just itself", which describes a design where the other
-// documents still publish. The code does something else and safer:
 // buildBundles reports the batch as not-OK and maybePublishDiscovery returns
-// before publishing anything at all. The old test could not tell the two apart,
-// because its fixture had one device.
+// before publishing anything at all. A fixture with one device cannot show
+// that.
 //
 // This one has two — the ONECTA device and the daemon's own scheduler — and
 // sets the broker's maximum so that the scheduler's document fits comfortably
@@ -300,19 +297,17 @@ func TestAnOversizedDocumentWithholdsTheWholeBatch(t *testing.T) {
 	}
 }
 
-// TestTheClaimedBranchIsReachedByARealMigration is F-B.
+// TestTheClaimedBranchIsReachedByARealMigration pins what the claim set is
+// keyed by.
 //
 // sweepReport looks every inspected config up by its four-segment PER-ENTITY
-// topic (publisher.LegacyTopicByUniqueID). The claim set used to be keyed by
-// DEVICE-DOCUMENT topics — from publishBundles and from Runtime.Declared(),
-// both of which hold document topics after step 6 — so `case claimed[topic]`
-// could not match any key the set contained. `Claimed` was structurally 0, and
-// the sentence that arms the sweep ("the claim set is exactly the batch just
-// published plus what the runtime still declares") was false of the batch half.
+// topic (publisher.LegacyTopicByUniqueID). A claim set keyed by DEVICE-DOCUMENT
+// topics, which is what publishBundles and Runtime.Declared() hold, could not
+// match any of them, and `Claimed` would always be 0.
 //
-// The set is now seeded from publisher.SupersededTopics, which renders exactly
-// the per-entity topics a document replaces — the tombstoned components'
-// included, whose unique_id it takes from Bundle.Tombstones.
+// The set is therefore seeded from publisher.SupersededTopics, which renders
+// exactly the per-entity topics a document replaces — the tombstoned
+// components' included, whose unique_id it takes from Bundle.Tombstones.
 //
 // The state driven here is one a successful batch normally leaves behind in
 // nobody's broker: discovery is published at QoS 0, so a retraction that "went

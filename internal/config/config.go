@@ -130,7 +130,7 @@ type Config struct {
 	DayStartHour int `yaml:"DAY_START_HOUR"`
 	DayEndHour   int `yaml:"DAY_END_HOUR"`
 	// ScanIgnore is how long after a PATCH the daemon skips GETs, because
-	// the cloud returns stale data for a short window after a write.
+	// the cloud may return the old values for a short while after a write.
 	ScanIgnore int `yaml:"SCAN_IGNORE"`
 
 	// --- MQTT ---

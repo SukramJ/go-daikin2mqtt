@@ -25,13 +25,13 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/version"
 )
 
-// The device-bundle pin (ADR 0070 phase 8 step 6).
+// The device-bundle pin.
 //
 // A NEW artefact, alongside the twelve per-entity goldens and never instead of
-// them: the claim this step makes is a statement about the RELATIONSHIP between
-// the two forms, and it is only checkable while both exist. The per-entity
-// goldens are now the retraction contract (see buildSurface); these are what
-// goes on the wire.
+// them: what an upgrade from 0.11 rests on is the RELATIONSHIP between the two
+// forms, and it is only checkable while both exist. The per-entity goldens are
+// now the retraction contract (see buildSurface); these are what goes on the
+// wire.
 //
 // Topic and payload are pinned together, because they fail differently and both
 // in silence: a wrong topic publishes a perfectly valid document where Home
@@ -180,13 +180,12 @@ func TestDeviceBundleGolden(t *testing.T) {
 // The two sides come from genuinely different places: the want side is the
 // pinned golden FILE, the got side is the library rendering the model. Nothing
 // compares them but this test, which is exactly the shape — a value spelled
-// twice with nothing comparing the spellings — that let go-mtec2mqtt's
-// composition root drop its legacy topic form unnoticed.
+// twice with nothing comparing the spellings — in which a composition root can
+// drop its legacy topic form unnoticed.
 func TestTheRetractionCoversTheWholePinnedFleet(t *testing.T) {
 	t.Parallel()
 	// atomic, not a plain int: the subtests are parallel, and a package-level
-	// or closure counter written from several of them is the CI-only failure
-	// step 5 shipped and -race caught on all three runners.
+	// or closure counter written from several of them is a data race.
 	var total atomic.Int64
 	for _, sc := range surfaceScenarios() {
 		t.Run(sc.name, func(t *testing.T) {
@@ -278,9 +277,8 @@ func TestTheRuledOutLegacyFormsRetractNothing(t *testing.T) {
 // this build's version rather than the golden's placeholder.
 //
 // discovery.Validate makes origin.name a BLOCKING issue on a device document
-// (and only advisory on a per-entity config), so this is also where F12 of the
-// phase 8 measurement lands — deliberately here and not inside step 4's
-// byte-equality proof, where it would have been a 264-row payload addition.
+// (and only advisory on a per-entity config), so the block is checked here and
+// not on the per-entity form.
 func TestBundleOriginIsWiredFromTheBuildVersion(t *testing.T) {
 	t.Parallel()
 	got := hass.BundleOrigin(version.Version)
@@ -330,8 +328,8 @@ func TestEveryPublishedBundleValidates(t *testing.T) {
 	t.Logf("validated %d device documents carrying %d components", documents, components)
 }
 
-// TestBundleDocumentsFitCommonBrokerLimits is the measurement behind
-// Coordinator.bundleFits, taken rather than assumed.
+// TestBundleDocumentsFitCommonBrokerLimits records the document sizes behind
+// Coordinator.bundleFits.
 //
 // The preflight matters because go-mqtt refuses an oversized packet from its
 // own write path — after publisher.Runtime.PublishBundle has already superseded

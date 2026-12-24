@@ -17,7 +17,7 @@ import (
 )
 
 // Invariants of the published surface, asserted against the BUILDERS rather
-// than against the goldens (ADR 0070, phase 8 step 0).
+// than against the goldens.
 //
 // Everything in this file rebuilds the surface from the real publish path and
 // checks a property of it. Nothing here reads testdata, so every assertion
@@ -111,8 +111,8 @@ func cachedBundleSurface(t *testing.T, sc surfaceScenario) bundleDoc {
 }
 
 // componentsOf returns the components of the device documents a scenario
-// publishes — what Home Assistant actually reads since ADR 0070 step 6 —
-// keyed "<document topic>#<component key>".
+// publishes — what Home Assistant actually reads since 0.12 — keyed "<document
+// topic>#<component key>".
 func componentsOf(t *testing.T, sc surfaceScenario) map[string]map[string]any {
 	t.Helper()
 	out := map[string]map[string]any{}
@@ -161,25 +161,15 @@ var commandTopicKeys = []string{
 // It is EMPTY, and it stays as an empty declaration rather than being deleted,
 // because "there are no dead advertised topics" is the claim worth stating.
 //
-// It used to hold two, both F6: in local mode the Faikin read path owns
-// fan_mode, and it only published when the module's `fan` word was a key of
-// faikinFanToCloud — whose keys were the HUMIDIFICATION vocabulary (`low`,
-// `medium`, …) rather than the fanSpeed one. The pinned local state uses
-// `"3"`, which mapped to nothing, so the climate entity's fan dropdown sat at
-// `unknown`. Fixed; both topics are now published, which is what emptied this.
+// In local mode the Faikin read path owns fan_mode and publishes it only for a
+// `fan` word faikinFanToCloud maps; the pinned local state uses `"3"`.
 //
 // Anything appearing here again is a builder divergence and fails the test.
 var knownAdvertisedButUnpublished = map[string][]string{}
 
 // TestStateTopicBuildersAgree is the builder-against-builder pin.
 //
-// The measurement counted nine `<root>/<device>/<embedded>/<topic>/state`
-// builders; recounting before converging them found TWELVE, in four packages —
-// the three it missed are hass/climate.go's auxBase (the composite climate's
-// five synthetic slots), hass/schedule.go's ScheduleStateTopic, and
-// coordinator/schedule.go:288 (the per-schedule enable switch). The last two
-// are a pair that compose the same topic in two packages from two different
-// "scheduler" constants, one of them beside a bare "enabled" literal.
+// The state topic used to be composed in twelve places in four packages.
 //
 // They are now all internal/layout, so this test compares what the published
 // device documents advertise — every role topic and every availability entry —
@@ -292,9 +282,9 @@ func matchFilter(filter, topic string) bool {
 
 // TestConfigTopicForm pins the four-segment, node-id-less discovery topic form.
 //
-// Step 6 of the phase depends on this: go-hamqtt's SupersededTopics defaults to
-// the five-segment LegacyTopicWithNodeID form, which would retract none of
-// these. This bridge needs publisher.LegacyTopicByUniqueID.
+// The retraction depends on this: go-hamqtt's SupersededTopics defaults to the
+// five-segment LegacyTopicWithNodeID form, which would retract none of these.
+// This bridge needs publisher.LegacyTopicByUniqueID.
 func TestConfigTopicForm(t *testing.T) {
 	t.Parallel()
 	platforms := map[string]bool{
@@ -330,9 +320,6 @@ func TestConfigTopicForm(t *testing.T) {
 // duplicate identity. Home Assistant keys the entity registry on
 // (domain, platform, unique_id); inside one MQTT integration that reduces to
 // (platform, unique_id), which is also what go-hamqtt v0.32.0 validates.
-//
-// Measured: zero duplicates in every scenario, on either key — unlike mtec's
-// nine. The phase therefore inherits no duplicate-unique_id question at all.
 func TestNoDuplicateEntityRegistryKeys(t *testing.T) {
 	t.Parallel()
 	for _, sc := range surfaceScenarios() {
@@ -437,9 +424,9 @@ func TestPublishQoSAndRetain(t *testing.T) {
 	t.Logf("%d publishes, all QoS 0 retained", total)
 }
 
-// TestDeviceBlocksArePinned holds the device-registry keys as Go literals.
-// Home Assistant keys the device registry on `identifiers` and has no migration
-// path, so these are the strings the phase may not change.
+// TestDeviceBlocksArePinned holds the device-registry keys as Go literals. Home
+// Assistant keys the device registry on `identifiers` and has no migration
+// path, so these strings must not change.
 func TestDeviceBlocksArePinned(t *testing.T) {
 	t.Parallel()
 	want := map[string]string{
@@ -516,15 +503,14 @@ func TestIdentityIsLanguageIndependent(t *testing.T) {
 					t.Errorf("%s: %s moves with LANGUAGE: %q vs %q", topic, key, str(e, key), str(d, key))
 				}
 			}
-			// F2, now FIXED. default_entity_id used to be seeded from the
-			// DEVICE BLOCK's name, and the shared gateway / outdoor
-			// sub-devices are named with a localized label ("Outdoor unit" /
-			// "Außengerät"), so their entity-id seed moved with LANGUAGE — in
-			// direct contradiction of the invariant CLAUDE.md states in bold.
-			// entityIdentity now returns an English-label seed separately from
-			// the display name, so NO config's entity id may move any more.
+			// default_entity_id is not seeded from the DEVICE BLOCK's name: the
+			// shared gateway / outdoor sub-devices are named with a localized
+			// label ("Outdoor unit" / "Außengerät"), so that seed would move
+			// with LANGUAGE. entityIdentity returns an English-label seed
+			// separately from the display name, so NO config's entity id may
+			// move.
 			if str(e, "default_entity_id") != str(d, "default_entity_id") {
-				t.Errorf("%s: default_entity_id moves with LANGUAGE: %q vs %q (F2 has regressed)",
+				t.Errorf("%s: default_entity_id moves with LANGUAGE: %q vs %q",
 					topic, str(e, "default_entity_id"), str(d, "default_entity_id"))
 				localizedSeeds++
 			}
@@ -536,12 +522,12 @@ func TestIdentityIsLanguageIndependent(t *testing.T) {
 		}
 	}
 	if localizedSeeds != 0 {
-		t.Errorf("configs whose default_entity_id moves with LANGUAGE = %d, want 0 (F2)", localizedSeeds)
+		t.Errorf("configs whose default_entity_id moves with LANGUAGE = %d, want 0", localizedSeeds)
 	}
 
-	// The two configs F2 was measured on, asserted as literals in BOTH
-	// languages. The count above would still pass if the fix made both
-	// languages wrong in the same way; these say what the right answer is.
+	// Two configs of such devices, asserted as literals in BOTH languages. The
+	// count above would still pass if the fix made both languages wrong in the
+	// same way; these say what the right answer is.
 	for _, lang := range []string{"multisplit.en", "multisplit.de"} {
 		cfgs := configsOf(surfaceOf(t, lang))
 		for topic, want := range map[string]string{
@@ -554,7 +540,7 @@ func TestIdentityIsLanguageIndependent(t *testing.T) {
 				continue
 			}
 			if got := str(cfg, "default_entity_id"); got != want {
-				t.Errorf("%s: %s default_entity_id = %q, want %q (F2)", lang, topic, got, want)
+				t.Errorf("%s: %s default_entity_id = %q, want %q", lang, topic, got, want)
 			}
 		}
 	}
@@ -686,15 +672,16 @@ func TestSlugAgreementOverTheRealCatalogue(t *testing.T) {
 	}
 }
 
-// TestTwoDefaultInstancesCollideOnEveryString is the two-instance measurement.
+// TestTwoDefaultInstancesCollideOnEveryString pins what two instances of the
+// bridge have in common.
 //
 // Every identity string this bridge publishes is derived from the ONECTA device
 // id (or a component serial) and the catalog topic. Neither MQTT_TOPIC nor
 // HASS_BASE_TOPIC nor any instance identifier appears in unique_id,
 // device.identifiers or the config topic — so two daemons on one broker that
 // see any device in common publish byte-identical configs to byte-identical
-// topics, last writer wins. And because config.MQTTClientID is a compile-time
-// constant with no override, they cannot even stay connected at the same time.
+// topics, last writer wins. And with the default MQTT_CLIENT_ID on both they
+// cannot even stay connected at the same time.
 func TestTwoDefaultInstancesCollideOnEveryString(t *testing.T) {
 	t.Parallel()
 	a := configsOf(surfaceOf(t, "multisplit.en"))

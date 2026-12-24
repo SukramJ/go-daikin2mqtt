@@ -39,17 +39,9 @@ The obvious fix — set `ha.enable` to `false` on the Faikin module — **does n
 work**, because in the firmware the same flag gates **both** the discovery
 configs **and the AC state document go-daikin2mqtt reads.**
 
-In `Faikout.c`, `revk_state_extra()` (the function that writes `power`, `mode`,
-`temp`, `target`, `quiet`, `econo`, `energy`, `consumption`, … into the
-`state/<host>` document) begins:
-
-```c
-void revk_state_extra (jo_t j) {
-   if (!haenable)
-      return;          // ha disabled → no AC fields are published at all
-   ...
-}
-```
+In `Faikout.c`, `revk_state_extra()` writes `power`, `mode`, `temp`, `target`,
+`quiet`, `econo`, `energy`, `consumption`, … into the `state/<host>` document.
+It returns at once, before the first of them, when `ha.enable` is off.
 
 So with `ha:false` the firmware publishes only its base OS/heartbeat fields
 (uptime, rssi, …) to `state/<host>` — **none of the AC fields**. go-daikin2mqtt
@@ -118,11 +110,12 @@ and Home Assistant keeps showing them until they are cleared. Two options:
      -t 'homeassistant/#' | grep -i revk        # find the Faikin config topics
    ```
 
-   then for each `homeassistant/<type>/<faikin-host><tag>/config` topic:
+   The firmware builds them as `homeassistant/<type>/<chip id><tag>/config`,
+   with the ESP chip id and not the host name. For each of them:
 
    ```bash
    mosquitto_pub -h <broker> -u <user> -P <pass> -r -n \
-     -t 'homeassistant/<type>/<faikin-host><tag>/config'
+     -t 'homeassistant/<type>/<chip id><tag>/config'
    ```
 
 ---
@@ -147,18 +140,17 @@ entities whichever backend is active. The relevant firmware facts:
   `cool`, `temp` is the room temperature, `target` is the setpoint). This is the
   exact topic Faikin's own HA discovery points every entity at (`stat_t`).
 - **`ha.enable` couples discovery and state.** Both `send_ha_config()`
-  (`Faikout.c`, `if (!haenable) return;`) and `revk_state_extra()` (same guard)
-  are gated by it. There is no firmware flag to publish state *without*
+  and `revk_state_extra()` (both in `Faikout.c`) are gated by it. There is no firmware flag to publish state *without*
   discovery; the discovery **location** is decoupled only via `topic.ha`.
 - **Heartbeat filtering.** Faikin interleaves OS/heartbeat documents (no AC
   fields) on `state/<host>`; `faikin.ParseState` sets `HasAC` from the presence
   of `power` and the read path skips the rest, so entities are never reset to
   zero. See `internal/faikin/faikin.go` and `internal/coordinator/local.go`.
-- **Multi-split telemetry is outdoor-scoped.** On a multi-split only the
-  **active** indoor unit reports outdoor-unit values (`consumption`, `comp`,
-  `energy`/`energyheat`/`energycool`) and the outdoor-shared settings
-  (`quiet`, `demand`) over the S21 bus; idle units omit those fields. Treat them
-  as the outdoor unit's value (the reporting member), never as a per-unit sum.
+- **Multi-split telemetry.** Each module reports its own unit's `consumption`
+  and `energy`/`energyheat`/`energycool`; the daemon publishes them per indoor
+  unit and as a sum per outdoor unit. `comp` and `outside` describe the outdoor
+  unit and are published once. An idle unit may omit fields. See
+  [design.md](./design.md), "Outdoor-unit telemetry aggregation".
 
 This dependency is why the recommended setup keeps `ha.enable` on: it is not just
 about Home Assistant entities, it is the daemon's local data source.

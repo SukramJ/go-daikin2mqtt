@@ -12,12 +12,11 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/layout"
 )
 
-// SchedulerDeviceID is the reserved device id the schedule switches live
-// under. It used to be declared here as a third copy beside
-// schedule.SchedulerDeviceID and layout.SchedulerDeviceID; it is now an alias
-// of the layout's, because the leaf segment beside it ("enabled") was a bare
-// literal here and a named constant in the coordinator, and nothing compared
-// the two topics they built (F3).
+// SchedulerDeviceID is the reserved device id the schedule switches live under.
+// It used to be declared here as a third copy beside schedule.SchedulerDeviceID
+// and layout.SchedulerDeviceID; it is now an alias of the layout's, because the
+// leaf segment beside it ("enabled") was a bare literal here and a named
+// constant in the coordinator, and nothing compared the two topics they built.
 const SchedulerDeviceID = layout.SchedulerDeviceID
 
 // schedulerIdentifier is the HA device the schedule switches are grouped
@@ -30,11 +29,11 @@ const schedulerIdentifier = "daikin_scheduler"
 //
 // It is a COMPILE-TIME LITERAL, identical in every installation, which is
 // exactly why it is exported: two instances write this one document topic, so
-// nothing may take a retained document found there to be its own prior state
-// (F-A). [Discovery.BundleIsOwnConfig] already declines it, because the
-// scheduler's reserved topic segment is not a claimed device segment; the
-// coordinator's read-back names it a second time, so that closing the hole
-// does not depend on one predicate alone.
+// nothing may take a retained document found there to be its own prior state.
+// [Discovery.BundleIsOwnConfig] already declines it, because the scheduler's
+// reserved topic segment is not a claimed device segment; the coordinator's
+// read-back names it a second time, so that closing the hole does not depend on
+// one predicate alone.
 //
 // Pinned against what the renderer actually produces by
 // TestTheSchedulerNodeIDIsTheOneTheRendererProduces.

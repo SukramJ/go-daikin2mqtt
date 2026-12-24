@@ -21,10 +21,9 @@ import (
 //	DAIKIN_SURFACE_DUMP=/tmp/head.json go test ./internal/coordinator -run TestDumpSurface
 //	# then diff /tmp/base.json against /tmp/head.json, key by key
 //
-// This is how every "what moved" table in ADR 0070 phase 8 is derived. It reads
-// no testdata, deliberately: the committed fixtures are produced by the very
-// code under examination, so a diff of THEM cannot distinguish "the builders
-// changed" from "the fixtures were regenerated".
+// It reads no testdata, deliberately: the committed fixtures are produced by
+// the very code under examination, so a diff of THEM cannot distinguish "the
+// builders changed" from "the fixtures were regenerated".
 func TestDumpSurface(t *testing.T) {
 	path := os.Getenv("DAIKIN_SURFACE_DUMP")
 	if path == "" {

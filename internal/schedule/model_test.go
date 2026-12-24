@@ -591,10 +591,8 @@ func TestCloneCopiesOutdoorPointers(t *testing.T) {
 	}
 }
 
-// TestSlugDivergesFromHassSlugifyOnTheHyphen pins F10 of the ADR 0070 phase 8
-// measurement: this package's Slug and internal/hass's slugify share a
-// transliteration table but NOT a hyphen rule, and a comment here used to claim
-// they matched.
+// TestSlugDivergesFromHassSlugifyOnTheHyphen pins that this package's Slug and
+// internal/hass's slugify share a transliteration table but NOT a hyphen rule.
 //
 // The divergence is deliberate and must stay: a schedule's slug is frozen at
 // creation, so "syncing" them would re-key every schedule whose name contains a
@@ -647,7 +645,7 @@ func TestSlugDivergesFromHassSlugifyOnTheHyphen(t *testing.T) {
 			t.Errorf("hass.slugify(%q) = %q, want %q", c.name, got, c.hass)
 		}
 		if Slug(c.name) == hassSlugify(c.name) {
-			t.Errorf("Slug and hass.slugify agree on %q — F10 is stale, update the comment in model.go", c.name)
+			t.Errorf("Slug and hass.slugify agree on %q — update the comment in model.go", c.name)
 		}
 	}
 }

@@ -30,7 +30,7 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/schedule"
 )
 
-// The published-surface pin (ADR 0070, phase 8 step 0).
+// The published-surface pin.
 //
 // These goldens are the compatibility contract for everything this bridge puts
 // on a broker: for every scenario, every MQTT publish the real publish path
@@ -256,9 +256,9 @@ func goldenScheduleDoc() *schedule.Document {
 }
 
 // scenarioConfig is one scenario's daemon configuration. It is a function
-// rather than an inline literal so the go-hamqtt rendering path (step 4) is
-// configured from the same place as the pin it is compared against: a
-// divergence there would silently change the entity set on one side only.
+// rather than an inline literal so the go-hamqtt rendering path is configured
+// from the same place as the pin it is compared against: a divergence there
+// would silently change the entity set on one side only.
 func scenarioConfig(sc surfaceScenario) *config.Config {
 	cfg := &config.Config{
 		MQTTTopic:     config.TopicRoot,
@@ -275,13 +275,13 @@ func scenarioConfig(sc surfaceScenario) *config.Config {
 // buildSurface returns one scenario's surface in the PER-ENTITY discovery form
 // — the shape this bridge published from 0.1 up to and including 0.11.
 //
-// Read this before using it. Since ADR 0070 phase 8 step 6 the live publish
-// path emits device DOCUMENTS, so the twelve goldens are no longer a snapshot
-// of the current wire. They are kept, unregenerated and with all twelve SHA-256
-// literals intact, because they are now something else and something the
-// migration needs more: THE RETRACTION CONTRACT. Every one of the 264 config
-// topics in them must be superseded before a bundle lands, or Home Assistant
-// refuses the document and nothing appears. TestTheRetractionCoversTheWholePinnedFleet
+// Read this before using it. Since 0.12 the live publish path emits device
+// DOCUMENTS, so the twelve goldens are no longer a snapshot of the current
+// wire. They are kept, unregenerated and with all twelve SHA-256 literals
+// intact, because they are now something else and something the migration needs
+// more: THE RETRACTION CONTRACT. Every one of the 264 config topics in them
+// must be superseded before a bundle lands, or Home Assistant refuses the
+// document and nothing appears. TestTheRetractionCoversTheWholePinnedFleet
 // compares the two directly, 264 of 264, so this file's content stays wired to
 // what the daemon actually does rather than becoming a museum piece.
 //
@@ -415,7 +415,7 @@ func TestPublishedSurfaceGolden(t *testing.T) {
 	var printed []string
 	// A digest with no scenario pins nothing: it is never looked up, so it can
 	// survive a scenario being renamed or dropped and read as coverage that is
-	// not there. (One did — "air-to-air-dx4.scheduler.en", removed in step 1.)
+	// not there.
 	for name := range goldenDigests {
 		if !slices.ContainsFunc(surfaceScenarios(), func(sc surfaceScenario) bool { return sc.name == name }) {
 			t.Errorf("goldenDigests has %q, which is no scenario — a digest that pins nothing", name)

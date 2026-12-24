@@ -189,8 +189,9 @@ func (c *Coordinator) localOnlyPoints(devices []model.Device, resolved []process
 				Settable:   entry.Settable,
 				Unit:       entry.Unit,
 			}
-			// demand_control is a number; give HA sensible bounds (Faikin
-			// reports a 0..100 % limit, settable in 5 % steps from 40 %).
+			// demand_control is a number; give HA sensible bounds (a limit in
+			// percent, offered here in 5 % steps from 40 %; the firmware also
+			// takes 30 % and 35 %).
 			if entry.Platform == "number" {
 				mn, mx, st := 40.0, 100.0, 5.0
 				p.Min, p.Max, p.Step = &mn, &mx, &st

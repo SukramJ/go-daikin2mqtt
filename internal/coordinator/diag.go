@@ -257,8 +257,8 @@ func (c *Coordinator) writePath(req writeReq) string {
 
 // readback is the characteristic a command named as the last cloud
 // snapshot has it: what ONECTA reported, not what the unit physically did.
-// After a PATCH ONECTA serves stale data for SCAN_IGNORE, so the snapshot
-// may still show the value from before the command.
+// The bridge polls again only SCAN_IGNORE after a PATCH, so the snapshot may
+// still show the value from before the command.
 func (c *Coordinator) readback(req writeReq) (diagreport.Section, bool) {
 	entry, ok := c.deps.Catalog.ByTopic(req.topic)
 	if !ok {
@@ -284,7 +284,7 @@ func (c *Coordinator) readback(req writeReq) (diagreport.Section, bool) {
 				{Key: "settable", Value: strconv.FormatBool(ch.Settable)},
 				{Key: "value", Value: compact(ch.Value)},
 			},
-			Text: "The characteristic as the last cloud poll reported it. It says what ONECTA reported, not what the unit physically did; after a change ONECTA serves stale data for SCAN_IGNORE, so it may still show the value from before.",
+			Text: "The characteristic as the last cloud poll reported it. It says what ONECTA reported, not what the unit physically did; the bridge polls again only SCAN_IGNORE after a change, so it may still show the value from before.",
 		}, true
 	}
 	return diagreport.Section{}, false

@@ -576,10 +576,7 @@ func TestDataSource(t *testing.T) {
 // TestTheArmedSweepClearsOnlyItsOwnOrphans drives the real armed sweep over the
 // four classes a shared discovery tree actually carries.
 //
-// It replaces TestClearOrphanConfigs, which drove the hand-rolled reconcile
-// this step removes. The classes and the verdicts are unchanged — what changed
-// is that the window, the ownership predicate and the retraction are now one
-// path instead of two.
+// The window, the ownership predicate and the retraction are one path.
 func TestTheArmedSweepClearsOnlyItsOwnOrphans(t *testing.T) {
 	br := newRetainedBroker()
 	c, _ := sweepCoordinator(t, br)
@@ -599,7 +596,7 @@ func TestTheArmedSweepClearsOnlyItsOwnOrphans(t *testing.T) {
 		`{"unique_id":"daikin_dev1_old_sensor","state_topic":"daikin/dev1/climateControl/old_sensor/state"}`)
 	br.retain(foreignTopic, `{"unique_id":"zigbee2mqtt_x","state_topic":"zigbee2mqtt/x"}`)
 	// A second go-daikin2mqtt instance's config: same namespace, same MQTT
-	// root, same topic form, a device this instance does not poll (F14).
+	// root, same topic form, a device this instance does not poll.
 	br.retain(siblingTopic,
 		`{"unique_id":"daikin_dev2_room_temperature","state_topic":"daikin/dev2/climateControl/room_temperature/state"}`)
 

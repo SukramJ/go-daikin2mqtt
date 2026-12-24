@@ -1,3 +1,14 @@
+# Unreleased
+
+## Changed
+
+- **Heads and notices**: the heads of the files name "The go-daikin2mqtt
+  Authors" (`AUTHORS`); `THIRD-PARTY-NOTICES.md` replaces `NOTICE`,
+  `docs/provenance.md` has the rules and `script/headercheck` checks them.
+- **Comments and pages**: statements about ONECTA, the Faikin firmware, Home
+  Assistant and this bridge checked and corrected, among them which readings
+  of a multi-split appear per indoor unit.
+
 # Version 0.21.0 (2026-12-20)
 
 ## Added

@@ -29,9 +29,8 @@ func (c *Coordinator) ha() *publisher.Runtime { return c.haRuntime.Load() }
 // See [RuntimeFactory] for why this is a whole-object replacement rather than
 // three fields being cleared: the runtime's memo of what it has superseded,
 // declared and announced is a statement about a broker, made per process, and a
-// QoS 0 "success" is a statement about one connection. Step 5 supersedes
-// nothing — this is here so that step 6, which does, cannot inherit
-// go-mtec2mqtt's shipped defect (its PR #54, F1).
+// QoS 0 "success" is a statement about one connection. A memo that outlived its
+// connection would skip the retractions a new broker still needs.
 func (c *Coordinator) resetHAPlane() {
 	if c.deps.NewHARuntime == nil {
 		return
@@ -132,8 +131,8 @@ func (c *Coordinator) sweepReport(
 ) (sweepFanOut, publisher.SweepResult) {
 	// published is keyed by the PER-ENTITY topics the batch's documents
 	// supersede (plus the document topics themselves) — which is the form the
-	// Inspect below looks a config up by. Keyed by document topics alone, as it
-	// was, the claimed branch could never be reached (F-B).
+	// Inspect below looks a config up by. Keyed by document topics alone, the
+	// claimed branch could never be reached.
 	claimed := make(map[string]bool, len(published))
 	for topic := range published {
 		claimed[topic] = true
@@ -154,8 +153,7 @@ func (c *Coordinator) sweepReport(
 		Window:     c.collectWindow,
 		Owns:       OwnsConfigTopic,
 		// Inspect runs on the transport's read loop, so it parses and counts
-		// and publishes nothing. The retraction — when step 6 arms one — must
-		// happen after Sweep returns.
+		// and publishes nothing. The retraction happens after Sweep returns.
 		Inspect: func(t publisher.ConfigTopic, body []byte) {
 			topic := publisher.LegacyTopicByUniqueID(publisher.LegacyEntity{
 				Prefix: rt.Prefix(), Platform: t.Platform, UniqueID: t.ObjectID,
@@ -172,7 +170,7 @@ func (c *Coordinator) sweepReport(
 			case !own:
 				// A config in this bridge's own namespace whose payload names a
 				// device this instance does not poll is another instance's, and
-				// this is the whole of F14's fix: neither instance can tell the
+				// the payload is what says so: neither instance can tell the
 				// other's retained configs from its own by TOPIC — the legacy
 				// form is keyed on unique_id and the bundle node id is
 				// sanitize(dev.UID()), both identical between two instances —

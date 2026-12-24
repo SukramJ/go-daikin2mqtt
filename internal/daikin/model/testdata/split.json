@@ -1,0 +1,32 @@
+[
+  {
+    "deviceModel": "demo-split",
+    "id": "00000000-0000-4000-8000-00000000a001",
+    "managementPoints": [
+      {
+        "managementPointType": "gateway",
+        "embeddedId": "gateway",
+        "ipAddress": { "value": "192.0.2.17", "settable": false }
+      },
+      {
+        "sensoryData": {
+          "value": { "roomTemperature": { "value": 23.5 } },
+          "settable": false
+        },
+        "operationMode": {
+          "values": ["cooling", "dry"],
+          "value": "dry",
+          "settable": true
+        },
+        "onOffMode": {
+          "values": ["off", "on"],
+          "value": "off",
+          "settable": true
+        },
+        "managementPointCategory": "primary",
+        "managementPointType": "climateControl",
+        "embeddedId": "climateControl"
+      }
+    ]
+  }
+]

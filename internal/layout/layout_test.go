@@ -18,11 +18,10 @@ const (
 // TestTopicsAreTheMQTTSmartHomeStrings pins every topic this package composes
 // as a literal, not as a re-derivation of the formula.
 //
-// The point of collapsing twelve fmt.Sprintf sites into one package (F3 of the
-// ADR 0070 phase 8 measurement) is that a drift now happens in one place — so
-// that one place has to be nailed down against the strings the README and the
-// mqtt-smarthome 2.0 convention promise. A formula compared against itself
-// proves nothing.
+// The point of collapsing twelve fmt.Sprintf sites into one package is that a
+// drift now happens in one place — so that one place has to be nailed down
+// against the strings the README and the mqtt-smarthome 2.0 convention promise.
+// A formula compared against itself proves nothing.
 func TestTopicsAreTheMQTTSmartHomeStrings(t *testing.T) {
 	t.Parallel()
 

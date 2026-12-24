@@ -1,8 +1,7 @@
 # Design: local-first control & multi-split outdoor-unit handling
 
-This document describes the architecture added in the 0.2.x series: a second
-control backend that drives the indoor units through their **local Faikin
-interface**, and the handling of settings that ONECTA exposes per indoor unit
+This document describes the second control backend, which drives the indoor
+units through their **local Faikin interface**, and the handling of settings that ONECTA exposes per indoor unit
 but that are physically shared across one **multi-split outdoor unit**.
 
 It complements the package-level doc comments; read those for exact signatures.
@@ -26,8 +25,7 @@ A standard multi-split (e.g. a `3MXM` outdoor unit with several `FTXA` indoor
 units) runs one refrigerant cycle, so:
 
 - **Operation mode (heat/cool)** cannot differ between simultaneously-running
-  indoor units — the first unit to start wins; conflicting units drop to
-  standby (Daikin FAQ: *"…either cooling or heating at the same time"*).
+  indoor units.
 - **Outdoor silent** (Außen Geräuscharm) caps the single outdoor unit's
   fan/noise; **demand control** limits its power draw; **eco** (econo) limits the
   shared compressor too. All are exposed per indoor unit in ONECTA but act on the
@@ -52,7 +50,7 @@ setCharacteristic(deviceID, embeddedID, characteristic, value, path)
 `faikinCommand` translates an ONECTA characteristic write into a dedicated
 per-setting command — topic suffix + payload (e.g. `operationMode "cooling"` →
 `command/<host>/mode "C"`; `outdoorSilentMode "on"` → `command/<host>/quiet
-"1"`). Anything Faikin does not model returns `ok=false` and **falls back to the
+"true"`). Anything Faikin does not model returns `ok=false` and **falls back to the
 cloud**, so local mode degrades gracefully rather than dropping a command.
 Unmapped devices always use the cloud, even in local mode.
 
@@ -209,8 +207,8 @@ its **own** energy/power while the compressor frequency is identical everywhere)
 
 - **Per-unit, summed** — `power_consumption`, `energy_total`,
   `heating_energy_total`, `cooling_energy_total` are each indoor unit's own
-  reading (confirmed in the firmware: the energy fields decode S21 responses, and
-  `energyheat`/`energycool` are command `'U'`, labelled *"Per device power"*), so
+  reading (in the firmware, `Faikout.c`, `energyheat` and `energycool` come from the S21
+  response `'U'`, the per-device power), so
   the outdoor (system) total is the **sum across members**. Power is instantaneous
   (an idle unit reports ~0, correct). Energy is a `total_increasing` lifetime
   counter, and an idle unit stops reporting it (reads 0), which would drop the
@@ -228,8 +226,8 @@ its **own** energy/power while the compressor frequency is identical everywhere)
 Genuinely per-indoor-unit telemetry stays per unit (not `scope: outdoor`):
 `fan_speed` (rpm, = Faikin `fanfreq` Hz × 60) and `refrigerant_temperature`
 (the unit's own liquid-line/coil reading). Live members differ for both — e.g.
-900 vs 0 rpm, and 20/18/14 °C liquid, at the same moment — so the 0.2.19
-outdoor-shared classification was wrong and was reverted in 0.8.2.
+900 vs 0 rpm, and 20/18/14 °C liquid, at the same moment — so neither is
+a value of the outdoor unit.
 
 ## Catalog additions
 
@@ -254,7 +252,7 @@ should be verified against a live `daikin2mqtt-util points <id>` dump.
 ```yaml
 LOCAL_MODE: false                  # master switch for local-first
 LOCAL_FAIKIN_SERVER: ""            # empty -> same broker as MQTT_SERVER
-LOCAL_FAIKIN_PORT: 1883
+LOCAL_FAIKIN_PORT: 1883            # unset with MQTT_TLS and no own server -> MQTT_PORT
 LOCAL_FAIKIN_LOGIN: ""             # empty -> MQTT_LOGIN
 LOCAL_FAIKIN_PASSWORD: ""          # empty -> MQTT_PASSWORD
 LOCAL_FAIKIN_PREFIX: Faikout       # deprecated/ignored (command topic is command/<host>/<suffix>)
@@ -268,7 +266,7 @@ Every key is overridable via `DAIKIN_<KEY>` env. The Home Assistant add-on
 exposes them as options (`local_device_map` as a list of `id=host` strings,
 joined into the scalar form by `script/run.sh`).
 
-## Faikin MQTT reference (captured)
+## Faikin MQTT reference
 
 State topic `state/<host>` (relevant fields):
 

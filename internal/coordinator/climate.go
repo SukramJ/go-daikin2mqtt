@@ -47,40 +47,22 @@ func cloudFanToFaikin(v string) (string, bool) {
 
 // faikinFanToCloud maps the Faikin state document's `fan` word back to the
 // canonical cloud fan value the climate fan_mode entity expects. ok is false
-// for a word this bridge cannot place, so the caller publishes nothing rather
+// for a word this function does not map, so the caller publishes nothing rather
 // than a value that is not one of the entity's advertised fan_modes.
 //
-// It is very nearly the identity, because both vocabularies are the same:
-// auto, quiet, and the numbered speeds 1..5.
+// The cloud side is auto, quiet and the numbered speeds 1..5: the ONECTA API
+// (https://developer.cloud.daikineurope.com) gives a fanSpeed.currentMode of
+// quiet, auto or fixed, with fixed an integer, and parseFanSpeed expands fixed
+// into the numbers. These words map to themselves.
 //
-// It did not used to be. It was a map keyed on
-// auto|low|lowMedium|medium|mediumHigh|high|night|quiet — a vocabulary that
-// exists on NEITHER side. Four independent sources in this repository say so:
+// The firmware names the speeds in words. By its source (ESP32-Faikout,
+// ESP/main/Faikout.c, fans_5_auto and fans_3_auto) the state document says
+// auto, low, lowMedium, medium, mediumHigh, high or night on a unit with five
+// speeds, and auto, low, medium, high or quiet on one with three. Only auto
+// and quiet of these are mapped here; for any other word nothing is published.
 //
-//   - docs/api/onecta-cloud-api-openapi.json gives fanSpeed.currentMode.values
-//     as ["quiet","auto","fixed"], with `fixed` an integer 1..5. `low`,
-//     `medium` and `high` appear in that document as the HUMIDIFICATION
-//     vocabulary, which is what the old map was evidently written against.
-//   - parseFanSpeed builds the entity's advertised fan_modes from exactly
-//     those values, expanding `fixed` into "1".."5" — so the old map's OUTPUTS
-//     were right and its KEYS were not.
-//   - cloudFanToFaikin, this file's own write path, maps cloud auto|quiet|1..5
-//     to the Faikin command characters A|Q|1..5, which only makes sense if the
-//     cloud side is auto|quiet|1..5.
-//   - faikin.State.Fan documents the firmware as reporting auto|1..5|quiet.
-//
-// The consequence of the mismatch was silent: in local mode the Faikin read
-// path OWNS fan_mode (the cloud poll is deliberately suppressed for a mapped
-// device — see localFanSwing in publishClimateAux), and every numbered speed
-// missed the map, so nothing was published and the climate entity's fan
-// dropdown sat at `unknown` for the whole time the unit was not on `auto`.
-// That is F6 of the ADR 0070 phase 8 measurement, stated there as a candidate
-// because the measurement did not find these four sources.
-//
-// Unknown words still publish nothing. The firmware's `fan` field is
-// documented as open-ended, and this bridge deliberately does NOT guess: the
-// command characters A and Q are not accepted here, because nothing
-// establishes that the firmware echoes them in its state document.
+// In local mode the Faikin read path OWNS fan_mode: the cloud poll is
+// suppressed for a mapped device (see localFanSwing in publishClimateAux).
 func faikinFanToCloud(v string) (string, bool) {
 	switch v {
 	case "auto", "quiet", "1", "2", "3", "4", "5":

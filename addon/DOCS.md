@@ -51,7 +51,7 @@ Everything else has sensible defaults; use the reference below to fine-tune.
 | `local_faikin_password` | password | `""` | Faikin broker password. Empty → falls back to the main MQTT password. |
 | `local_faikin_prefix` | str | `Faikout` | **Deprecated and ignored.** The Faikin command topic is always `command/<host>/<setting>` (the firmware convention). |
 | `local_device_map` | list(str) | `[]` | Maps each ONECTA device to its Faikin host as `deviceID=Faikin host` entries (e.g. `cfcbab3e-…=Klima GA`). Only mapped devices are driven locally. See below. |
-| `multisplit_mode_sync` | bool | `true` | Propagate a heat/cool change to the other indoor units of the same outdoor unit (a standard multi-split cannot cool and heat at once). |
+| `multisplit_mode_sync` | bool | `true` | Propagate a heat/cool change to the other running indoor units of the same outdoor unit (a standard multi-split cannot cool and heat at once). |
 | `multisplit_outdoor_aggregate` | bool | `true` | Surface outdoor-shared settings (outdoor silent, eco, demand) as one entity per outdoor unit, fanning writes out to every member unit. |
 | `schedule_enable` | bool | `false` | Run weekly schedules: a seven-day programme edited in the add-on's calendar view. Each schedule also becomes a Home Assistant switch. See "Weekly schedules" below. |
 | `schedule_timezone` | str | `""` | IANA zone the schedules' wall-clock times are read in (e.g. `Europe/Berlin`). **Leave empty** to use the system zone, which under Home Assistant is the Supervisor's — normally what you want. |
@@ -202,10 +202,10 @@ leave them on for a multi-split.
 > **Note:** on a multi-split, an outdoor-unit setting (outdoor silent, eco,
 > demand) is applied by the **active** indoor unit; the add-on fans the command
 > out to all units and shows the aggregated state, so the single entity reflects
-> the whole outdoor unit. The outdoor-unit **readings** — power draw, compressor
-> frequency and lifetime energy totals — are likewise reported only by the active
-> unit, so they appear as **one sensor per outdoor unit** rather than per indoor
-> unit (fan frequency and refrigerant temperature stay per indoor unit).
+> the whole outdoor unit. Of the **readings**, power draw and lifetime energy
+> totals appear per indoor unit and as a sum per outdoor unit, compressor
+> frequency and outdoor temperature once per outdoor unit, and fan speed and
+> refrigerant temperature per indoor unit.
 
 ### Avoiding duplicate entities (Faikin's own HA discovery)
 

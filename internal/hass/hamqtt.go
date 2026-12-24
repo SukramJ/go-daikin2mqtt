@@ -18,20 +18,19 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/process"
 )
 
-// This file is ADR 0070 phase 8 step 4: the parallel rendering path.
+// This file renders the published surface through go-hamqtt.
 //
 // It models this bridge's published surface as go-hamqtt's model — a
 // [model.Device] per Home Assistant device, a [model.Entity] per entity with a
 // [model.Description] and [model.Binding]s, an own [hatopic.Layout] and an own
-// [discovery.Context] — and renders the SAME per-entity discovery payloads the
-// hand-written builders in discovery.go, climate.go and schedule.go produce.
+// [discovery.Context] — with the SAME identities the hand-written builders in
+// discovery.go, climate.go and schedule.go produce. The daemon publishes the
+// model as device documents ([Discovery.RenderBundles]).
 //
-// It publishes nothing. Nothing in this file is reachable from
-// [Discovery.Publish], [Discovery.PublishSchedules] or any coordinator path;
-// the only callers are tests. The proof that the two paths agree is
-// TestHamqttReproducesPublishedConfigs in internal/coordinator, which compares
-// this path's output against the twelve pinned scenario goldens — the files,
-// not the builders — without regenerating any of them.
+// [Discovery.RenderHamqtt] and [Discovery.RenderHamqttSchedules] render it in
+// the per-entity form, publish nothing and have only tests as callers.
+// TestHamqttKeepsThePinnedConfigIdentities in internal/coordinator compares
+// their identities with the twelve pinned scenario goldens.
 //
 // # What the library replaces, and what it does not
 //
@@ -41,9 +40,9 @@ import (
 // [climateEligibleGroups] still decides which management points become a
 // composite climate, [survivingPoints] still breaks the shared-sub-device tie,
 // and the three normalisers ([slugify], [sanitize] and schedule.Slug, wrapped
-// here and in [hamqttContext]) stay this bridge's own — decided in writing at
-// ADR 0070 phase 8 step 2, finding F4. Nothing here reaches for
-// [hatopic.Slug].
+// here and in [hamqttContext]) stay this bridge's own, because every published
+// unique_id and entity id was made with them and [hatopic.Slug] folds
+// differently. Nothing here reaches for it.
 //
 // # The library settings this bridge's surface rests on
 //
@@ -66,12 +65,11 @@ import (
 // internal/layout, so the library path and the daemon's own publish path
 // cannot disagree about a topic.
 //
-// It delegates rather than reimplements on purpose. F3 of the phase 8
-// measurement is that this bridge composed its state topic in twelve places
-// and nothing compared them; internal/layout is step 2's fix, and a Layout
-// that formatted its own strings would be the thirteenth. Pinned builder
-// against builder by TestHamqttLayoutMatchesInternalLayout, which never reads
-// testdata.
+// It delegates rather than reimplements on purpose. This bridge once composed
+// its state topic in twelve places and nothing compared them; internal/layout
+// is now the one place, and a Layout that formatted its own strings would be a
+// second. Pinned builder against builder by
+// TestHamqttLayoutMatchesInternalLayout, which never reads testdata.
 //
 // [hatopic.SmartHome]'s own State and Command are not used: they would put the
 // slot's bucket into the item path (`…/values/<topic>`), and this bridge's item
@@ -144,7 +142,7 @@ func hamqttSlot(deviceID, embeddedID, topic string) model.Slot {
 // the entity
 // ---------------------------------------------------------------------------
 
-// renderEntity is one entity of the parallel rendering path.
+// renderEntity is one entity of the library rendering path.
 //
 // The identity fields are the composition inputs, not finished strings:
 // [hamqttContext] renders them with this bridge's own normalisers, so a
@@ -158,9 +156,9 @@ type renderEntity struct {
 	// "daikin_gateway_<serial>" or "daikin_schedule". The unique id is
 	// sanitize(idBase + "_" + Key()).
 	idBase string
-	// seed is the LANGUAGE-INDEPENDENT entity-id seed (F2): a main device's
-	// own name, or a shared sub-device's name composed with its ENGLISH
-	// label. Never the localized display name.
+	// seed is the LANGUAGE-INDEPENDENT entity-id seed: a main device's own
+	// name, or a shared sub-device's name composed with its ENGLISH label.
+	// Never the localized display name.
 	seed string
 	// seedKey overrides the entity key in the entity-id seed. The composite
 	// climate is the only user: its key is "climate" (the suppression and
@@ -315,11 +313,10 @@ func (c hamqttContext) ObjectID(dev *model.Device, e model.Entity) string {
 
 // NodeID implements [discovery.Context].
 //
-// Nothing in this bridge's published surface contains a node id — the config
-// topic is four segments (F5) — so this string reaches no retained topic
-// today. It is spelled with [sanitize], the same normaliser the device
-// identifier it is derived from goes through, so that the bundle step 6
-// renders is addressed consistently with the identity it carries rather than
+// The per-entity config topic is four segments and has none; the device
+// document's topic carries it. It is spelled with [sanitize], the same
+// normaliser the device identifier it is derived from goes through, so that the
+// document is addressed consistently with the identity it carries rather than
 // with [hatopic.Slug]'s different folding.
 func (c hamqttContext) NodeID(dev *model.Device) string { return sanitize(dev.UID()) }
 
@@ -375,9 +372,9 @@ type HamqttConfig struct {
 	Body     []byte
 }
 
-// RenderHamqtt models this bridge's entity set as go-hamqtt's model and
-// renders the per-entity discovery configs — the same ones [Discovery.Publish]
-// would publish — WITHOUT publishing anything.
+// RenderHamqtt models this bridge's entity set as go-hamqtt's model and renders
+// the per-entity discovery configs — with the topics and identities
+// [Discovery.Publish] would use — WITHOUT publishing anything.
 //
 // The inputs are exactly [Discovery.Publish]'s, so the two paths are fed from
 // one place and a divergence is a divergence in rendering rather than in what
@@ -407,8 +404,7 @@ func (d *Discovery) RenderHamqttSchedules(schedules []ScheduleInfo, configURL st
 // [model.ApplySuppression] is what removes the composite climate's three
 // consumed controls, and it is deliberately the LIBRARY's suppression rather
 // than this bridge's `consumed` set: the entities are all handed over and the
-// model decides, which is the thing ADR 0070 §3.5 nominates this bridge to
-// prove.
+// model decides.
 func (d *Discovery) renderDevices(devs []HamqttDevice) ([]HamqttConfig, error) {
 	lay := hamqttLayout{root: d.state}
 	ctx := newHamqttContext(lay, d.lang)
@@ -417,8 +413,8 @@ func (d *Discovery) renderDevices(devs []HamqttDevice) ([]HamqttConfig, error) {
 	for _, hd := range devs {
 		for _, e := range model.ApplySuppression(hd.Entities) {
 			// The zero Origin is load-bearing: RenderComponent attaches an
-			// origin block whenever its name is non-empty, and this bridge
-			// publishes none (F12).
+			// origin block whenever its name is non-empty, and the per-entity
+			// form publishes none.
 			comp, err := discovery.RenderComponent(ctx, hd.Device, e, discovery.Origin{})
 			if err != nil {
 				return nil, err
@@ -682,8 +678,7 @@ func entryEnum(entry catalog.Entry) *model.Enum {
 	return enum
 }
 
-// climateEntity models the composite climate — the entity ADR 0070 §3.5
-// nominates this bridge to prove, and the only one in the programme.
+// climateEntity models the composite climate.
 //
 // It is a [model.Suppressor] over the three controls it replaces, a set of
 // role [model.Binding]s over seven slots of which FIVE are synthetic (backed
@@ -691,11 +686,10 @@ func entryEnum(entry catalog.Entry) *model.Enum {
 // [discovery.Builder] that spells the per-role keys Home Assistant's climate
 // platform uses instead of the plain state_topic/command_topic pair.
 //
-// The five synthetic slots are the case ADR 0070 §3.5 says must need no
-// runtime special case, and they do not: they are ordinary [model.Slot]s on
-// the same device and management point, with a synthetic leaf, resolved by the
-// same [hamqttLayout] as everything else. A composite is bindings plus a
-// builder, not a code path.
+// The five synthetic slots need no runtime special case: they are ordinary
+// [model.Slot]s on the same device and management point, with a synthetic leaf,
+// resolved by the same [hamqttLayout] as everything else. A composite is
+// bindings plus a builder, not a code path.
 func (d *Discovery) climateEntity(lay hamqttLayout, g *climateGroup, info DeviceInfo, ci ClimateInfo) *renderEntity {
 	aux := func(suffix string) model.Slot { return hamqttSlot(g.deviceID, g.embeddedID, suffix) }
 	pointOf := func(p *process.Point) model.Slot { return hamqttSlot(p.DeviceID, p.EmbeddedID, p.Topic) }
@@ -845,20 +839,20 @@ func (d *Discovery) scheduleEntity(s ScheduleInfo) *renderEntity {
 	}
 }
 
-// --- ADR 0070 phase 8 step 5: what the RUNTIME reads ------------------------
+// --- what the RUNTIME reads -------------------------------------------------
 
 // Layout is the go-hamqtt [hatopic.SmartHomeLayout] for the instance named
 // stateRoot.
 //
-// Exported at step 5 because publisher.Config takes it: with a Layout set, the
-// runtime derives Config.StatusTopic from Layout.Bridge() and refuses a
-// StatusTopic that disagrees with it. That is what makes the connected level,
-// the Last Will and the bridge availability entry of every discovery payload
-// one string by construction rather than by three literals that happen to
-// match — the drift go-mtec2mqtt shipped, where a will nobody reads is
-// indistinguishable from no will at all. Being a SmartHomeLayout is what makes
-// the runtime write `0`/`1`/`2` there rather than online/offline, and what
-// publisher.Instance takes for `<name>/info` and the maintenance topics.
+// Exported because publisher.Config takes it: with a Layout set, the runtime
+// derives Config.StatusTopic from Layout.Bridge() and refuses a StatusTopic
+// that disagrees with it. That is what makes the connected level, the Last Will
+// and the bridge availability entry of every discovery payload one string by
+// construction rather than by three literals that happen to match ; a will
+// nobody reads is indistinguishable from no will at all. Being a
+// SmartHomeLayout is what makes the runtime write `0`/`1`/`2` there rather than
+// online/offline, and what publisher.Instance takes for `<name>/info` and the
+// maintenance topics.
 func Layout(stateRoot string) hatopic.SmartHomeLayout {
 	return hamqttLayout{root: layout.New(stateRoot)}
 }
@@ -866,14 +860,13 @@ func Layout(stateRoot string) hatopic.SmartHomeLayout {
 // LegacyConfigTopicForms is [LegacyConfigTopicForm] as the value
 // publisher.Config.LegacyEntityTopics takes.
 //
-// Stated at step 5 although nothing publishes a bundle yet, because the field
-// REPLACES the library's default rather than extending it: an unstated list is
-// the five-segment publisher.LegacyTopicWithNodeID, which reproduces 0 of this
-// bridge's 264 config topics and would therefore retract nothing at step 6 —
-// leaving every per-entity config retained under the bundle and Home Assistant
-// refusing the document with a single WARNING line. Saying it here means step 6
-// cannot forget it, and publisher.Runtime.LegacyForms() makes the choice
-// assertable (TestRuntimeStatesTheLegacyTopicForm) and visible in the
+// Stated because the field REPLACES the library's default rather than extending
+// it: an unstated list is the five-segment publisher.LegacyTopicWithNodeID,
+// which reproduces 0 of this bridge's 264 config topics and would therefore
+// retract nothing — leaving every per-entity config retained under the bundle
+// and Home Assistant refusing the document with a single WARNING line.
+// publisher.Runtime.LegacyForms() makes the choice assertable
+// (TestRuntimeStatesTheLegacyTopicForm) and visible in the
 // publisher.legacy_forms boot log line.
 func LegacyConfigTopicForms() []publisher.LegacyTopicFunc {
 	return []publisher.LegacyTopicFunc{publisher.LegacyTopicByUniqueID}

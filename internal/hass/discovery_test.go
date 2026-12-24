@@ -66,7 +66,7 @@ func TestDiscoveryEnglishEntityIDLocalizedName(t *testing.T) {
 		t.Fatal(err)
 	}
 	// default_entity_id keeps the device-name prefix but uses the English topic
-	// for the measurement, so the HA entity_id stays English even though the
+	// for what is measured, so the HA entity_id stays English even though the
 	// display name (and the German locale) is set.
 	if got := cfg["default_entity_id"]; got != "sensor.wohnzimmer_room_temperature" {
 		t.Errorf("default_entity_id = %v, want sensor.wohnzimmer_room_temperature (English)", got)
@@ -312,11 +312,11 @@ func TestIsOwnConfig(t *testing.T) {
 		{"foreign integration", `{"unique_id":"zigbee2mqtt_0x123","state_topic":"zigbee2mqtt/x"}`, false},
 		{"daikin uid but foreign state topic", `{"unique_id":"daikin_dev1_x","state_topic":"other/x"}`, false},
 		{"garbage", `not json`, false},
-		// F14: a sibling instance's config. Same namespace, same MQTT root,
-		// same four-segment form — only the device differs, and that device is
-		// one this instance does not poll. This is the case a predicate over
-		// the TOPIC cannot decide, because the topic is keyed on a unique_id
-		// two instances produce identically.
+		// A sibling instance's config. Same namespace, same MQTT root, same
+		// four-segment form — only the device differs, and that device is one
+		// this instance does not poll. This is the case a predicate over the
+		// TOPIC cannot decide, because the topic is keyed on a unique_id two
+		// instances produce identically.
 		{"a sibling instance's device", `{"unique_id":"daikin_dev2_room_temperature","state_topic":"daikin/dev2/climateControl/room_temperature/state"}`, false},
 		{"a sibling's climate, every slot", `{"unique_id":"daikin_dev2_climate","mode_state_topic":"daikin/dev2/climateControl/hvac_mode/state","mode_command_topic":"daikin/dev2/climateControl/hvac_mode/set"}`, false},
 		// One slot of ours and one of theirs is not half ours: the whole
@@ -333,8 +333,8 @@ func TestIsOwnConfig(t *testing.T) {
 	}
 }
 
-// TestIsOwnConfigClaimsNothingBeforeTheFirstPoll pins the half of F14's fix
-// that has no payload in it: a Discovery that has not been told what this
+// TestIsOwnConfigClaimsNothingBeforeTheFirstPoll pins the half of the ownership
+// rule that has no payload in it: a Discovery that has not been told what this
 // instance polls claims nothing at all.
 //
 // Ownership that cannot be proven is not claimed. A retraction taken on state
@@ -362,7 +362,8 @@ func TestIsOwnConfigClaimsNothingBeforeTheFirstPoll(t *testing.T) {
 	}
 }
 
-// TestLegacyConfigTopicFormNamesTheFormThisBridgePublishes is the step-6 guard.
+// TestLegacyConfigTopicFormNamesTheFormThisBridgePublishes guards the form the
+// retraction uses.
 //
 // go-hamqtt's publisher.SupersededTopics defaults to LegacyTopicWithNodeID, the
 // FIVE-segment form "<prefix>/<platform>/<node_id>/<object_id>/config". This
@@ -371,8 +372,7 @@ func TestIsOwnConfigClaimsNothingBeforeTheFirstPoll(t *testing.T) {
 // retained, Home Assistant would refuse it with one "Received a conflicting
 // MQTT discovery message", and no entities would appear.
 //
-// The two candidate forms are transcribed here rather than imported, because
-// nothing in this repository takes the go-hamqtt dependency yet. Both are
+// The two candidate forms are transcribed here rather than imported. Both are
 // rendered over the real builder's output, and only one of them reproduces it.
 func TestLegacyConfigTopicFormNamesTheFormThisBridgePublishes(t *testing.T) {
 	t.Parallel()
@@ -436,18 +436,15 @@ func TestConfigTopicIsTheOneFormAllThreeBuildersUse(t *testing.T) {
 	}
 }
 
-// TestEntityIDSeedIsLanguageIndependentOnEverySubDevicePath pins F2 on all
-// four paths entityIdentity can take, not just the two a shipped fixture
-// reaches.
+// TestEntityIDSeedIsLanguageIndependentOnEverySubDevicePath pins the English
+// seed on all four paths entityIdentity can take, not just the two a shipped
+// fixture reaches.
 //
-// Mutation testing found the gap: making subDeviceBlock (an outdoorUnit
-// management point WITHOUT a serial) seed from the localized name again
-// survived the whole suite, because no ONECTA fixture in this repository has
-// that shape. It is reachable in the field — an outdoor unit whose serial the
-// cloud does not report — and the consequence there is the same one F2
-// describes: an operator switching LANGUAGE gets a second set of entities and
-// the first set is stranded, because Home Assistant never renames a registered
-// entity.
+// No ONECTA fixture in this repository has an outdoorUnit management point
+// WITHOUT a serial (subDeviceBlock), so the scenarios do not reach that path.
+// Seeded from the localized name, an operator switching LANGUAGE gets a second
+// set of entities and the first set is stranded, because Home Assistant never
+// renames a registered entity.
 func TestEntityIDSeedIsLanguageIndependentOnEverySubDevicePath(t *testing.T) {
 	t.Parallel()
 
@@ -481,7 +478,7 @@ func TestEntityIDSeedIsLanguageIndependentOnEverySubDevicePath(t *testing.T) {
 				seeds = append(seeds, entityObjectID(seed, c.p.Topic))
 			}
 			if seeds[0] != seeds[1] {
-				t.Errorf("entity-id seed moves with LANGUAGE: en=%q de=%q (F2)", seeds[0], seeds[1])
+				t.Errorf("entity-id seed moves with LANGUAGE: en=%q de=%q", seeds[0], seeds[1])
 			}
 			if seeds[0] != c.want {
 				t.Errorf("entity-id seed = %q, want %q", seeds[0], c.want)
@@ -501,15 +498,14 @@ func pointFor(topic, mpType, scope string) process.Point {
 	}
 }
 
-// TestSharedSubDeviceMemberIsChosenDeterministically pins F7 of the ADR 0070
-// phase 8 measurement.
+// TestSharedSubDeviceMemberIsChosenDeterministically pins which member of a
+// shared sub-device the config names.
 //
-// A `scope: outdoor` catalogue entry resolves to one point per INDOOR unit,
-// all sharing a unique_id derived from the outdoor serial, and discovery
-// collapses them into one entity. Which member survives decides which device's
-// topic the RETAINED config names. It used to be "whichever came first", which
-// is the order the ONECTA `GET /devices` array arrived in — and nothing
-// promises that order is stable.
+// A `scope: outdoor` catalogue entry resolves to one point per INDOOR unit, all
+// sharing a unique_id derived from the outdoor serial, and discovery collapses
+// them into one entity. Which member survives decides which device's topic the
+// RETAINED config names. The order of the cloud's device list must not decide
+// it: nothing this bridge knows of promises that the order is stable.
 //
 // The test feeds the same points in both orders. If the surviving member
 // depended on arrival order, the two runs would name different topics, which
@@ -562,7 +558,7 @@ func TestSharedSubDeviceMemberIsChosenDeterministically(t *testing.T) {
 
 	for _, key := range []string{"state_topic", "command_topic", "json_attributes_topic", "unique_id"} {
 		if forward[key] != reverse[key] {
-			t.Errorf("%s depends on the order ONECTA returned the devices in: %q vs %q (F7)",
+			t.Errorf("%s depends on the order ONECTA returned the devices in: %q vs %q",
 				key, forward[key], reverse[key])
 		}
 	}

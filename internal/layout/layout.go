@@ -7,13 +7,12 @@
 // # Why this package exists
 //
 // The state topic used to be composed in twelve separate fmt.Sprintf
-// expressions across four packages, and nothing compared them — the cloud
-// poll, the Faikin read path, the weekly scheduler, the composite climate's
-// five synthetic slots and the discovery payloads that name all of them. A
-// drift in any one leaves entities pointing at a topic nobody writes:
-// permanently `unknown` in Home Assistant, nothing in the log. That is F3 of
-// the ADR 0070 phase 8 measurement, and TestStateTopicBuildersAgree in
-// internal/coordinator is the pin that catches it.
+// expressions across four packages, and nothing compared them — the cloud poll,
+// the Faikin read path, the weekly scheduler, the composite climate's five
+// synthetic slots and the discovery payloads that name all of them. A drift in
+// any one leaves entities pointing at a topic nobody writes: permanently
+// `unknown` in Home Assistant, nothing in the log. TestStateTopicBuildersAgree
+// in internal/coordinator is the pin that catches it.
 //
 // # The grammar
 //

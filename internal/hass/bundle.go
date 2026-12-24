@@ -15,12 +15,11 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/process"
 )
 
-// ADR 0070 phase 8 step 6: the device bundle.
+// The device bundle.
 //
-// This file renders what step 4 proved and step 5 plumbed — one retained
-// `<prefix>/device/<node_id>/config` document per Home Assistant device,
-// carrying that device's entire component set — instead of the 264 separate
-// per-entity configs this bridge has published since 0.1.
+// This file renders one retained `<prefix>/device/<node_id>/config` document
+// per Home Assistant device, carrying that device's entire component set.
+// Before 0.12 this bridge published one retained config per entity instead.
 //
 // # The one ordering that cannot be got wrong
 //
@@ -34,14 +33,14 @@ import (
 // The ordering itself lives in publisher.Runtime.PublishBundle (dedup check,
 // then supersede, then publish, aborting before the document if any retraction
 // fails); this bridge's job is only to state the legacy form
-// ([LegacyConfigTopicForms], measured 264 of 264 at step 4) and to make sure the
-// runtime that remembers the retraction is never older than the connection it
-// was made on (coordinator.RuntimeFactory).
+// ([LegacyConfigTopicForms]) and to make sure the runtime that remembers the
+// retraction is never older than the connection it was made on
+// (coordinator.RuntimeFactory).
 
 // OriginName and OriginURL are the `origin` block a device document must carry:
 // discovery.Validate makes origin.name a BLOCKING issue on a bundle, and a
-// blocking bundle publishes nothing at all. On the per-entity form it was
-// optional, which is why F12 of the phase 8 measurement deferred it to here.
+// blocking bundle publishes nothing at all. On the per-entity form it is
+// optional and was not sent.
 const (
 	OriginName = "go-daikin2mqtt"
 	OriginURL  = "https://github.com/SukramJ/go-daikin2mqtt"
@@ -77,10 +76,10 @@ func (b Bundle) Components() []string {
 // exactly the inputs [Discovery.Publish] used to take.
 //
 // prefix is the discovery prefix the documents will be published under. It is
-// passed in rather than read off d.baseTopic so the topic this function
-// returns and the topic publisher.Runtime.PublishBundle actually writes are the
-// same string: the library normalises a prefix written with a trailing slash
-// and this package does not (F15).
+// passed in rather than read off d.baseTopic so the topic this function returns
+// and the topic publisher.Runtime.PublishBundle actually writes are the same
+// string: the library normalises a prefix written with a trailing slash and
+// this package does not.
 func (d *Discovery) RenderBundles(
 	prefix, sw string,
 	points []process.Point,
@@ -220,8 +219,8 @@ func ApplyTombstones(b *discovery.Bundle, prior map[string]discovery.Component) 
 // A bundle carries no top-level unique_id and no top-level `*_topic` keys — the
 // topics sit one level down, inside each component — so the per-entity
 // predicate declines every bundle, in both directions. That is safe (nothing is
-// retracted that should not be) but it is not an ANSWER, and step 6 needs one:
-// the sweep has to be able to say "that device document is a sibling
+// retracted that should not be) but it is not an ANSWER: the tombstone
+// read-back has to be able to say "that device document is a sibling
 // instance's" rather than "I cannot tell".
 //
 // The rule is the per-entity rule applied component by component, unchanged in
@@ -245,10 +244,8 @@ func (d *Discovery) BundleIsOwnConfig(payload []byte) bool {
 		// Redundant today, and stated anyway: an empty claim set makes
 		// ownsTopic decline every topic, and a document naming none is refused
 		// by the `named > 0` test below. Removing this line changes no
-		// behaviour (it is the one mutation of this step that survives, and it
-		// survives because it is equivalent). It is here because the rule is
-		// easier to read at the top than to reconstruct from two conditions
-		// further down.
+		// behaviour. It is here because the rule is easier to read at the top
+		// than to reconstruct from two conditions further down.
 		return false
 	}
 	ours, named := false, 0
@@ -267,7 +264,7 @@ func (d *Discovery) BundleIsOwnConfig(payload []byte) bool {
 		named += n
 	}
 	// The namespace alone is not instance-specific — every go-daikin2mqtt
-	// instance shares it — so a document that named no topic of ours has
-	// proved nothing, exactly as on the per-entity form (F18).
+	// instance shares it — so a document that named no topic of ours has proved
+	// nothing, exactly as on the per-entity form.
 	return ours && named > 0
 }

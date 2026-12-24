@@ -472,9 +472,8 @@ const (
 	MaxSetpoint = 60.0
 )
 
-// Demand bounds. The ONECTA characteristic is a percentage; Faikin accepts
-// 0..100 and the units treat everything below 40 % as 40 %, but the limit
-// itself is the device's business — these bounds only reject nonsense.
+// Demand bounds. The ONECTA characteristic is a percentage. Which limits a unit
+// takes is the device's business — these bounds only reject nonsense.
 const (
 	MinDemand = 0.0
 	MaxDemand = 100.0
@@ -696,18 +695,16 @@ func FormatClock(minute int) string {
 // transliteration table exactly (which in turn matches Home Assistant's own
 // slugify: ä→a, not ae).
 //
-// The two functions built on it do NOT otherwise match, and the comment that
-// used to say "Keep the two in sync" was wrong — measurably so. [Slug] keeps a
-// hyphen; hass.slugify folds it to an underscore. So a SCHEDULE named
-// "EG-Wohnzimmer" becomes switch.daikin_schedule_eg-wohnzimmer, while a DEVICE
-// named "EG-Wohnzimmer" becomes sensor.eg_wohnzimmer_…. Both are internally
+// The two functions built on it do NOT otherwise match. [Slug] keeps a hyphen;
+// hass.slugify folds it to an underscore. So a SCHEDULE named "EG-Wohnzimmer"
+// becomes switch.daikin_schedule_eg-wohnzimmer, while a DEVICE named
+// "EG-Wohnzimmer" becomes sensor.eg_wohnzimmer_…. Both are internally
 // consistent, both survive hass.sanitize (which keeps "-"), and nothing is
 // broken by the difference.
 //
 // It is recorded rather than repaired because a schedule's slug is frozen at
 // creation ([Schedule.ID]): "syncing" the two would re-key every schedule whose
-// name contains a hyphen, and Home Assistant never renames a registered
-// entity. This is F10 of the ADR 0070 phase 8 measurement.
+// name contains a hyphen, and Home Assistant never renames a registered entity.
 // TestSlugDivergesFromHassSlugifyOnTheHyphen pins it.
 var umlautReplacer = strings.NewReplacer(
 	"ä", "a", "ö", "o", "ü", "u", "ß", "ss",

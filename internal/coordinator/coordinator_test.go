@@ -114,8 +114,9 @@ type stubMQTT struct {
 	published map[string]publishedMsg
 	// counts is how often each topic was published to, not just what it last
 	// carried. A retained plane that is republished with the same bytes is
-	// indistinguishable in `published`, and F13 is exactly a question about
-	// whether a republish happens at all.
+	// indistinguishable in `published`, and
+	// TestDataSourceAttributesAreRepublishedEveryPoll asks exactly whether a
+	// republish happens at all.
 	counts  map[string]int
 	handler mqtt.MessageHandler
 	filter  string
@@ -711,8 +712,8 @@ func TestPollOnceErrorHandling(t *testing.T) {
 	}
 }
 
-// TestDataSourceAttributesAreRepublishedEveryPoll pins F13 of the ADR 0070
-// phase 8 measurement.
+// TestDataSourceAttributesAreRepublishedEveryPoll pins that the data_source
+// attributes do not depend on the discovery signature.
 //
 // publishDataSources used to run inside maybePublishDiscovery, AFTER the
 // `changed` gate. The data_source attribute reports which path serves a device
@@ -776,11 +777,11 @@ func TestDataSourceAttributesAreRepublishedEveryPoll(t *testing.T) {
 		t.Errorf("after poll 2, %s published %d times, want 1 — "+
 			"the discovery gate should still suppress an unchanged config", cfgTopic, got)
 	}
-	// The attributes document is OFFERED every poll — that is F13's fix, and it
-	// is why the call sits outside the discovery-signature gate. What reaches
-	// the broker is a separate question, and since step 5 the answer is the
-	// state plane's dedup gate: an unchanged retained value is compared, not
-	// written. Asserting the write count here is asserting the dedup gate.
+	// The attributes document is OFFERED every poll, which is why the call sits
+	// outside the discovery-signature gate. What reaches the broker is a
+	// separate question, and the answer is the state plane's dedup gate: an
+	// unchanged retained value is compared, not written. Asserting the write
+	// count here is asserting the dedup gate.
 	if got := m.countOf(attrs); got != 1 {
 		t.Errorf("after poll 2, %s published %d times, want 1 — "+
 			"an unchanged retained value must not be re-written (the dedup gate)", attrs, got)
@@ -789,10 +790,10 @@ func TestDataSourceAttributesAreRepublishedEveryPoll(t *testing.T) {
 		t.Errorf("%s val = %v, want the data_source document", attrs, v)
 	}
 
-	// And the half F13 actually protects: when the source CHANGES, the document
-	// goes out again — offered every poll, so nothing has to change the point
-	// set for it to be noticed. A gate that swallowed this would leave
-	// data_source permanently stale, which is the defect F13 names.
+	// And the half that matters: when the source CHANGES, the document goes out
+	// again — offered every poll, so nothing has to change the point set for it
+	// to be noticed. A gate that swallowed this would leave data_source
+	// permanently stale.
 	cfg.LocalMode = true
 	cfg.LocalDeviceMap = map[string]string{dev: "Klima"}
 	c.deps.FaikinMQTT = m

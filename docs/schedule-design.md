@@ -1,7 +1,6 @@
 # Design: weekly schedules
 
-This document describes the scheduler planned for the 0.9.x series: a
-seven-day / 24-hour **weekly programme** that drives the climate devices from
+This document describes the scheduler: a seven-day / 24-hour **weekly programme** that drives the climate devices from
 the daemon itself, persisted to disk, configured in the web UI's calendar
 view and switchable from Home Assistant.
 
@@ -52,7 +51,7 @@ fields its blocks carry:
   "type": "outdoor",
   "enabled": true,
   "priority": 0,
-  "targets": [ { "outdoor_serial": "0J723746" } ],
+  "targets": [ { "outdoor_serial": "ODU0000000001" } ],
   "blocks": [
     {
       "id": "b1",
@@ -153,7 +152,7 @@ an empty, valid configuration so a fresh install starts with no schedules.
 
 Validation rejects: unknown device ids are *not* rejected (see "Edge cases"),
 but times off the 30-minute grid, empty `days`, duplicate schedule ids,
-unknown enum values, `setpoint` outside 5…35 °C and blocks longer than 24 h
+unknown enum values, `setpoint` outside 5…60 °C and blocks longer than 24 h
 are.
 
 ## Engine: the week as a ring
@@ -179,9 +178,8 @@ Resolution per device:
 4. Consecutive slots with the same winner collapse into an effective block.
    Its first slot is a **switch point**.
 
-`Resolve(deviceID) []Winner` and `NextChange(deviceID, now) (time.Time,
-Winner)` are the only two functions the engine needs from this file. Both are
-pure and table-testable.
+`Resolve(doc, targetKey)` returns the resolved `Week`, and `Week.NextChange`
+the next switch point in it. Both are pure and table-testable.
 
 ### Timer, not polling
 
@@ -207,27 +205,16 @@ idempotence cache and waits for the next switch point.
 ## Coordinator integration
 
 `internal/coordinator/schedule.go` implements the engine's `Applier`. It
-produces the same `writeReq` values the MQTT `/set` subscription produces and
-feeds them into the same channel:
+produces the same `writeReq` values the MQTT `set` subscription produces and
+feeds them into the same channel. For an indoor unit these are:
 
-```go
-// ApplySchedule applies a block's target state. The requests travel through
-// the regular queue: sequential drain, cloud lock, multi-split mode sync and
-// the backend choice (Faikin/cloud) all apply unchanged.
-func (c *Coordinator) ApplySchedule(ctx context.Context, deviceID string, a schedule.Action) {
-    emb, ok := c.climateEmbeddedID(deviceID)
-    if !ok {
-        return // device not known yet — the next poll fills the cache
-    }
-    // Order matters: the setpoint PATCH path contains {mode}, resolved from
-    // modeCache. noteWrite updates that cache immediately, so the mode must
-    // be written before the temperature.
-    c.enqueue(writeReq{deviceID, emb, hass.HVACModeTopic, a.HVACPayload()})
-    if a.Setpoint != nil {
-        c.enqueue(writeReq{deviceID, emb, "temperature_setpoint", a.SetpointPayload()})
-    }
-}
-```
+1. `hvac_mode`, with the block's power and mode in one value;
+2. `temperature_setpoint`, only when the block runs the unit and sets one.
+
+The order matters: the setpoint's PATCH path contains `{mode}`, which is
+resolved from `modeCache`, and `noteWrite` updates that cache when the mode is
+written. A device no poll has resolved yet yields `ErrDeviceUnknown`; the next
+completed poll wakes the engine.
 
 What that inherits:
 
@@ -331,9 +318,8 @@ part is which is which:
 - Timestamps: `schedule_next_change` publishes RFC 3339 with
   `device_class: timestamp`, so Home Assistant formats it in the *viewer's*
   language rather than the daemon's.
-- The `schedule_state` attributes document (`schedule_id`, `block_id`,
-  `power`, `hvac_mode`, `setpoint`, `until`). Automations must match on these,
-  never on the display string.
+- The token `idle` of `schedule_state`. Automations match on the token, not on
+  the label shown for it.
 
 **Neither** — user content, stored and shown verbatim in every language:
 a schedule's `name` and a block's `label`. There is no `name_de` for user
@@ -383,9 +369,8 @@ in the two UIs and break every screenshot in the documentation.
 
 ### Localised API errors
 
-The REST layer keeps its current shape (an English developer-facing `error`
-string, as `writeError` produces today) and adds a stable `code` the UI
-resolves through its bundle:
+The REST layer answers with an English developer-facing `error` string and a
+stable `code` the UI resolves through its bundle:
 
 ```json
 { "error": "block 2: start must be on a 30-minute boundary",
@@ -393,7 +378,7 @@ resolves through its bundle:
   "field": "blocks[2].start" }
 ```
 
-New bundle keys live under `sched.*` in both
+The bundle keys live under `sched.*` in both
 `internal/web/assets/tools-i18n/en.json` and `de.json`; error keys under
 `sched.err.<code>`. A missing key falls back to the raw key, as `t()`
 already does, so a new error code never renders as an empty string.
@@ -409,7 +394,7 @@ uses.
 | `GET /api/schedules` | All schedules, localised HVAC-mode options, the schedulable outdoor units, current revision |
 | `POST /api/schedules` | Create; `201` with the generated slug |
 | `PUT /api/schedules/{id}` | Replace; `409` on a stale revision |
-| `DELETE /api/schedules/{id}` | Delete; also clears the retained HA config |
+| `DELETE /api/schedules/{id}` | Delete; the switch leaves the scheduler's device document with it |
 | `POST /api/schedules/{id}/enable` | Toggle only — the same path the HA switch takes |
 | `GET /api/schedules/preview?target=…` | Resolved week for a device id or `outdoor:<serial>`: effective blocks, next switch point, mode conflicts (indoor only). `?device=` stays accepted for an SPA cached from 0.9.x |
 
@@ -436,12 +421,11 @@ homeassistant/device/daikin_scheduler/config                 # retained device d
 
 The two per-device sensors are synthesised like the refresh button: catalog
 entries matching a characteristic the cloud never reports
-(`daemonSchedule`), so they travel the regular discovery path including
-orphan reconciliation. The switches are published by
+(`daemonSchedule`), so they travel the regular discovery path. The switches are published by
 `internal/hass/schedule.go` against a dedicated device
 (`identifiers: ["daikin_scheduler"]`, `configuration_url` pointing at the web
-UI) and are included in the published-topic set so a deleted schedule's
-config is cleared like any other orphan.
+UI). A schedule deleted while the daemon runs is marked removed in that
+document; one deleted while it is stopped leaves its switch behind.
 
 ## Configuration reference
 
@@ -457,7 +441,7 @@ with the mapping in `script/run.sh`.
 
 ## Web UI
 
-A new "Schedules" section in the existing vanilla SPA (no build step):
+The "Schedules" section of the tools page, plain JavaScript without a build step:
 a 7 × 24 calendar with 30-minute snapping, drag to create, a block dialog,
 the schedule list with priority and enable switches, and a conflict warning.
 Blocks that lost the priority resolution stay visible as hatched ghosts, so
@@ -475,7 +459,7 @@ existing CSS custom properties and both themes.
 | **DST, October** | The doubled hour produces two identical switch points; the second is dropped by the idempotence check. |
 | **Multi-split mode conflict** | If one device schedules cooling while another on the same outdoor unit schedules heating, the hardware cannot comply. The UI checks this across all enabled schedules and warns with the time window and the devices involved. It still saves; at runtime the mode sync resolves it as "last write wins". |
 | **Partially mapped installation** | The backend choice is per device. A schedule targeting a Faikin device and a cloud-only device drives one locally and PATCHes the other, with no special case in the scheduler. |
-| **Cloud quota (unmapped devices only)** | Up to three PATCHes per device per switch. Three devices × four switches/day ≈ 36 requests — uncritical next to ~108 poll GETs at 200/day. |
+| **Cloud quota (unmapped devices only)** | Up to three PATCHes per device per switch. Three devices × four switches/day ≈ 36 requests — next to about 108 poll GETs a day at the default intervals. |
 | **Cold start** | Locally driven devices also need one cloud poll first (it fills `climateEmbedded` and `modeCache`); the engine waits for it. |
 | **Device offline / write fails** | Logged, not retried: the next block start re-establishes the target state anyway. `schedule_state` reports intent, not the actual device state. |
 | **Device gone from the cloud** | Targets whose device id is no longer reported are skipped and marked "unknown device" in the UI — never silently deleted, so a temporary cloud outage cannot destroy schedules. |
@@ -494,30 +478,12 @@ Table-driven, following the project conventions:
 - `store_test.go` — round-trip, `0600`, atomic replace, missing file,
   rejected invalid documents.
 - `coordinator/schedule_test.go` — stub applier and stub MQTT: request order
-  (mode before setpoint), `scheduler/<id>/enabled/set` routing, no write while
+  (mode before setpoint), routing of the schedule switch's `set` item, no write while
   `modeCache` is empty.
 - `web/schedules_test.go` — CRUD, revision conflict `409`, content-type
   rejection, error `code` presence.
 - `hass/schedule_test.go` — slug stability across renames, `unique_id` and
   `default_entity_id` shape, localised sensor names in both languages.
-
-## Milestones
-
-1. **Model and store** — types, validation, atomic persistence.
-   `internal/schedule/{model,store}.go`
-2. **Ring and resolution** — expansion, priorities, effective blocks, next
-   switch point, conflict detection. `internal/schedule/ring.go`
-3. **Engine and wiring** — timer, catch-up, idempotence, `Applier`; the
-   coordinator side plus the two status sensors.
-   `internal/schedule/engine.go`, `internal/coordinator/schedule.go`
-4. **REST and discovery** — six routes, switch discovery, two catalog
-   entries. `internal/web/schedules.go`, `internal/hass/schedule.go`,
-   `characteristics.yaml`
-5. **Web UI** — calendar, dialog, management, conflict banner, new `sched.*`
-   keys in both i18n bundles.
-
-Steps 1 and 2 are pure library code with no dependency on the rest of the
-daemon.
 
 ## Out of scope
 

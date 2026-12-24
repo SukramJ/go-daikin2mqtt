@@ -22,10 +22,10 @@ import (
 // failingPublisher always reports a broker-side failure so the breaker
 // counts every publish against its threshold.
 //
-// The failure is mqtt.ErrAckTimeout, a broker that stopped acknowledging:
-// since go-mqtt v1.9.0 mqtt.ErrNotConnected is neutral (a publish refused
-// while the link is down is the reconnect loop's business, go-mqtt
-// MQ-P1-api-100), so it no longer opens the circuit.
+// The failure is mqtt.ErrAckTimeout, a broker that stopped acknowledging: since
+// go-mqtt v1.9.0 mqtt.ErrNotConnected is neutral (a publish refused while the
+// link is down is the reconnect loop's business), so it no longer opens the
+// circuit.
 type failingPublisher struct{ calls int }
 
 func (p *failingPublisher) Publish(context.Context, string, []byte, mqtt.QoS, bool, ...mqtt.PublishOption) error {
@@ -102,8 +102,8 @@ func TestMQTTSessionSubscribeBypassesBreaker(t *testing.T) {
 	}
 }
 
-// TestClientIDsComeFromTheConfig pins the wiring half of F1: the two MQTT
-// connections this daemon opens must take their client identifier from the
+// TestClientIDsComeFromTheConfig pins the wiring of the client ids: the two
+// MQTT connections this daemon opens must take their client identifier from the
 // resolved config, so an operator running a second instance can separate them.
 // Reading a constant here is exactly the defect, and it is invisible on the
 // wire until the second instance connects.
@@ -121,7 +121,7 @@ func TestClientIDsComeFromTheConfig(t *testing.T) {
 	// Two differently-configured instances must collide on neither session.
 	other := &config.Config{MQTTClientID: config.DefaultMQTTClientID}
 	if mainClientID(cfg) == mainClientID(other) || faikinClientID(cfg) == faikinClientID(other) {
-		t.Error("two instances still share a client id — F1 is not fixed")
+		t.Error("two instances still share a client id")
 	}
 
 	// And the unconfigured instance must still present the pre-fix strings.
@@ -133,7 +133,8 @@ func TestClientIDsComeFromTheConfig(t *testing.T) {
 	}
 }
 
-// TestTheWillWritesTheTopicEveryEntityReads is the cross-package half of F3.
+// TestTheWillWritesTheTopicEveryEntityReads compares the availability topic
+// across packages.
 //
 // The bridge's availability topic is composed by three different packages: the
 // Last Will here, Coordinator.PublishOnline's connected level, and the bridge
@@ -157,9 +158,9 @@ func TestTheWillWritesTheTopicEveryEntityReads(t *testing.T) {
 	if will.Topic != "daikin/connected" {
 		t.Errorf("will topic = %q, want %q", will.Topic, "daikin/connected")
 	}
-	// What every discovery payload's bridge availability entry names. Since
-	// step 5 these cannot drift: publisher.Config takes the Layout rather than
-	// a status-topic literal, derives the topic from Layout.Bridge() and PANICS
+	// What every discovery payload's bridge availability entry names. These
+	// cannot drift: publisher.Config takes the Layout rather than a
+	// status-topic literal, derives the topic from Layout.Bridge() and PANICS
 	// on a StatusTopic that disagrees with it — so this assertion is now a
 	// statement about the layout rather than about two hand-kept copies.
 	if adv := hass.New(cfg.HASSBaseTopic, cfg.MQTTTopic, cfg.Language, nil).ConnectedTopic(); adv != will.Topic {
@@ -184,11 +185,11 @@ func TestTheWillWritesTheTopicEveryEntityReads(t *testing.T) {
 		t.Errorf("the CONNECT will %+v does not carry the runtime's will %+v", connect, will)
 	}
 
-	// The three wire values of the will itself: "0" (spec §3.1), retained,
-	// QoS 0. Retained because a marker that is not retained tells nothing to
-	// a Home Assistant that subscribes after the crash — which is exactly when
-	// it needs to be told. QoS 0 because that is what this bridge has always
-	// connected with, and publisher.QoS's zero value would have made it 1 (F9).
+	// The three wire values of the will itself: "0" (spec §3.1), retained, QoS
+	// 0. Retained because a marker that is not retained tells nothing to a Home
+	// Assistant that subscribes after the crash — which is exactly when it
+	// needs to be told. QoS 0 because that is what this bridge has always
+	// connected with, and publisher.QoS's zero value would have made it 1.
 	if string(will.Payload) != "0" {
 		t.Errorf("will payload = %q, want %q", will.Payload, "0")
 	}

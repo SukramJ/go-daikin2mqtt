@@ -258,10 +258,9 @@ func TestLocalDeviceMapFromEnv(t *testing.T) {
 	}
 }
 
-// TestMQTTClientIDIsConfigurable pins F1 of the ADR 0070 phase 8
-// measurement: the client identifier was a compile-time constant with no
-// override, so two daemons on one broker presented the same id and the
-// broker disconnected each in turn (MQTT 3.1.1 §3.1.3.2 / 5.0 §3.1.4).
+// TestMQTTClientIDIsConfigurable pins the override of the client identifier:
+// with a fixed one two daemons on one broker present the same id and the broker
+// disconnects each in turn (MQTT 3.1.1 §3.1.3.2 / 5.0 §3.1.4).
 //
 // Three things have to hold at once for the fix to be safe: the key works
 // from YAML, it works from the environment (the add-on supplies every
@@ -336,7 +335,7 @@ func TestMQTTClientIDIsConfigurable(t *testing.T) {
 			t.Fatalf("Load b: %v", err)
 		}
 		if a.MQTTClientID == b.MQTTClientID {
-			t.Fatalf("two instances still share the client id %q — F1 is not fixed", a.MQTTClientID)
+			t.Fatalf("two instances still share the client id %q", a.MQTTClientID)
 		}
 	})
 }
