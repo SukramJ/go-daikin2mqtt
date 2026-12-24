@@ -110,6 +110,22 @@ Pin a specific version:
 curl -sSfL https://raw.githubusercontent.com/SukramJ/go-daikin2mqtt/main/script/install.sh | sudo bash -s -- 0.2.2
 ```
 
+The service keeps the OAuth token, the schedules and the diagnostic reports in
+`/var/lib/go-daikin2mqtt`, which only its user can read; it cannot write to
+`/etc/go-daikin2mqtt`. Run the helper CLI with the same place, so that both use
+one token. This connects the bridge to your Daikin account when the web UI is
+off:
+
+```bash
+sudo -u daikin env XDG_CONFIG_HOME=/var/lib/go-daikin2mqtt \
+  daikin2mqtt-util auth --config /etc/go-daikin2mqtt/config.yaml
+sudo systemctl restart go-daikin2mqtt
+```
+
+Running the installer again updates the program and rewrites the systemd unit;
+`config.yaml` stays as it is. Keep changes to the unit in a drop-in
+(`systemctl edit go-daikin2mqtt`).
+
 ### Docker
 
 ```bash
@@ -174,7 +190,8 @@ notes. It only listens, so it sees a change at the next poll. Both go into
 the *Device support* issue form.
 
 The newest 20 reports per kind are kept in `$DAIKIN_DATA_DIR/diagreports`
-(the add-on: `/data/diagreports`), else
+(the add-on: `/data/diagreports`; the service of the Linux installer:
+`/var/lib/go-daikin2mqtt/daikin2mqtt/diagreports`), else
 `$XDG_STATE_HOME/daikin2mqtt/diagreports` or
 `~/.local/state/daikin2mqtt/diagreports`; without a writable directory they
 stay in memory. In a container, mount a volume and set `DAIKIN_DATA_DIR`.

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"sort"
 	"strings"
 
@@ -41,6 +42,41 @@ var allowedPlatforms = map[string]bool{
 	"number":        true,
 	"climate":       true,
 	"button":        true,
+}
+
+// FileName is the name the catalog is shipped under.
+const FileName = "characteristics.yaml"
+
+// Locate returns the catalog a program uses when none is named: the one in the
+// working directory, or else the one beside the program, where the release
+// archive and the installer put it. Without either it returns [FileName], so
+// that opening it names the missing file.
+func Locate() string {
+	exe, err := os.Executable()
+	if err != nil {
+		return FileName
+	}
+	return locate(exe)
+}
+
+// locate is [Locate] for the program at exe, which may be a link into the
+// directory it is installed in.
+func locate(exe string) string {
+	if isFile(FileName) {
+		return FileName
+	}
+	if target, err := filepath.EvalSymlinks(exe); err == nil {
+		exe = target
+	}
+	if beside := filepath.Join(filepath.Dir(exe), FileName); isFile(beside) {
+		return beside
+	}
+	return FileName
+}
+
+func isFile(path string) bool {
+	st, err := os.Stat(path)
+	return err == nil && !st.IsDir()
 }
 
 // Load parses and validates a YAML catalog document from r. The document is
