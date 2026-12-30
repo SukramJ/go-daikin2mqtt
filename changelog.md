@@ -42,8 +42,11 @@
 ## Fixed
 
 - **Text given as an environment variable or as an add-on option stays as
-  typed**: a password or login that looks like a number, `0815` for example,
-  was read as the number `815`.
+  typed**: a password, a login, a topic or a client ID that looks like a
+  number or a switch was rewritten, `0815` to `815`, `1.50` to `1.5`, `TRUE` to
+  `true`. If one of yours does, for instance in `DAIKIN_MQTT_TOPIC`,
+  `DAIKIN_HASS_BASE_TOPIC` or `DAIKIN_MQTT_CLIENT_ID`, the bridge now uses it as
+  you typed it: set the shorter form to keep the topics you have.
 
 # Version 0.22.0 (2026-12-24)
 
