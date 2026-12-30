@@ -315,20 +315,19 @@ func TestSlotStartAcrossDST(t *testing.T) {
 	}
 
 	// Spring forward: 2026-03-29 02:00 → 03:00, so 02:30 does not exist.
-	// time.Date normalises it to 03:30 CEST; the schedule follows the wall
-	// clock rather than drifting an hour.
+	// It starts when the clock jumps past it.
 	from := time.Date(2026, 3, 29, 1, 0, 0, 0, loc)
 	got := SlotStart(slot(6, "02:30"), from, loc)
-	if h, m := got.Hour(), got.Minute(); h != 3 || m != 30 {
-		t.Errorf("missing hour: got %v (%02d:%02d), want 03:30 local", got, h, m)
+	if h, m := got.Hour(), got.Minute(); h != 3 || m != 0 {
+		t.Errorf("missing hour: got %v (%02d:%02d), want 03:00 local", got, h, m)
 	}
 
 	// Autumn: 2026-10-25 03:00 → 02:00, so 02:30 happens twice. The first
 	// occurrence is the one a wall-clock schedule fires on.
 	from = time.Date(2026, 10, 25, 1, 0, 0, 0, loc)
 	got = SlotStart(slot(6, "02:30"), from, loc)
-	if h, m := got.Hour(), got.Minute(); h != 2 || m != 30 {
-		t.Errorf("doubled hour: got %v (%02d:%02d), want 02:30 local", got, h, m)
+	if want := time.Date(2026, 10, 25, 0, 30, 0, 0, time.UTC); !got.Equal(want) {
+		t.Errorf("doubled hour: got %v, want the first 02:30, %v", got, want.In(loc))
 	}
 	if !got.After(from) {
 		t.Errorf("doubled hour: %v must be after %v", got, from)

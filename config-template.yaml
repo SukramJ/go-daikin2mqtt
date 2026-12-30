@@ -141,8 +141,9 @@ SCHEDULE_STORE_PATH: ""
 # own zone. Set this when the host runs on UTC but the schedule should follow
 # local time (including daylight saving).
 SCHEDULE_TIMEZONE: ""
-# How long (seconds) after a missed block start the target state is still
-# applied. Covers a restart that interrupted a switch, without overwriting a
+# How long (seconds) after a missed switch point (a block start, a return to
+# the schedule below or a switch-off at a block's end) it is still carried
+# out. Covers a restart that interrupted a switch, without overwriting a
 # manual change made hours ago. 1800 = one scheduling slot.
 SCHEDULE_CATCHUP: 1800
 

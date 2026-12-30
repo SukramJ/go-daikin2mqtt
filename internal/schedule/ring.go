@@ -142,6 +142,21 @@ func (w *Week) RunStart(at int) int {
 	return w.slot(at)
 }
 
+// switchOff returns the block whose end asks to switch off in the gap now lies
+// in, and when it ended; nil when now is not in a gap or nothing is asked for.
+func (w *Week) switchOff(now time.Time) (*Claim, time.Time) {
+	cur := SlotAt(now)
+	if w.At(cur) != nil {
+		return nil, time.Time{}
+	}
+	start := w.RunStart(cur)
+	c := w.At(start - 1)
+	if c == nil || c.OnEnd != EndOff {
+		return nil, time.Time{}
+	}
+	return c, SlotStartBefore(start, now, now.Location())
+}
+
 // slot brings any slot number onto the ring.
 func (*Week) slot(n int) int { return ((n % SlotsPerWeek) + SlotsPerWeek) % SlotsPerWeek }
 
@@ -194,14 +209,22 @@ func (w *Week) Segments(day int) []Segment {
 
 // --- wall-clock mapping ----------------------------------------------------
 
-// SlotAt returns the ring index of the slot containing t (Monday = day 0).
+// The clock is taken to run forward only: where it is set back, the repeated
+// time belongs to the slot that was in force when that happened, and where it is
+// set forward, the skipped slots begin at that moment. So every slot begins once
+// a week, and [SlotAt], [SlotStart] and [SlotStartBefore] agree on when.
+
+// SlotAt returns the ring index of the slot in force at t (Monday = day 0).
 func SlotAt(t time.Time) int {
+	if back, by := setBack(t); by > 0 {
+		t = back.Add(-1)
+	}
 	day := (int(t.Weekday()) + 6) % 7 // Go: Sunday = 0 → Monday = 0
 	return day*SlotsPerDay + (t.Hour()*60+t.Minute())/SlotMinutes
 }
 
-// SlotStart returns the wall-clock time at which the given slot next starts,
-// at or after `from`. It is built with time.Date in loc rather than by adding
+// SlotStart returns the time at which the given slot next starts, at or after
+// `from`. It is built from the wall clock in loc rather than by adding
 // durations, so a DST transition shifts the schedule with the wall clock
 // instead of drifting an hour off.
 func SlotStart(slot int, from time.Time, loc *time.Location) time.Time {
@@ -209,28 +232,70 @@ func SlotStart(slot int, from time.Time, loc *time.Location) time.Time {
 		loc = time.Local
 	}
 	from = from.In(loc)
-	slot = ((slot % SlotsPerWeek) + SlotsPerWeek) % SlotsPerWeek
-	day := slot / SlotsPerDay
-	minute := (slot % SlotsPerDay) * SlotMinutes
-
-	curDay := (int(from.Weekday()) + 6) % 7
-	delta := (day - curDay + 7) % 7
-	t := time.Date(from.Year(), from.Month(), from.Day()+delta, 0, minute, 0, 0, loc)
+	t := slotStartOn(slot, from, 0)
 	if t.Before(from) {
-		t = time.Date(from.Year(), from.Month(), from.Day()+delta+7, 0, minute, 0, 0, loc)
+		t = slotStartOn(slot, from, 7)
 	}
 	return t
 }
 
-// SlotStartBefore returns the most recent wall-clock start of the given slot
-// at or before `from` — used to decide whether a block start is still inside
-// the catch-up window after a restart.
+// SlotStartBefore returns the most recent start of the given slot at or before
+// `from` — used to decide whether a switch point is still inside the catch-up
+// window.
 func SlotStartBefore(slot int, from time.Time, loc *time.Location) time.Time {
-	t := SlotStart(slot, from, loc)
+	if loc == nil {
+		loc = time.Local
+	}
+	from = from.In(loc)
+	t := slotStartOn(slot, from, 0)
 	if t.After(from) {
-		t = t.AddDate(0, 0, -7)
+		t = slotStartOn(slot, from, -7)
 	}
 	return t
+}
+
+// slotStartOn returns when the slot starts on its weekday on or next after the
+// day of `from`, moved by a number of days.
+func slotStartOn(slot int, from time.Time, days int) time.Time {
+	slot = ((slot % SlotsPerWeek) + SlotsPerWeek) % SlotsPerWeek
+	curDay := (int(from.Weekday()) + 6) % 7
+	days += (slot/SlotsPerDay - curDay + 7) % 7
+	return wallClock(from.Year(), from.Month(), from.Day()+days, (slot%SlotsPerDay)*SlotMinutes, from.Location())
+}
+
+// wallClock returns the moment the clock in loc first shows the given minute of
+// a day, or is set forward past it. time.Date does not say which side of a
+// transition it answers for either case.
+func wallClock(year int, month time.Month, day, minute int, loc *time.Location) time.Time {
+	t := time.Date(year, month, day, 0, minute, 0, 0, loc)
+	_, offset := t.Zone()
+	shown := t.Add(time.Duration(offset) * time.Second)
+	switch wanted := time.Date(year, month, day, 0, minute, 0, 0, time.UTC); {
+	case shown.After(wanted): // skipped, t lies after the transition
+		start, _ := t.ZoneBounds()
+		return start
+	case shown.Before(wanted): // skipped, t lies before it
+		_, end := t.ZoneBounds()
+		return end
+	}
+	_, by := setBack(t)
+	return t.Add(-by)
+}
+
+// setBack reports whether the clock shows at t a time it has shown before: when
+// it was set back and by how much, or zero.
+func setBack(t time.Time) (at time.Time, by time.Duration) {
+	start, _ := t.ZoneBounds()
+	if start.IsZero() {
+		return time.Time{}, 0
+	}
+	_, before := start.Add(-1).Zone()
+	_, now := t.Zone()
+	by = time.Duration(before-now) * time.Second
+	if by <= 0 || t.Sub(start) >= by {
+		return time.Time{}, 0
+	}
+	return start, by
 }
 
 // --- conflicts -------------------------------------------------------------

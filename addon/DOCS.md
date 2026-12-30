@@ -61,7 +61,7 @@ Everything else has sensible defaults; use the reference below to fine-tune.
 | `multisplit_outdoor_aggregate` | bool | `true` | Surface outdoor-shared settings (outdoor silent, eco, demand) as one entity per outdoor unit, fanning writes out to every member unit. |
 | `schedule_enable` | bool | `false` | Run weekly schedules: a seven-day programme edited in the add-on's calendar view. Each schedule also becomes a Home Assistant switch. See "Weekly schedules" below. |
 | `schedule_timezone` | str | `""` | IANA zone the schedules' wall-clock times are read in (e.g. `Europe/Berlin`). **Leave empty** to use the system zone, which under Home Assistant is the Supervisor's — normally what you want. |
-| `schedule_catchup` | int | `1800` | Seconds after a missed block start during which the target state is still applied. Covers a restart that interrupted a switch without overwriting a manual change made hours ago. |
+| `schedule_catchup` | int | `1800` | Seconds after a missed switch point (a block start, a return to the schedule below or a switch-off at a block's end) during which it is still carried out. Covers a restart that interrupted a switch without overwriting a manual change made hours ago. |
 | `enforce_mutual_exclusive` | bool | `true` | Powerful and eco cannot run together (both act on the shared outdoor compressor). Turning eco on clears powerful. Turning powerful on suspends eco group-wide and remembers it; when powerful ends (manually or after the 20-minute hardware timeout) eco is restored, since the hardware does not restore it itself. |
 
 ### Opening the web UI by a port
