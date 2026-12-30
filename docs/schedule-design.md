@@ -203,6 +203,14 @@ override rule. It applies the active block only when it took effect less than
 block of higher priority that covered it, which is a switch point too. Otherwise it only seeds the
 idempotence cache and waits for the next switch point.
 
+### The end of a block
+
+A block with `on_end: off` switches the unit off when a gap follows it. That
+switch-off is applied under the same rule as a block start: once, and only
+within `SCHEDULE_CATCHUP` of the block's end. When another block takes over,
+its state applies instead. An outdoor schedule has no power to switch, so the
+editor does not offer the option there and the engine ignores it.
+
 ## Coordinator integration
 
 `internal/coordinator/schedule.go` implements the engine's `Applier`. It

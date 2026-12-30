@@ -70,7 +70,8 @@ type EndAction string
 const (
 	// EndNone leaves the device as the block left it (the default).
 	EndNone EndAction = "none"
-	// EndOff switches the device off at the end of the block.
+	// EndOff switches the device off at the end of the block. It has no
+	// effect in an outdoor schedule, whose settings have no power.
 	EndOff EndAction = "off"
 )
 
