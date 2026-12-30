@@ -411,14 +411,15 @@ switchable from HA. Full rationale in `docs/schedule-design.md`.
   equal priority the block that started more recently. `Segments` collapses equal
   neighbours into the effective blocks the calendar draws.
 - **Writes happen at switch points only** (`engine.go`). A single `time.Timer` is armed
-  on the next switch point computed as *wall-clock* time (`time.Date` in the configured
-  zone), so DST shifts the schedule with the clock. Two mechanisms keep "manual wins
+  on the next switch point computed as *wall-clock* time (`SlotStart`, in the configured
+  zone), so DST shifts the schedule with the clock; a slot in the skipped or the repeated
+  hour begins exactly once. Two mechanisms keep "manual wins
   until the next block": an idempotence cache per device (an action equal to the last
-  applied one is not rewritten — this also absorbs the doubled hour in autumn) and the
+  applied one is not rewritten) and the
   **catch-up window** (`SCHEDULE_CATCHUP`, default 30 min): apply only when the block
   took effect (its start, or the end of a block that covered it: `Week.RunStart`) at most that long ago. On a timer tick the age is ~0; a daemon restarted deep
   inside a block records the state without writing. A block with `on_end: off` that a gap follows is switched off
-  under the same rule. A **gap clears** the cache, because
+  under the same rule, but never for an end that had passed when the document changed (`install`). A **gap clears** the cache, because
   after "no intervention" the same target state is a fresh instruction again.
 - **No second write path.** `Coordinator.ApplySchedule` produces the same `writeReq`
   values an inbound `/set` produces and feeds the same channel, so multi-split mode sync,

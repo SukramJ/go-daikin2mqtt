@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"sync"
 	"time"
 )
@@ -96,6 +97,9 @@ type Engine struct {
 	doc  *Document
 	loc  *time.Location
 	last map[string]string // deviceID → last applied action signature
+	// passed holds per target when a change of the document last brought in a
+	// switch-off whose time had passed. An end up to then is not written.
+	passed map[string]time.Time
 
 	// wake carries "re-evaluate now" requests (config changed, devices became
 	// known). Capacity 1: a pending wake-up already covers any further one.
@@ -129,6 +133,7 @@ func NewEngine(o Options) (*Engine, error) {
 		states:  o.States,
 		doc:     doc,
 		last:    map[string]string{},
+		passed:  map[string]time.Time{},
 		wake:    make(chan struct{}, 1),
 	}
 	e.loc = resolveLocation(o.Timezone, doc.Timezone, log)
@@ -177,6 +182,26 @@ func (e *Engine) Wake() {
 	}
 }
 
+// install puts a changed document into force. The caller holds mu.
+//
+// A change can put an end with "switch off" into the past: a schedule is
+// enabled, the option added or a block shortened after that end. Nothing was
+// due then, so it is not written. An end that was due before the change stays
+// due, for a write that has not succeeded yet.
+func (e *Engine) install(next *Document) {
+	now := time.Now().In(e.loc)
+	for _, key := range next.TargetKeys() {
+		end, at := Resolve(next, key).switchOff(now)
+		if end == nil {
+			continue
+		}
+		if old, oldAt := Resolve(e.doc, key).switchOff(now); old == nil || !oldAt.Equal(at) {
+			e.passed[key] = now
+		}
+	}
+	e.doc = next
+}
+
 // Replace validates, persists and installs a new document. When expectRev is
 // non-negative it must match the current revision, otherwise ErrStaleRevision
 // is returned and nothing is written. The stored revision is bumped on success.
@@ -200,7 +225,7 @@ func (e *Engine) Replace(doc *Document, expectRev int) (*Document, error) {
 		e.mu.Unlock()
 		return nil, err
 	}
-	e.doc = next
+	e.install(next)
 	out := next.Clone()
 	e.mu.Unlock()
 
@@ -231,7 +256,7 @@ func (e *Engine) SetEnabled(id string, on bool) error {
 		e.mu.Unlock()
 		return err
 	}
-	e.doc = next
+	e.install(next)
 	e.mu.Unlock()
 
 	e.log.Info("schedule.toggled", slog.String("schedule", id), slog.Bool("enabled", on))
@@ -260,7 +285,7 @@ func (e *Engine) Delete(id string) error {
 		e.mu.Unlock()
 		return err
 	}
-	e.doc = next
+	e.install(next)
 	e.mu.Unlock()
 
 	e.log.Info("schedule.deleted", slog.String("schedule", id))
@@ -298,6 +323,7 @@ func (e *Engine) Evaluate(ctx context.Context) {
 	e.mu.RLock()
 	doc := e.doc
 	loc := e.loc
+	passed := maps.Clone(e.passed)
 	e.mu.RUnlock()
 
 	if e.states != nil {
@@ -308,12 +334,13 @@ func (e *Engine) Evaluate(ctx context.Context) {
 	cur := SlotAt(now)
 	for _, key := range doc.TargetKeys() {
 		week := Resolve(doc, key)
-		e.evaluateTarget(ctx, doc, key, week, cur, now, loc)
+		e.evaluateTarget(ctx, doc, key, week, cur, now, passed[key])
 	}
 }
 
 // evaluateTarget applies the due action for one target and publishes its state.
-func (e *Engine) evaluateTarget(ctx context.Context, doc *Document, targetKey string, week *Week, cur int, now time.Time, loc *time.Location) {
+// A switch-off due up to passed is not written, see [Engine.install].
+func (e *Engine) evaluateTarget(ctx context.Context, doc *Document, targetKey string, week *Week, cur int, now, passed time.Time) {
 	claim := week.At(cur)
 
 	// The target carries the identity the applier needs (device id plus
@@ -323,21 +350,22 @@ func (e *Engine) evaluateTarget(ctx context.Context, doc *Document, targetKey st
 
 	st := DeviceState{Active: claim}
 	if next, _, ok := week.NextChange(cur); ok {
-		st.NextChange = SlotStart(next, now, loc)
+		st.NextChange = SlotStart(next, now, now.Location())
 	}
 	if e.states != nil {
 		e.states.PublishScheduleState(ctx, target, st)
 	}
 
-	start := week.RunStart(cur)
 	due := instruction{target: target, claim: claim}
+	var since time.Time
 	if claim != nil {
+		since = SlotStartBefore(week.RunStart(cur), now, now.Location())
 		due.action, due.sig = claim.Action, claim.Action.Signature()
 	} else {
 		// A gap means "no intervention", except for what the block before it
 		// asks for at its end.
-		due.claim = week.At(start - 1)
-		if due.claim == nil || due.claim.OnEnd != EndOff || target.IsOutdoor() {
+		due.claim, since = week.switchOff(now)
+		if due.claim == nil || target.IsOutdoor() || !since.After(passed) {
 			// Forget the last action so the next block start is applied even
 			// if it repeats the previous one.
 			e.forget(targetKey)
@@ -348,7 +376,7 @@ func (e *Engine) evaluateTarget(ctx context.Context, doc *Document, targetKey st
 		// Unlike any block's signature, for the same reason.
 		due.sig = "end:" + due.action.Signature()
 	}
-	e.applyDue(ctx, targetKey, due, now.Sub(SlotStartBefore(start, now, loc)))
+	e.applyDue(ctx, targetKey, due, now.Sub(since))
 }
 
 // instruction is what a switch point asks for: a block's action at its start,

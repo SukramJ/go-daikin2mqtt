@@ -37,8 +37,17 @@ func (a *timedApplier) ApplySchedule(ctx context.Context, target Target, act Act
 	if act.Setpoint != nil {
 		line += " " + act.SetpointPayload()
 	}
+	a.mu.Lock()
 	a.at = append(a.at, line)
+	a.mu.Unlock()
 	return a.stubApplier.ApplySchedule(ctx, target, act)
+}
+
+// applied returns what was applied so far.
+func (a *timedApplier) applied() []string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return slices.Clone(a.at)
 }
 
 // layered is a base programme around the clock with an override on Monday

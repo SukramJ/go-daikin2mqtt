@@ -39,6 +39,7 @@
 - **"At block end: switch off" switches the unit off.** The option of the
   weekly schedule was stored but not carried out. Check the blocks that have
   it: from now on the unit goes off at their end when no other block follows.
+  Enabling or saving a schedule does not switch off for an end that has passed.
 - **When a schedule of higher priority ends, the one below it takes over
   again.** Its block was shown as active but not written, so the unit stayed in
   the state of the schedule that had ended, until a block with another state

@@ -142,6 +142,21 @@ func (w *Week) RunStart(at int) int {
 	return w.slot(at)
 }
 
+// switchOff returns the block whose end asks to switch off in the gap now lies
+// in, and when it ended; nil when now is not in a gap or nothing is asked for.
+func (w *Week) switchOff(now time.Time) (*Claim, time.Time) {
+	cur := SlotAt(now)
+	if w.At(cur) != nil {
+		return nil, time.Time{}
+	}
+	start := w.RunStart(cur)
+	c := w.At(start - 1)
+	if c == nil || c.OnEnd != EndOff {
+		return nil, time.Time{}
+	}
+	return c, SlotStartBefore(start, now, now.Location())
+}
+
 // slot brings any slot number onto the ring.
 func (*Week) slot(n int) int { return ((n % SlotsPerWeek) + SlotsPerWeek) % SlotsPerWeek }
 

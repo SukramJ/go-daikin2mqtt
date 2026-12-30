@@ -208,7 +208,22 @@ idempotence cache and waits for the next switch point.
 A block with `on_end: off` switches the unit off when a gap follows it. That
 switch-off is applied under the same rule as a block start: once, and only
 within `SCHEDULE_CATCHUP` of the block's end. When another block takes over,
-its state applies instead. An outdoor schedule has no power to switch, so the
+its state applies instead.
+
+Enabling, creating or saving a schedule never switches off for an end that had
+passed by then, also when the change shortens a running block to such an end:
+the unit stays as it is. An end that was due before the change stays due. A
+block start has no such exception: a block that began within
+`SCHEDULE_CATCHUP` is written when its schedule is enabled. The engine keeps
+this in memory: after a restart within `SCHEDULE_CATCHUP` of the end it cannot
+tell the two apart and switches off.
+
+The option counts for the block that was in force last. When a block of higher
+priority without `on_end: off` covers the last slot before the gap, its end is
+the one that counts, and nothing is switched off, even if a block below it with
+the option ends at the same time.
+
+An outdoor schedule has no power to switch, so the
 editor does not offer the option there and the engine ignores it.
 
 ## Coordinator integration
