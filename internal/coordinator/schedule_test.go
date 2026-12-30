@@ -614,3 +614,36 @@ func TestPollLeavesTargetedScheduleSensorsToTheEngine(t *testing.T) {
 		t.Errorf("untargeted device's schedule_next_change = %+v (published %v), want a retained clear", msg, ok)
 	}
 }
+
+// TestEveryScheduledModeIsWritten: each mode a block may have switches the unit
+// on, sets its operation mode and writes the setpoint for that mode.
+func TestEveryScheduledModeIsWritten(t *testing.T) {
+	for mode, want := range map[schedule.HVACMode]string{
+		schedule.ModeHeat:    "heating",
+		schedule.ModeCool:    "cooling",
+		schedule.ModeAuto:    "auto",
+		schedule.ModeDry:     "dry",
+		schedule.ModeFanOnly: "fanOnly",
+	} {
+		t.Run(string(mode), func(t *testing.T) {
+			cloud := &stubCloud{}
+			c := newCoordinator(t, cloud, newStubMQTT())
+			c.climateEmbedded["dev-1"] = "climateControl"
+			c.modeCache["dev-1/climateControl"] = "none yet"
+			setpoint := 22.0
+			err := c.ApplySchedule(context.Background(), schedule.Target{DeviceID: "dev-1"},
+				schedule.Action{Power: schedule.PowerOn, HVACMode: mode, Setpoint: &setpoint})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for len(c.writes) > 0 {
+				c.handleWrite(context.Background(), <-c.writes)
+			}
+			got := cloud.allPatches()
+			if len(got) != 3 || got[0].value != "on" || got[1].characteristic != "operationMode" || got[1].value != want ||
+				!strings.Contains(got[2].path, "/"+want+"/") {
+				t.Errorf("patches = %+v, want on, %s and its setpoint", got, want)
+			}
+		})
+	}
+}

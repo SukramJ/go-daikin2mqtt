@@ -30,6 +30,8 @@
 - **Closing or reloading the tools page no longer pauses the cloud.** A request
   whose caller went away counted as a failure of ONECTA's; five of them stopped
   polls and commands for a minute.
+- **A scheduled block with the mode "Auto" is carried out.** The mode was refused
+  on the way to the unit, which was neither switched on nor changed.
 - **"At block end: switch off" switches the unit off.** The option of the
   weekly schedule was stored but not carried out. Check the blocks that have
   it: from now on the unit goes off at their end when no other block follows.
