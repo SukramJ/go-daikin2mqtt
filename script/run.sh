@@ -92,6 +92,20 @@ export DAIKIN_LANGUAGE="$(bashio::config 'language')"
 # the UI (the daemon's 127.0.0.1 default is unreachable from the proxy).
 export DAIKIN_WEB_ENABLE="$(bashio::config 'web_enable')"
 export DAIKIN_WEB_BIND="0.0.0.0:8080"
+# The Supervisor's Ingress proxy connects from this address and has signed its
+# user in, whatever name Home Assistant is opened by.
+export DAIKIN_WEB_TRUSTED_PROXIES="172.30.32.2/32"
+if bashio::config.has_value 'web_user'; then
+  export DAIKIN_WEB_USER="$(bashio::config 'web_user')"
+fi
+# Without a password only Ingress is served, also on a mapped port. The daemon
+# refuses a user without a password and a password without a user.
+if bashio::config.has_value 'web_password'; then
+  export DAIKIN_WEB_PASSWORD="$(bashio::config 'web_password')"
+else
+  export DAIKIN_WEB_ALLOWED_PEERS="172.30.32.2/32"
+  bashio::log.info "No web_password set: the web UI is served through Ingress only."
+fi
 
 # The OAuth2 callback is served by the same web UI/port behind Ingress.
 export DAIKIN_OAUTH_CALLBACK_BIND="0.0.0.0:8080"
@@ -166,7 +180,7 @@ export DAIKIN_DATA_DIR="/data"
 export DAIKIN_SCHEDULE_STORE_PATH="/data/schedules.json"
 
 bashio::log.info "Configuration prepared; MQTT server: ${DAIKIN_MQTT_SERVER}:${DAIKIN_MQTT_PORT} (tls=${DAIKIN_MQTT_TLS})"
-bashio::log.info "Web UI / OAuth callback bound to ${DAIKIN_WEB_BIND} (served via Ingress)."
+bashio::log.info "Web UI / OAuth callback bound to ${DAIKIN_WEB_BIND}."
 
 # Hand off to the daemon (becomes PID 1).
 exec /usr/bin/daikin2mqtt

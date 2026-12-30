@@ -515,7 +515,7 @@ OAuth redirect URI from the request behind ingress).
 ## Config
 
 Flat YAML (`config-template.yaml` documents every key). Every key is overridable by a
-`DAIKIN_<KEY>` env var (bool/int/float coerced; else string). Loader pipeline: file → env
+`DAIKIN_<KEY>` env var (a text key as it is, else bool/int/float coerced). Loader pipeline: file → env
 override → defaults → validate. Required: `DAIKIN_CLIENT_ID`/`SECRET`, `MQTT_SERVER`. With
 credentials missing the daemon starts **idle** (web UI reachable for setup) rather than crashing.
 Local-first / multi-split keys (`LOCAL_MODE`, `LOCAL_FAIKIN_*`, `LOCAL_DEVICE_MAP`,

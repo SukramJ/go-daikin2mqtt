@@ -226,7 +226,10 @@ StateDirectory=${SERVICE_NAME}
 StateDirectoryMode=0700
 Environment=XDG_CONFIG_HOME=${STATE_DIR}
 Environment=XDG_STATE_HOME=${STATE_DIR}
-Restart=on-failure
+# The restart command over MQTT ends the daemon cleanly. Restart=always starts
+# it again after that too, and DAIKIN_SUPERVISED tells the daemon so.
+Environment=DAIKIN_SUPERVISED=1
+Restart=always
 RestartSec=5
 TimeoutStopSec=10
 

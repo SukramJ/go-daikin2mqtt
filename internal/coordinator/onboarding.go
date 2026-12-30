@@ -44,11 +44,11 @@ func (o *Onboarding) device(id string) (model.Device, error) {
 // without an entry is unknown — daikin2mqtt-util catalog-check lists the
 // same.
 func (o *Onboarding) DeviceProfile(ctx context.Context, device string) (string, diagreport.DeviceProfile, error) {
+	o.c.identify(diagreport.FromContext(ctx), device)
 	d, err := o.device(device)
 	if err != nil {
 		return "", diagreport.DeviceProfile{}, err
 	}
-	diagreport.FromContext(ctx).Identify("device", identifiers(d)...)
 	resolved := map[string]bool{}
 	points := process.ResolveAt([]model.Device{d}, o.c.deps.Catalog, o.c.deps.Clock())
 	for i := range points {
@@ -134,12 +134,12 @@ func flatten(d model.Device) map[string]string {
 // polls nothing more, so its resolution is the poll interval, and it writes
 // nothing.
 func (o *Onboarding) Watch(_ context.Context, device string, rec *diagreport.Recorder) ([]diagreport.Attr, time.Duration, func(), error) {
+	o.c.identify(rec, device)
 	d, err := o.device(device)
 	if err != nil {
 		return nil, 0, nil, err
 	}
 	rec.SetModel(d.Model)
-	rec.Identify("device", identifiers(d)...)
 	last := flatten(d)
 	baseline := make([]diagreport.Attr, 0, len(last))
 	for _, k := range slices.Sorted(maps.Keys(last)) {

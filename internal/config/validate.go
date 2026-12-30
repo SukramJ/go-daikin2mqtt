@@ -21,6 +21,9 @@ import (
 // can log them all in one shot.
 type ValidationError struct {
 	Issues []string
+	// Config is the refused configuration, for the caller that has to keep
+	// its secrets and names out of what it says about the error.
+	Config *Config
 }
 
 // Error implements the error interface.
@@ -122,6 +125,15 @@ func Validate(c *Config) error {
 		if (c.WebUser == "") != (c.WebPassword == "") {
 			add("WEB_USER and WEB_PASSWORD must both be set or both be empty")
 		}
+		if err := validateHostNames(c.WebAllowedHosts); err != nil {
+			add("WEB_ALLOWED_HOSTS %v", err)
+		}
+		if _, err := c.WebTrustedProxies.Prefixes(); err != nil {
+			add("WEB_TRUSTED_PROXIES %v", err)
+		}
+		if _, err := c.WebAllowedPeers.Prefixes(); err != nil {
+			add("WEB_ALLOWED_PEERS %v", err)
+		}
 	}
 
 	// --- Localisation ---
@@ -157,7 +169,7 @@ func Validate(c *Config) error {
 	}
 
 	if len(issues) > 0 {
-		return &ValidationError{Issues: issues}
+		return &ValidationError{Issues: issues, Config: c}
 	}
 	return nil
 }

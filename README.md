@@ -166,6 +166,22 @@ tree, the weekly-schedule calendar, the manual PATCH test and the
 rate-limit budget. The same server hosts the OAuth `/callback`, so no
 inbound port forwarding is required.
 
+**Who may open it.** With `WEB_USER` and `WEB_PASSWORD` set (both or neither)
+the page asks for them, whatever name it is opened by. Without them it answers
+requests for its IP address, `localhost` and the name in `WEB_BIND`; any other
+name gets a 403. One of these keys is needed when the page is opened by a name
+or through a reverse proxy without credentials:
+
+| Key | Value |
+| --- | --- |
+| `WEB_ALLOWED_HOSTS` | names the page is opened by, without port: `nas.local`, or the name in the `Host` header a reverse proxy sends |
+| `WEB_TRUSTED_PROXIES` | addresses or CIDR prefixes of proxies that sign their users in and pass the browser's `Host` header on, such as Home Assistant's Ingress |
+| `WEB_ALLOWED_PEERS` | addresses or CIDR prefixes that may connect at all, with and without credentials; empty means every address |
+
+Each takes a YAML list or an `a,b` string (`DAIKIN_WEB_ALLOWED_HOSTS=nas.local,bridge`).
+A `REDIRECT_URI` that leads through a reverse proxy counts as well: the
+`/callback` arrives under the proxy's name and from its address.
+
 ## Diagnostic reports
 
 Every start, every cloud poll that fails twice in a row (a dead
@@ -179,7 +195,8 @@ what to try. The web UI lists the reports under **Diagnostics**; "Open issue"
 opens the bug form prefilled and copies the report for pasting. No variant
 carries the OAuth client secret, an access or refresh token or a password —
 they are masked on the console log too; the public one also hashes device
-IDs, serial numbers, MAC addresses and names.
+IDs, serial numbers, addresses, the broker, logins, the host name, the Wi-Fi
+network and device names.
 
 For a unit with missing or wrong values, **Create device profile** lists
 every characteristic of every management point in the last cloud poll with
@@ -242,7 +259,8 @@ var — useful in Docker / systemd setups:
 DAIKIN_MQTT_PASSWORD='change-me' ./bin/daikin2mqtt
 ```
 
-Bool / int / float values are coerced; everything else stays a string.
+The value of a text key (`MQTT_PASSWORD`, `WEB_USER`, …) is taken as it is; for
+the others bool / int / float values are coerced.
 
 **TLS to the broker.** `MQTT_TLS: true` dials the broker over `tls://`
 instead of `tcp://`; an unset `MQTT_PORT` then defaults to `8883` (an
@@ -376,7 +394,10 @@ On by default (mqtt-smarthome 2.0 §7):
 | `MQTT_STATS_INTERVAL` | `60` | seconds; `0` switches the stats topic off |
 
 A restart is accepted when `DAIKIN_SUPERVISED=1` is set, or — when the
-variable is unset — under systemd, Kubernetes or in a container. A container
+variable is unset — under Kubernetes or in a container. The unit of
+`script/install.sh` sets it. A systemd unit of your own needs
+`Environment=DAIKIN_SUPERVISED=1` and `Restart=always`; with
+`Restart=on-failure` systemd would not start the daemon again. A container
 without a restart policy (`--restart unless-stopped`) would then simply stop:
 set `DAIKIN_SUPERVISED=0` there. The Home Assistant add-on sets it to `0`,
 because the Supervisor does not restart an add-on that exited cleanly.

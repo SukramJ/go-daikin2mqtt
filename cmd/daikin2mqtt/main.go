@@ -9,6 +9,7 @@ package main
 import (
 	"context"
 	"crypto/tls"
+	"errors"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -94,15 +95,22 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	reports := openReports(logger, capture, &cfgRef, heads.Offer)
 	startup := reports.Begin(diagreport.KindStartup, diagreport.Begin{Trigger: "start", Global: true})
 	defer func() { startup.Finish(err) }()
+	diag.IdentifyMachine(startup)
 
 	step := startup.Step(diag.StepConfig)
 	cfg, err := loadConfig(configPath, logger)
+	if refused, ok := errors.AsType[*config.ValidationError](err); ok && refused.Config != nil {
+		// Its problems quote values.
+		capture.Redactor().AddSecret(diag.Secrets(refused.Config)...)
+		diag.IdentifyConfig(startup, refused.Config)
+	}
 	step.End(err)
 	if err != nil {
 		return err
 	}
 	cfgRef.Store(cfg)
 	capture.Redactor().AddSecret(diag.Secrets(cfg)...)
+	diag.IdentifyConfig(startup, cfg)
 	if cfg.Debug {
 		level.Set(slog.LevelDebug)
 	}
@@ -145,9 +153,9 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	hc := &http.Client{Timeout: 60 * time.Second}
 	authCfg := auth.Config{ClientID: cfg.ClientID, ClientSecret: cfg.ClientSecret, RedirectURI: cfg.RedirectURI}
 	tokens := auth.NewTokenSource(authCfg, auth.NewStore(cfg.ResolveTokenStorePath(config.OSEnv{})), hc)
+	redactTokens(tokens, capture.Redactor())
 	cloud := client.New(client.Options{
-		// The redactor learns every token the client is handed.
-		Tokens:     redactingTokens{TokenSource: tokens, red: capture.Redactor()},
+		Tokens:     tokens,
 		HTTPClient: hc,
 		ScanIgnore: cfg.ScanIgnoreDuration(),
 		// The cloud's records name it, so a connection report finds them.
@@ -279,8 +287,9 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	// daemon's handler, and a restart is this process's own graceful
 	// shutdown — the same cancel SIGTERM triggers, after which run publishes
 	// `<name>/connected` = 0 and returns nil, so the process exits 0. It is
-	// refused unless something will start it again (DAIKIN_SUPERVISED, else
-	// systemd, Kubernetes or a container marker).
+	// refused unless something will start it again (DAIKIN_SUPERVISED, which
+	// the installer's systemd unit sets, else Kubernetes or a container
+	// marker).
 	//
 	// `maintenance/set/report` cuts a device report; the profile reader is
 	// the coordinator's, set below before the router starts.
@@ -627,16 +636,9 @@ func redactAttr(r *diagreport.Redactor) func([]string, slog.Attr) slog.Attr {
 	}
 }
 
-// redactingTokens hands the cloud client its tokens and tells the redactor
-// each one, so no log line and no report can carry it. Invalidate and the
-// rest of the token source stay as they are.
-type redactingTokens struct {
-	*auth.TokenSource
-	red *diagreport.Redactor
-}
-
-func (t redactingTokens) Token(ctx context.Context) (string, error) {
-	tok, err := t.TokenSource.Token(ctx)
-	t.red.AddSecret(tok)
-	return tok, err
+// redactTokens tells the redactor every access and refresh token the source
+// takes on — stored, from a login in the web UI or refreshed — before anything
+// uses it, so no log line and no report can carry it.
+func redactTokens(tokens *auth.TokenSource, red *diagreport.Redactor) {
+	tokens.OnToken(func(t *auth.Token) { red.AddSecret(t.AccessToken, t.RefreshToken) })
 }

@@ -4,6 +4,25 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
+# Unreleased
+
+- **A mapped port needs a password.** Without `web_password` the web UI is
+  served through the Home Assistant panel only. If you open it by a port
+  assigned under *Network*, or your `redirect_uri` leads to that port through a
+  reverse proxy, set the new options `web_user` and `web_password`; the panel
+  then asks for them too. With an empty `redirect_uri` there is nothing to do.
+- Changed: requests that change something on the web UI's API have to come from
+  the page itself. Reload a page that was open during the update.
+- Changed: the public variant of a diagnostic report also hashes the broker, the
+  logins, the host name, the Wi-Fi network and the names of all devices, also
+  when the start fails.
+- Fixed: a password, a login, a topic or a client ID that
+  looks like a number or a switch was rewritten, `0815` to `815`, `1.50` to
+  `1.5`, `TRUE` to `true`. If your MQTT topic, discovery prefix or client ID
+  does, the bridge now uses it as you typed it: set the shorter form to keep
+  the topics you have.
+- Library updates (go-bridgeui 0.10.0, go-hamqtt 0.46.0, go-mqtt 1.10.0).
+
 # 0.22.0 (2026-12-24)
 
 - Fixed: schedules of a heat pump or boiler with a hot water tank switched the

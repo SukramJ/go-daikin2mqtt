@@ -47,10 +47,12 @@ func do(t *testing.T, s *Server, method, target string, body any) *httptest.Resp
 		if err != nil {
 			t.Fatalf("marshal: %v", err)
 		}
-		r = httptest.NewRequest(method, target, bytes.NewReader(b))
-		r.Header.Set("Content-Type", "application/json")
+		r = newRequest(method, target, bytes.NewReader(b))
 	} else {
-		r = httptest.NewRequest(method, target, http.NoBody)
+		r = newRequest(method, target, http.NoBody)
+	}
+	if method != http.MethodGet {
+		r.Header.Set("Content-Type", "application/json") // as the page does
 	}
 	w := httptest.NewRecorder()
 	s.Handler().ServeHTTP(w, r)
@@ -254,7 +256,7 @@ func TestScheduleContentTypeRequired(t *testing.T) {
 	srv, _ := scheduleServer(t, nil)
 	// A cross-site form can only send simple content types; requiring JSON
 	// blocks them without a token.
-	r := httptest.NewRequest(http.MethodPost, "/api/schedules", strings.NewReader("{}"))
+	r := newRequest(http.MethodPost, "/api/schedules", strings.NewReader("{}"))
 	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	w := httptest.NewRecorder()
 	srv.Handler().ServeHTTP(w, r)
@@ -265,7 +267,7 @@ func TestScheduleContentTypeRequired(t *testing.T) {
 
 func TestScheduleBadJSON(t *testing.T) {
 	srv, _ := scheduleServer(t, nil)
-	r := httptest.NewRequest(http.MethodPost, "/api/schedules", strings.NewReader("{"))
+	r := newRequest(http.MethodPost, "/api/schedules", strings.NewReader("{"))
 	r.Header.Set("Content-Type", "application/json")
 	w := httptest.NewRecorder()
 	srv.Handler().ServeHTTP(w, r)

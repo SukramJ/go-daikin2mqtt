@@ -55,6 +55,9 @@ type Attempts struct {
 	// Immediate tells a failure that is a report at once, whatever
 	// FailAfter says: a dead token, a spent quota.
 	Immediate func(error) bool
+	// Identify names in each report what identifies the home beyond the
+	// attempt's own identifiers; nil names nothing.
+	Identify func(*diagreport.Recorder)
 	// Now is the clock; nil means time.Now.
 	Now func() time.Time
 
@@ -113,6 +116,9 @@ func (a *Attempts) Attempt(at Attempt) func(err error, attrs ...diagreport.Attr)
 		}
 		begin.Subject, begin.Model = at.Subject, at.Model
 		rec := a.Store.Begin(diagreport.KindConnection, begin)
+		if a.Identify != nil {
+			a.Identify(rec)
+		}
 		if ids := nonEmpty(at.Identifiers); len(ids) > 0 {
 			rec.Identify("device", ids...)
 		}

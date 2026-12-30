@@ -177,18 +177,30 @@ func New(d Deps) *Server {
 		// The bundles are embedded and covered by a test.
 		panic("web: " + err.Error())
 	}
+	proxies, err := cfg.WebTrustedProxies.Prefixes()
+	if err != nil {
+		// config.Validate refuses such a list.
+		panic("web: WEB_TRUSTED_PROXIES " + err.Error())
+	}
+	peers, err := cfg.WebAllowedPeers.Prefixes()
+	if err != nil {
+		panic("web: WEB_ALLOWED_PEERS " + err.Error())
+	}
 	s.ui = bridgeui.New(bridgeui.Options{
-		Bind:         cfg.WebBind,
-		User:         cfg.WebUser,
-		Password:     cfg.WebPassword,
-		Realm:        "daikin2mqtt",
-		Logger:       log,
-		Language:     cfg.Language,
-		Layout:       dashboardLayout(cfg),
-		Translations: tr,
-		Routes:       s.register,
-		Reports:      d.Reports,
-		Onboarding:   d.Onboarding,
+		Bind:           cfg.WebBind,
+		User:           cfg.WebUser,
+		Password:       cfg.WebPassword,
+		AllowedHosts:   cfg.WebAllowedHosts,
+		TrustedProxies: proxies,
+		AllowedPeers:   peers,
+		Realm:          "daikin2mqtt",
+		Logger:         log,
+		Language:       cfg.Language,
+		Layout:         dashboardLayout(cfg),
+		Translations:   tr,
+		Routes:         s.register,
+		Reports:        d.Reports,
+		Onboarding:     d.Onboarding,
 	}, newAdapter(d, cfg))
 	return s
 }
@@ -218,25 +230,28 @@ func slow(next http.HandlerFunc) http.HandlerFunc {
 }
 
 // register wires the tools page — its REST API, the OAuth endpoints and its
-// assets — onto the dashboard's mux. The mutating routes take JSON from the
-// same origin only.
+// assets — onto the dashboard's mux. The mutating routes take requests with
+// Content-Type application/json from the same origin only, a DELETE without a
+// body included.
 func (s *Server) register(mux *http.ServeMux) {
+	mutating := func(pattern string, h http.HandlerFunc) { mux.Handle(pattern, bridgeui.SameOrigin(h)) }
+
 	mux.HandleFunc("GET /api/tools/config", s.handleConfig)
 	mux.HandleFunc("GET /api/auth/status", s.handleAuthStatus)
 	mux.HandleFunc("GET /api/auth/login", s.handleAuthLogin)
 	mux.HandleFunc("GET /callback", s.handleCallback)
 	mux.HandleFunc("GET /api/devices", slow(s.handleDevices))
-	mux.HandleFunc("POST /api/patch", slow(s.handlePatch))
+	mutating("POST /api/patch", slow(s.handlePatch))
 	mux.HandleFunc("GET /api/ratelimit", s.handleRateLimit)
 
 	// Weekly schedules. Registered unconditionally: with the scheduler off they
 	// answer 503 with a code the UI understands, which is a clearer signal than
 	// a 404 that could equally mean "old version".
 	mux.HandleFunc("GET /api/schedules", s.handleSchedulesList)
-	mux.HandleFunc("POST /api/schedules", s.handleScheduleCreate)
-	mux.HandleFunc("PUT /api/schedules/{id}", s.handleScheduleUpdate)
-	mux.HandleFunc("DELETE /api/schedules/{id}", s.handleScheduleDelete)
-	mux.HandleFunc("POST /api/schedules/{id}/enable", s.handleScheduleEnable)
+	mutating("POST /api/schedules", s.handleScheduleCreate)
+	mutating("PUT /api/schedules/{id}", s.handleScheduleUpdate)
+	mutating("DELETE /api/schedules/{id}", s.handleScheduleDelete)
+	mutating("POST /api/schedules/{id}/enable", s.handleScheduleEnable)
 	mux.HandleFunc("GET /api/schedules/preview", s.handleSchedulePreview)
 
 	// The tools page: tools.html + static/* assets + tools-i18n/* bundles.

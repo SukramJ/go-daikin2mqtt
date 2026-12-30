@@ -258,3 +258,61 @@ func TestWatchFeedsChanges(t *testing.T) {
 		t.Fatalf("unknown device: %v", err)
 	}
 }
+
+// Every kind of report the coordinator cuts leaves the names of the home out of
+// its public variant: the broker, the logins, the names of all devices, not only
+// of the report's own, and the Wi-Fi network. Bite: drop identifyHome from one of
+// its callers.
+func TestReportsNameNobody(t *testing.T) {
+	shortFollow(t)
+	const dev, emb = "dev1", "climateControl"
+	docs := func(id, name string) string {
+		one := strings.Trim(strings.TrimSpace(string(devicesJSON(id, emb))), "[]")
+		return strings.Replace(one, `"onOffMode"`, `"name": {"value": "`+name+`"}, "wifiConnectionSSID": {"value": "sentinel-wifi"}, "onOffMode"`, 1)
+	}
+	cloud := &stubCloud{devices: []byte("[" + docs(dev, "sentinel-bedroom") + "," + docs("dev2", "sentinel-kitchen") + "]")}
+	c, st := withReports(t, cloud)
+	c.deps.Cfg.MQTTServer, c.deps.Cfg.MQTTLogin, c.deps.Cfg.WebUser = "sentinel-broker", "sentinel-login", "sentinel-user"
+	const text = "sentinel-broker sentinel-login sentinel-user sentinel-bedroom sentinel-kitchen sentinel-wifi"
+	say := func(key, value string) { c.deps.Logger.Warn("test.names", key, value, "err", "about "+text) }
+	// check wants n reports of kind, named of them with the log line.
+	check := func(kind diagreport.Kind, n, named int) {
+		t.Helper()
+		for _, r := range reportsOf(t, st, kind, n) {
+			full, _ := r.JSON(diagreport.Full)
+			if strings.Contains(string(full), text) {
+				named--
+			}
+			public, _ := r.JSON(diagreport.Public)
+			for _, s := range []string{string(public), r.Issue()} {
+				if i := strings.Index(s, "sentinel"); i >= 0 {
+					t.Errorf("the public %s report (%s) holds …%s…", kind, r.Trigger, s[max(0, i-60):min(len(s), i+60)])
+				}
+			}
+		}
+		if named > 0 {
+			t.Errorf("%d %s reports miss the log line, so they show nothing", named, kind)
+		}
+	}
+
+	c.pollOnce(t.Context()) // a start that succeeds keeps no log
+	say("subject", diag.Subject)
+	cloud.getErr = netFailure()
+	c.pollOnce(t.Context())
+	c.pollOnce(t.Context())
+	down := false
+	say("device", dev)
+	c.faikinState(dev, &faikin.State{Up: &down})
+	check(diagreport.KindConnection, 3, 2)
+
+	c.handleWrite(t.Context(), writeReq{deviceID: dev, embeddedID: emb, topic: "room_temperature", payload: "21"})
+	check(diagreport.KindCommand, 1, 1)
+
+	reports := &bridgeui.DeviceReports{Store: st, Onboarding: c.Onboarding(), Logger: c.deps.Logger}
+	reports.Request(t.Context(), dev)
+	for _, r := range reportsOf(t, st, diagreport.KindDevice, 1) {
+		if public, _ := r.JSON(diagreport.Public); strings.Contains(string(public), "sentinel") {
+			t.Errorf("the public device report holds a name: %s", public)
+		}
+	}
+}

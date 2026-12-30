@@ -60,9 +60,10 @@ MQTT_CLIENT_ID: ""
 # Maintenance topics (<MQTT_TOPIC>/maintenance/set/loglevel, .../set/restart,
 # .../stats). On by default. SECURITY: anyone who may publish on the broker can
 # then restart the daemon or raise its log level - secure the broker with ACLs,
-# or set false. A restart is only honoured under a supervisor (systemd,
-# Kubernetes, a container) or with DAIKIN_SUPERVISED=1; DAIKIN_SUPERVISED=0
-# refuses it (e.g. a container without a restart policy).
+# or set false. A restart is only honoured under Kubernetes, in a container or
+# with DAIKIN_SUPERVISED=1, which the installer's systemd unit sets (a unit of
+# your own also needs Restart=always); DAIKIN_SUPERVISED=0 refuses it (e.g. a
+# container without a restart policy).
 MQTT_MAINTENANCE: true
 # Seconds between <MQTT_TOPIC>/maintenance/stats publishes; 0 = off.
 MQTT_STATS_INTERVAL: 60
@@ -74,8 +75,22 @@ HASS_BASE_TOPIC: homeassistant
 # --- Diagnostic web UI (optional; also hosts the OAuth callback) ---
 WEB_ENABLE: false
 WEB_BIND: "127.0.0.1:8080"
+# Set both for a login (HTTP Basic auth), or neither.
 WEB_USER: ""
 WEB_PASSWORD: ""
+# Who may open the page. Without WEB_USER and WEB_PASSWORD it answers requests
+# for its IP address and localhost only. A key is needed when the page is opened
+# by a name or through a reverse proxy without credentials. Each takes a list
+# or an "a,b" string.
+# Names the page is opened by, without port, e.g. ["nas.local", "daikin2mqtt"].
+WEB_ALLOWED_HOSTS: []
+# Addresses or CIDR prefixes of proxies that sign their users in and pass the
+# browser's Host header on; such a proxy may name any host.
+WEB_TRUSTED_PROXIES: []
+# Addresses or CIDR prefixes that may connect at all, with and without
+# credentials; empty = every address. A proxy in front is listed here too, and
+# 127.0.0.0/8 for a browser on the same computer.
+WEB_ALLOWED_PEERS: []
 
 # --- Local-first control (Faikin / Faikout ESP32 modules; optional) ---
 # When on, reads/writes for mapped indoor units go through their local Faikin
