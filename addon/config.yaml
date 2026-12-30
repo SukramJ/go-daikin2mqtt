@@ -38,10 +38,11 @@ panel_title: Daikin
 # Ingress stays the primary path). Assign a host port in the add-on's Network
 # tab only when you need to reach :8080 directly, e.g. to front it with a TLS
 # reverse proxy that provides the HTTPS OAuth `redirect_uri` Daikin requires.
+# The port answers only with web_user and web_password set.
 ports:
   8080/tcp: null
 ports_description:
-  8080/tcp: "Diagnostic web UI / OAuth callback (normally reached via Ingress)"
+  8080/tcp: "Diagnostic web UI / OAuth callback (needs web_user and web_password; normally reached via Ingress)"
 
 # Soft dependency: use the Supervisor's MQTT broker (core-mosquitto) when present.
 services:
@@ -71,6 +72,8 @@ options:
   hass_enable: true
   language: en
   web_enable: true
+  web_user: ""
+  web_password: ""
   refresh_day_interval: 600
   refresh_night_interval: 1800
   local_mode: false
@@ -105,6 +108,8 @@ schema:
   hass_enable: bool
   language: "list(en|de)"
   web_enable: bool
+  web_user: "str?"
+  web_password: "password?"
   refresh_day_interval: int(1,)
   refresh_night_interval: int(1,)
   local_mode: bool

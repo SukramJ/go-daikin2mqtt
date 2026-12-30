@@ -50,7 +50,9 @@ token; re-register it if the token ever changes (e.g. after a reinstall).
 
 **Alternative (explicit reverse proxy / tunnel):** set the `redirect_uri`
 option to an HTTPS URL that forwards to the add-on's `:8080`. For a reverse
-proxy, first expose the port — open the add-on's **Network** tab and map host
+proxy, first set `web_user` and `web_password`, because without a password the
+add-on serves Ingress only and refuses the return from the Daikin login. Then
+expose the port — open the add-on's **Network** tab and map host
 port `8080` (unmapped by default, since Ingress needs no open port) — then
 point your proxy at `http://<ha-host>:8080` and register the *same* URL with
 the portal.

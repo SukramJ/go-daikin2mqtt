@@ -1392,7 +1392,10 @@ async function savePlan() {
 async function deletePlan() {
   if (!planCtx || planCtx.isNew) return;
   try {
-    const res = await fetch("api/schedules/" + encodeURIComponent(planCtx.copy.id), { method: "DELETE" });
+    const res = await fetch("api/schedules/" + encodeURIComponent(planCtx.copy.id), {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" }, // the server wants it of every change
+    });
     if (!res.ok) throw await apiError(res);
     document.getElementById("plan-dialog").close();
     await loadSchedules();

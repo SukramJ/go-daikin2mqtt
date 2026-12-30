@@ -266,8 +266,8 @@ func New(d Deps) *Coordinator {
 		econoSuspend:    map[string]econoSuspendState{},
 		econoLatch:      map[string]bool{},
 		bounds:          map[string]numberBounds{},
-		diag:            newDiagState(d.Reports),
 	}
+	c.diag = newDiagState(d.Reports, c.identifyHome)
 	if d.NewHARuntime != nil {
 		rt := d.NewHARuntime()
 		checkLegacyForms(rt)
@@ -464,8 +464,9 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 		c.noteCloudFailure(ctx, false)
 		return
 	}
-	done(nil, c.rateAttrs()...)
+	// Before the report, which names the devices it knows.
 	c.noteSnapshot(devices)
+	done(nil, c.rateAttrs()...)
 	c.noteCloud(ctx, true)
 
 	c.updateModeCache(devices)

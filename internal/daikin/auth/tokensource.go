@@ -25,6 +25,7 @@ type TokenSource struct {
 
 	mu      sync.Mutex
 	current *Token
+	learn   func(*Token)
 }
 
 // NewTokenSource builds a TokenSource. hc may be nil (a client with a 60s
@@ -38,6 +39,23 @@ func NewTokenSource(cfg Config, store *Store, hc *http.Client) *TokenSource {
 	return &TokenSource{cfg: cfg, store: store, hc: hc}
 }
 
+// OnToken sets fn, which is told every token set the source takes on — read
+// from the store, from a login or refreshed — before the source uses it. Call
+// it before the first use of the source; fn must not call the source.
+func (ts *TokenSource) OnToken(fn func(*Token)) {
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+	ts.learn = fn
+}
+
+// take makes t the current token set. The caller holds ts.mu.
+func (ts *TokenSource) take(t *Token) {
+	if ts.learn != nil && t != nil {
+		ts.learn(t)
+	}
+	ts.current = t
+}
+
 // Invalidate forces the next [TokenSource.Token] call to refresh, even if the
 // cached token has not expired yet. Callers use this when the cloud rejects a
 // token with HTTP 401.
@@ -46,7 +64,7 @@ func (ts *TokenSource) Invalidate() {
 	defer ts.mu.Unlock()
 	if ts.current == nil {
 		if t, err := ts.store.Load(); err == nil {
-			ts.current = t
+			ts.take(t)
 		}
 	}
 	if ts.current != nil {
@@ -60,7 +78,7 @@ func (ts *TokenSource) Invalidate() {
 func (ts *TokenSource) SetToken(t *Token) error {
 	ts.mu.Lock()
 	defer ts.mu.Unlock()
-	ts.current = t
+	ts.take(t)
 	return ts.store.Save(t)
 }
 
@@ -79,7 +97,7 @@ func (ts *TokenSource) Token(ctx context.Context) (string, error) {
 			}
 			return "", err
 		}
-		ts.current = t
+		ts.take(t)
 	}
 
 	now := time.Now().Add(refreshSkew)
@@ -95,7 +113,7 @@ func (ts *TokenSource) Token(ctx context.Context) (string, error) {
 	if err != nil {
 		return "", err // already wraps ErrReauthRequired on invalid_grant
 	}
-	ts.current = refreshed
+	ts.take(refreshed)
 	if err := ts.store.Save(refreshed); err != nil {
 		// A persistence failure is non-fatal for this request — the token
 		// works in memory — but the caller should know.

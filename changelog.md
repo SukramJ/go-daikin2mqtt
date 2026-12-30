@@ -1,3 +1,50 @@
+# Unreleased
+
+## Added
+
+- **Who may open the web UI**: `WEB_ALLOWED_HOSTS` names the hosts the page is
+  opened by, `WEB_TRUSTED_PROXIES` the proxies that sign their users in and
+  `WEB_ALLOWED_PEERS` the addresses that may connect (also as `DAIKIN_WEB_…`,
+  separated by commas).
+- **Add-on options `web_user` and `web_password`**: the web UI asks for them,
+  in the Home Assistant panel too.
+
+## Changed
+
+- **Opening the web UI by a name needs a setting.** Without `WEB_USER` and
+  `WEB_PASSWORD` the page answers when it is opened by IP address, as
+  `localhost` or by the name in `WEB_BIND`. If you open it by another name, or
+  a reverse proxy forwards to it (also only for the OAuth callback), add that
+  name to `WEB_ALLOWED_HOSTS` or set a user and a password.
+- **Add-on: a mapped port needs a password.** Without `web_password` the web UI
+  is served through the Home Assistant panel only. If you open it by a port
+  assigned under *Network*, or your `redirect_uri` leads to that port through a
+  reverse proxy, set `web_user` and `web_password`; the *Connect to Daikin*
+  login cannot be completed over the port without them. Leaving `redirect_uri`
+  empty needs neither.
+- **systemd: the MQTT restart command needs `DAIKIN_SUPERVISED=1`.** The service
+  of `script/install.sh` now has it, with `Restart=always`. **Run the installer
+  again** to get the new unit; it leaves `config.yaml` alone. A unit of your
+  own needs both lines, otherwise `<name>/maintenance/set/restart` is refused.
+- **Every request that changes something** on the cloud tools page's API has to
+  come from the page itself and be sent as `application/json`, now also
+  `DELETE /api/schedules/{id}`. Scripts that delete a schedule have to send
+  `Content-Type: application/json`. Reload a page that was open during the
+  update.
+- **Diagnostic reports**: the public variant also hashes the broker, the logins,
+  the host name, the home directory, the OAuth client ID, the Faikin hosts, the
+  Wi-Fi network and the names of all devices, in every report and also when
+  the start fails.
+- Every access and refresh token is masked in the log and in the reports from
+  the moment the bridge has it.
+- Library updates: go-bridgeui v0.10.0, go-mqtt v1.10.0.
+
+## Fixed
+
+- **Text given as an environment variable or as an add-on option stays as
+  typed**: a password or login that looks like a number, `0815` for example,
+  was read as the number `815`.
+
 # Version 0.22.0 (2026-12-24)
 
 ## Fixed

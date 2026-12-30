@@ -199,6 +199,17 @@ type Config struct {
 	// a reverse proxy).
 	WebUser     string `yaml:"WEB_USER"`
 	WebPassword string `yaml:"WEB_PASSWORD"`
+	// WebAllowedHosts are the names the page is opened by, without port. A
+	// page without credentials answers requests for an IP address, localhost
+	// and these names only.
+	WebAllowedHosts StringList `yaml:"WEB_ALLOWED_HOSTS"`
+	// WebTrustedProxies are the addresses or CIDR prefixes of proxies that
+	// sign their users in, such as Home Assistant's Ingress; a request from
+	// one of them may name any host.
+	WebTrustedProxies StringList `yaml:"WEB_TRUSTED_PROXIES"`
+	// WebAllowedPeers are the addresses or CIDR prefixes that may connect to
+	// the page, with and without credentials. Empty lets every address in.
+	WebAllowedPeers StringList `yaml:"WEB_ALLOWED_PEERS"`
 
 	// --- Localisation ---
 	// Language selects the UI / Home-Assistant display language: "en"

@@ -53,12 +53,13 @@ type diagState struct {
 // newDiagState builds the attempts over reports (nil records nothing). A
 // poll's failure is a report at the cloudFailThreshold-th in a row, as it
 // takes the level down; a dead token and a spent quota at once.
-func newDiagState(reports *diagreport.Store) diagState {
+// identify names the home in every report.
+func newDiagState(reports *diagreport.Store, identify func(*diagreport.Recorder)) diagState {
 	return diagState{
-		cloud: &diag.Attempts{Store: reports, FailAfter: cloudFailThreshold, Immediate: func(err error) bool {
+		cloud: &diag.Attempts{Store: reports, FailAfter: cloudFailThreshold, Identify: identify, Immediate: func(err error) bool {
 			return errorsIsAny(err, auth.ErrReauthRequired, client.ErrRateLimited)
 		}},
-		faikin: &diag.Attempts{Store: reports, FailAfter: 1},
+		faikin: &diag.Attempts{Store: reports, FailAfter: 1, Identify: identify},
 	}
 }
 
@@ -134,28 +135,51 @@ func (s *diagState) watch(id string, fn func(model.Device)) func() {
 }
 
 // identifiers are the device's identifying values in the snapshot: its id,
-// names, serial numbers and MAC addresses — what the public variant hashes.
+// names, serial numbers, addresses and Wi-Fi network — what the public variant
+// hashes.
 func identifiers(d model.Device) []string {
 	ids := []string{d.ID}
 	for _, mp := range d.ManagementPoints {
-		for _, name := range []string{"name", "serialNumber", "macAddress", "ssid", "ipAddress"} {
-			if ch, ok := mp.Characteristics[name]; ok {
-				if s, ok := ch.String(); ok && s != "" {
-					ids = append(ids, s)
-				}
+		for name, ch := range mp.Characteristics {
+			if !identifying(name) {
+				continue
+			}
+			if s, ok := ch.String(); ok && s != "" {
+				ids = append(ids, s)
 			}
 		}
 	}
 	return ids
 }
 
-// identify names the device's identifiers in rec, also when no snapshot is
+// identifying reports whether a characteristic's value identifies the device or
+// the home. Whatever carries a network's name counts, however it is called.
+func identifying(characteristic string) bool {
+	switch characteristic {
+	case "name", "serialNumber", "macAddress", "ipAddress":
+		return true
+	}
+	return strings.Contains(strings.ToLower(characteristic), "ssid")
+}
+
+// identifyHome names in rec what identifies this installation: the machine, the
+// configuration and every device of the last cloud snapshot, because the log of
+// one device's report may name another.
+func (c *Coordinator) identifyHome(rec *diagreport.Recorder) {
+	diag.IdentifyConfig(rec, c.deps.Cfg)
+	c.diag.mu.Lock()
+	ids := make([]string, 0, len(c.diag.devices))
+	for _, d := range c.diag.devices {
+		ids = append(ids, identifiers(d)...)
+	}
+	c.diag.mu.Unlock()
+	rec.Identify("device", ids...)
+}
+
+// identify names the home and the device in rec, also when no snapshot is
 // known yet.
 func (c *Coordinator) identify(rec *diagreport.Recorder, id string) {
-	if d, ok := c.snapshot(id); ok {
-		rec.Identify("device", identifiers(d)...)
-		return
-	}
+	c.identifyHome(rec)
 	rec.Identify("device", id)
 }
 

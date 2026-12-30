@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strconv"
 	"strings"
@@ -162,9 +163,10 @@ func configCandidates(env Env, name string) []string {
 }
 
 // applyEnvOverrides walks every DAIKIN_<KEY>=value pair in env and sets
-// raw[KEY] = coerced(value). The raw map is mutated in place.
+// raw[KEY] = coerced(value). The raw map is mutated in place. The value of a
+// key that holds text (see textKeys) is taken as it is.
 //
-// Coercion order:
+// Coercion order for the others:
 //
 //  1. "true"/"false" (case-insensitive) → bool
 //  2. parseable as int → int
@@ -184,9 +186,25 @@ func applyEnvOverrides(raw map[string]any, env Env) {
 		if cfgKey == "" {
 			continue
 		}
+		if textKeys[cfgKey] {
+			raw[cfgKey] = val
+			continue
+		}
 		raw[cfgKey] = coerceEnvValue(val)
 	}
 }
+
+// textKeys are the keys whose field holds text or a list of texts: a password
+// "0815" must not turn into the number 815.
+var textKeys = func() map[string]bool {
+	keys := map[string]bool{}
+	for f := range reflect.TypeFor[Config]().Fields() {
+		if f.Type.Kind() == reflect.String || f.Type == reflect.TypeFor[StringList]() {
+			keys[f.Tag.Get("yaml")] = true
+		}
+	}
+	return keys
+}()
 
 // coerceEnvValue applies the bool → int → float → string ladder. Exported
 // only via applyEnvOverrides; tested via Load.

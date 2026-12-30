@@ -67,6 +67,14 @@ func (f *fakeTokens) SetToken(t *auth.Token) error {
 	return nil
 }
 
+// newRequest is a request to the page by a name it answers to without
+// credentials; httptest.NewRequest alone asks for example.com.
+func newRequest(method, target string, body io.Reader) *http.Request {
+	r := httptest.NewRequest(method, target, body)
+	r.Host = "localhost"
+	return r
+}
+
 func newTestServer(d Deps) *httptest.Server {
 	return httptest.NewServer(New(d).Handler())
 }
@@ -233,7 +241,7 @@ func TestAuthLoginRedirectsAndStoresState(t *testing.T) {
 	d.Auth = auth.Config{ClientID: "cid", RedirectURI: "https://example/callback"}
 	srv := New(d)
 	rec := httptest.NewRecorder()
-	req := httptest.NewRequest(http.MethodGet, "/api/auth/login", http.NoBody)
+	req := newRequest(http.MethodGet, "/api/auth/login", http.NoBody)
 	srv.Handler().ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusFound {
@@ -440,7 +448,7 @@ func TestEffectiveRedirectURI(t *testing.T) {
 }
 
 func TestRootRedirectIngressAware(t *testing.T) {
-	req := httptest.NewRequest(http.MethodGet, "/callback", http.NoBody)
+	req := newRequest(http.MethodGet, "/callback", http.NoBody)
 	if got := rootRedirect(req); got != "tools.html" {
 		t.Errorf("rootRedirect without ingress = %q, want tools.html", got)
 	}
@@ -732,7 +740,7 @@ func TestIngressPrefixRejectsOffSiteRedirects(t *testing.T) {
 		{"", ""},                     // header absent
 	}
 	for _, c := range cases {
-		r := httptest.NewRequest(http.MethodGet, "/callback", http.NoBody)
+		r := newRequest(http.MethodGet, "/callback", http.NoBody)
 		if c.header != "" {
 			r.Header.Set("X-Ingress-Path", c.header)
 		}

@@ -19,7 +19,9 @@ options are required:
 > URL from the request, which behind Ingress is its external HTTPS address. Open
 > the Web UI through that address, click **Connect to Daikin** once, and
 > register the value the log prints as `web.oauth_redirect_uri`. Set the option
-> only to use another HTTPS URL that forwards to the add-on's `:8080`.
+> only to use another HTTPS URL that forwards to the add-on's `:8080`; that
+> needs a mapped port and with it `web_user` and `web_password` (see
+> "Opening the web UI by a port" below).
 
 Everything else has sensible defaults; use the reference below to fine-tune.
 
@@ -29,7 +31,7 @@ Everything else has sensible defaults; use the reference below to fine-tune.
 | --- | --- | --- | --- |
 | `client_id` | str | `""` | Daikin ONECTA OAuth2 client ID (Daikin Developer Portal). Required for cloud access, but the add-on still starts without it (UI shows "not configured") so you can configure it after install. |
 | `client_secret` | password | `""` | Daikin ONECTA OAuth2 client secret. Same as above — required to connect, optional to start. |
-| `redirect_uri` | str | `""` | OAuth2 redirect URI registered for your client in the Daikin portal. **Leave empty** to auto-derive it from the request — behind Ingress this becomes the add-on's external HTTPS ingress URL, logged at login time (`web.oauth_redirect_uri`) so you can register that exact value. Set a value only to override, e.g. a dedicated HTTPS reverse-proxy or tunnel URL. |
+| `redirect_uri` | str | `""` | OAuth2 redirect URI registered for your client in the Daikin portal. **Leave empty** to auto-derive it from the request — behind Ingress this becomes the add-on's external HTTPS ingress URL, logged at login time (`web.oauth_redirect_uri`) so you can register that exact value. Set a value only to override, e.g. a dedicated HTTPS reverse-proxy or tunnel URL; `web_user` and `web_password` are then required, otherwise the add-on refuses the return from the Daikin login. |
 | `mqtt_server` | str | `""` | MQTT broker hostname. **Leave empty** to auto-use the Home Assistant MQTT broker (the configured MQTT integration / `core-mosquitto`). Set a value only to point at a different broker. |
 | `mqtt_port` | int | `1883` | MQTT broker port. Only used when `mqtt_server` is set; the auto-detected broker brings its own port. |
 | `mqtt_login` | str | `""` | MQTT username. Only used when `mqtt_server` is set (auto-detect supplies credentials). |
@@ -44,6 +46,8 @@ Everything else has sensible defaults; use the reference below to fine-tune.
 | `hass_enable` | bool | `true` | Publish Home Assistant MQTT discovery so devices and entities appear automatically. On by default — leave enabled for the normal HA experience; disable only to manage entities manually. |
 | `language` | list(en\|de) | `en` | UI / entity naming language. |
 | `web_enable` | bool | `true` | Enable the diagnostic web UI / OAuth flow (required for Ingress login). |
+| `web_user` | str | `""` | User the web UI asks for. Only together with `web_password`: with one of the two alone the add-on stops with a message in the log. |
+| `web_password` | password | `""` | Password the web UI asks for, in the Home Assistant panel too. **Leave both empty** unless you open the UI by a mapped port; without a password only the panel is served. See "Opening the web UI by a port" below. |
 | `refresh_day_interval` | int | `600` | Seconds between cloud polls during day hours. |
 | `refresh_night_interval` | int | `1800` | Seconds between cloud polls during night hours. |
 | `local_mode` | bool | `false` | Read and control the indoor units over their local **Faikin / Faikout** MQTT interface instead of the ONECTA cloud. Requires `local_device_map`. See "Local-first mode" below. |
@@ -59,6 +63,20 @@ Everything else has sensible defaults; use the reference below to fine-tune.
 | `schedule_timezone` | str | `""` | IANA zone the schedules' wall-clock times are read in (e.g. `Europe/Berlin`). **Leave empty** to use the system zone, which under Home Assistant is the Supervisor's — normally what you want. |
 | `schedule_catchup` | int | `1800` | Seconds after a missed block start during which the target state is still applied. Covers a restart that interrupted a switch without overwriting a manual change made hours ago. |
 | `enforce_mutual_exclusive` | bool | `true` | Powerful and eco cannot run together (both act on the shared outdoor compressor). Turning eco on clears powerful. Turning powerful on suspends eco group-wide and remembers it; when powerful ends (manually or after the 20-minute hardware timeout) eco is restored, since the hardware does not restore it itself. |
+
+### Opening the web UI by a port
+
+Normally the web UI is opened through the Home Assistant panel (Ingress), which
+needs no port and no password. As long as `web_password` is empty, the add-on
+serves nothing else: a port assigned in the **Network** tab answers with
+"this page does not serve your address".
+
+To open the UI by a mapped port, or to let a reverse proxy or tunnel forward to
+it, set both `web_user` and `web_password`. The panel then asks for them too.
+The same holds for a `redirect_uri` that leads to the port: after the Daikin
+login the browser returns to that address, is asked for the user and the
+password there, and the login completes. Without them the return is refused and
+the add-on gets no authorization.
 
 ### TLS to the MQTT broker
 
@@ -236,5 +254,5 @@ report; with it, the debug log and the device data are not needed. For a
 unit with missing values, "Create device profile" and a learn recording go
 into the *Device support* form. The client secret, the tokens and the
 passwords are never in a report; the public variant hashes device IDs,
-serial numbers, addresses and names. The newest 20 reports per kind are kept
+serial numbers, addresses, logins and names. The newest 20 reports per kind are kept
 in `/data/diagreports`.

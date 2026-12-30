@@ -173,7 +173,7 @@ type scheduleWrite struct {
 
 // handleScheduleCreate adds a schedule, deriving its id from the name.
 func (s *Server) handleScheduleCreate(w http.ResponseWriter, r *http.Request) {
-	if !s.requireScheduler(w) || !requireJSON(w, r) {
+	if !s.requireScheduler(w) {
 		return
 	}
 	var req scheduleWrite
@@ -212,7 +212,7 @@ func (s *Server) handleScheduleCreate(w http.ResponseWriter, r *http.Request) {
 
 // handleScheduleUpdate replaces one schedule wholesale.
 func (s *Server) handleScheduleUpdate(w http.ResponseWriter, r *http.Request) {
-	if !s.requireScheduler(w) || !requireJSON(w, r) {
+	if !s.requireScheduler(w) {
 		return
 	}
 	id := r.PathValue("id")
@@ -270,7 +270,7 @@ type enableRequest struct {
 // handleScheduleEnable flips one schedule's switch — the same path the Home
 // Assistant switch takes through the coordinator.
 func (s *Server) handleScheduleEnable(w http.ResponseWriter, r *http.Request) {
-	if !s.requireScheduler(w) || !requireJSON(w, r) {
+	if !s.requireScheduler(w) {
 		return
 	}
 	var req enableRequest
@@ -519,18 +519,6 @@ func (s *Server) writeScheduleError(w http.ResponseWriter, err error) {
 		s.log.Warn("web.schedule_store_failed", slog.String("err", err.Error()))
 		writeAPIError(w, http.StatusInternalServerError, errCodeStoreFailed, err.Error(), "")
 	}
-}
-
-// requireJSON enforces the JSON content type. Cross-site forms can only send
-// "simple" content types, so this blocks them without a token — the same
-// hardening handlePatch uses.
-func requireJSON(w http.ResponseWriter, r *http.Request) bool {
-	if ct := r.Header.Get("Content-Type"); !strings.HasPrefix(ct, "application/json") {
-		writeAPIError(w, http.StatusUnsupportedMediaType, errCodeBadRequest,
-			"Content-Type must be application/json", "")
-		return false
-	}
-	return true
 }
 
 // decodeJSON decodes a bounded request body.

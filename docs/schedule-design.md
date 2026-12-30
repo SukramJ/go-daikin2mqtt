@@ -385,9 +385,9 @@ already does, so a new error code never renders as an empty string.
 
 ## HTTP API
 
-`internal/web/schedules.go`. All mutating routes require
-`Content-Type: application/json` — the same CSRF hardening `handlePatch`
-uses.
+`internal/web/schedules.go`. All mutating routes, `DELETE` included, require
+`Content-Type: application/json` and the page's own origin
+(`bridgeui.SameOrigin`, as `POST /api/patch`).
 
 | Route | Purpose |
 | --- | --- |

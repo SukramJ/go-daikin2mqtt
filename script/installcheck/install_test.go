@@ -116,6 +116,19 @@ func TestUnitNamesTheCatalogAndAWritablePlace(t *testing.T) {
 	}
 }
 
+// TestUnitStartsAgainAfterTheRestartCommand: the daemon ends cleanly on the
+// MQTT restart command, and takes it only when it is told that it is started
+// again.
+func TestUnitStartsAgainAfterTheRestartCommand(t *testing.T) {
+	unit, _ := sourced(t, "", "render_unit")
+	lines := strings.Split(unit, "\n")
+	for _, want := range []string{"Restart=always", "Environment=DAIKIN_SUPERVISED=1"} {
+		if !slices.Contains(lines, want) {
+			t.Errorf("the unit lacks %q", want)
+		}
+	}
+}
+
 // asServiceUser stands in for what only root can do.
 const asServiceUser = `
 runuser() { shift 3; "$@"; }
