@@ -30,6 +30,10 @@
 - **Closing or reloading the tools page no longer pauses the cloud.** A request
   whose caller went away counted as a failure of ONECTA's; five of them stopped
   polls and commands for a minute.
+- **A Faikin module that is gone stays offline** in local mode. Every cloud poll
+  showed it as online again, with its last values as current. For the same reason
+  a poll shortly after switching a unit off could make the bridge take it for
+  running, so that a mode change of a neighbour switched it on again.
 - **A scheduled block with the mode "Auto" is carried out.** The mode was refused
   on the way to the unit, which was neither switched on nor changed.
 - **"At block end: switch off" switches the unit off.** The option of the

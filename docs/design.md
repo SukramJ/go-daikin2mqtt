@@ -92,7 +92,9 @@ Two refinements are essential here:
   read path skips messages where it is false — with one exception: the
   firmware's Last Will on the same topic, `{"up":false}`, sets the device's
   `<name>/status/<deviceID>/online` item to `false` (since 0.14). Otherwise
-  `online` follows the AC document's own `online` field.
+  `online` follows the AC document's own `online` field. After the will it
+  stays `false` until the module's next AC document; a cloud poll publishes only
+  documents that had to wait for it, never one again.
 - **Synthesized discovery for local-only settings** — HA discovery is driven by
   the cloud poll, so settings the cloud does not expose for a unit (econo,
   streamer, outdoor silent, demand on the FTXA range — Faikin reads them off the

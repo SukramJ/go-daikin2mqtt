@@ -126,6 +126,8 @@ type Coordinator struct {
 	climateEmbedded map[string]string            // deviceID -> climateControl embeddedID (for local routing)
 	outdoorSerial   map[string]string            // deviceID -> outdoor-unit serial (for multi-split grouping)
 	lastLocal       map[string]*faikin.State     // deviceID -> last AC state received from Faikin
+	localRouted     map[string]string            // deviceID -> embeddedID its last AC state was published to; none while it waits for a poll
+	localGone       map[string]bool              // deviceID -> the module's Last Will came after its last AC state
 	lastEnergy      map[string]energyTotals      // deviceID -> last non-zero per-unit energy (held; see localOutdoorAgg)
 	pendingOutdoor  map[string]outdoorHold       // "<group>|<topic>" -> just-written value, held until confirmed
 	econoSuspend    map[string]econoSuspendState // outdoor group key -> powerful<->econo save/restore state
@@ -138,6 +140,7 @@ type Coordinator struct {
 	// [Coordinator.loadPriorComponents].
 	priorComponents map[string]map[string]discovery.Component
 	priorLoaded     bool
+	localMu         sync.Mutex // keeps one Faikin state at a time on its way out, so an older one cannot land on a newer
 	reconcileGate   sync.Mutex // try-locked gate so only one orphan sweep runs at a time
 	// schedule is the weekly-programme engine, attached by AttachScheduler.
 	// nil (the default) leaves the scheduler disabled.
@@ -261,6 +264,8 @@ func New(d Deps) *Coordinator {
 		climateEmbedded: map[string]string{},
 		outdoorSerial:   map[string]string{},
 		lastLocal:       map[string]*faikin.State{},
+		localRouted:     map[string]string{},
+		localGone:       map[string]bool{},
 		lastEnergy:      map[string]energyTotals{},
 		pendingOutdoor:  map[string]outdoorHold{},
 		econoSuspend:    map[string]econoSuspendState{},
@@ -479,8 +484,8 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 	// Drive the powerful⇄econo save/restore from the cloud snapshot for groups
 	// not controlled locally (the Faikin read path owns the locally-active ones).
 	c.reconcileEconoSuspendCloud(ctx, devices)
-	// The embeddedID cache is now populated; (re)publish any Faikin state that
-	// arrived before this (e.g. the retained state at subscribe time).
+	// The embeddedID cache is now populated; publish the Faikin states that
+	// waited for it (e.g. the retained state at subscribe time).
 	if c.deps.Cfg.LocalEnabled() {
 		c.flushLocalStates(ctx)
 	}
