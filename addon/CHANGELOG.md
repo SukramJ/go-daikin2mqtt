@@ -16,8 +16,11 @@ top-level changelog.md. Newest version first.
 - Changed: the public variant of a diagnostic report also hashes the broker, the
   logins, the host name, the Wi-Fi network and the names of all devices, also
   when the start fails.
-- Fixed: a password or login that looks like a number, `0815` for example, was
-  read as the number `815`.
+- Fixed: a password, a login, a topic or a client ID that
+  looks like a number or a switch was rewritten, `0815` to `815`, `1.50` to
+  `1.5`, `TRUE` to `true`. If your MQTT topic, discovery prefix or client ID
+  does, the bridge now uses it as you typed it: set the shorter form to keep
+  the topics you have.
 - Library updates (go-bridgeui 0.10.0, go-hamqtt 0.46.0, go-mqtt 1.10.0).
 
 # 0.22.0 (2026-12-24)
