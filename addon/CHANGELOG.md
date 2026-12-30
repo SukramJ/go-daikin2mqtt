@@ -4,6 +4,25 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
+# 0.24.0 (2026-12-30)
+
+- **Check schedule blocks with "At block end: switch off".** The option was
+  stored but not carried out. From now on the unit goes off at the end of such a
+  block when no other block follows.
+- **Connecting the Daikin account** works in the Home Assistant panel as before.
+  Through a mapped port it needs `web_user` and `web_password`. An account that
+  is already connected stays connected.
+- Changed: the last fifth of the day's cloud requests is kept for commands and
+  schedules. Until requests are free again the bridge polls only now and then
+  and the last values stay.
+- Changed: a `set` for a device the last poll did not return is refused.
+- Fixed: a scheduled block with the mode "Auto" is carried out; when a block of
+  a schedule of higher priority ends, the schedule below it takes over again;
+  switch points on the nights the clocks change are carried out once.
+- Fixed: a new token is stored also when the page that asked for it is closed,
+  and closing the tools page no longer pauses the cloud.
+- Fixed in local mode: a Faikin module that is gone stays offline.
+
 # 0.23.0 (2026-12-30)
 
 - **A mapped port needs a password.** Without `web_password` the web UI is
