@@ -18,7 +18,7 @@ top-level changelog.md. Newest version first.
   when the start fails.
 - Fixed: a password or login that looks like a number, `0815` for example, was
   read as the number `815`.
-- Library updates (go-bridgeui 0.10.0, go-mqtt 1.10.0).
+- Library updates (go-bridgeui 0.10.0, go-hamqtt 0.46.0, go-mqtt 1.10.0).
 
 # 0.22.0 (2026-12-24)
 
