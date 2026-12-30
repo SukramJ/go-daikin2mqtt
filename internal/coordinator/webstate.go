@@ -57,7 +57,7 @@ func (c *Coordinator) observe(topic string, value any) {
 
 // Submit queues a write exactly as an MQTT set on the item
 // `<name>/set/<deviceID>/<embeddedID>/<topic>` would: the same
-// validation, coalescing and PATCH path. It returns before the write runs.
+// validation and PATCH path. It returns before the write runs.
 func (c *Coordinator) Submit(deviceID, embeddedID, topic, payload string) error {
 	select {
 	case c.writes <- writeReq{deviceID: deviceID, embeddedID: embeddedID, topic: topic, payload: payload}:

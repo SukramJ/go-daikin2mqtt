@@ -1,5 +1,19 @@
 # [Unreleased]
 
+## Changed
+
+- **The last fifth of the day's cloud requests is kept for commands.** Once
+  only that many are left (40 of 200, as ONECTA's answers name them), the
+  bridge no longer polls, ignores the refresh button and does not suspend or
+  restore eco on its own; commands and schedules still go out. The last values
+  stay until requests are free again, which one poll now and then finds out
+  (every 72 minutes for 200 a day). After ONECTA refused a request for too many,
+  the next poll waits as long as it asked for.
+- **The tools page shows the device tree of the last poll**, with its time,
+  instead of asking the cloud each time it is opened.
+- **A `set` for a device or management point that the last poll did not return
+  is refused** without a cloud request, also from the PATCH test.
+
 ## Fixed
 
 - **A token refresh is finished and stored whoever asked for it.** The new

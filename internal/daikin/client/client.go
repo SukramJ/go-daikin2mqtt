@@ -135,6 +135,14 @@ type Client struct {
 	mu        sync.Mutex
 	lastPatch time.Time
 	rateLimit RateLimit
+	// day is the day's request budget, retryAt how long the cloud asked to
+	// wait on its last 429.
+	day     dayBudget
+	retryAt time.Time
+	// devices is the last successful GET's answer, points what it names.
+	devices   json.RawMessage
+	devicesAt time.Time
+	points    map[point]bool
 
 	// circuit breaker state, guarded by mu.
 	cbState    breakerState
@@ -199,7 +207,8 @@ func (c *Client) RateLimit() RateLimit {
 //
 // It returns [ErrScanIgnore] (and a nil body) when called within ScanIgnore
 // after a successful PATCH, [ErrRateLimited] on HTTP 429, and [ErrCircuitOpen]
-// when the breaker is open. Transient failures (5xx / network) are retried
+// when the breaker is open. It returns [ErrBudgetReserve] without a request
+// while the rest of the day's requests is kept for commands. Transient failures (5xx / network) are retried
 // with exponential backoff plus jitter up to RetryAttempts.
 func (c *Client) GetDevices(ctx context.Context) (json.RawMessage, error) {
 	c.mu.Lock()
@@ -214,6 +223,9 @@ func (c *Client) GetDevices(ctx context.Context) (json.RawMessage, error) {
 	defer c.cloudLock.Unlock()
 
 	if err := c.checkBreaker(); err != nil {
+		return nil, err
+	}
+	if err := c.admitGet(); err != nil {
 		return nil, err
 	}
 
@@ -253,9 +265,11 @@ func (c *Client) GetDevices(ctx context.Context) (json.RawMessage, error) {
 		switch {
 		case status == http.StatusOK:
 			c.recordSuccess()
+			c.noteDevices(body)
 			return json.RawMessage(body), nil
 		case status == http.StatusTooManyRequests:
 			// Rate limiting is not a circuit-breaker failure.
+			c.noteRetryAfter()
 			return nil, fmt.Errorf("%w: GET gateway-devices", ErrRateLimited)
 		case status == http.StatusUnauthorized:
 			// A 401 can mean the cached token was invalidated server-side.
@@ -286,6 +300,9 @@ func (c *Client) GetDevices(ctx context.Context) (json.RawMessage, error) {
 // Patch performs PATCH on the given characteristic data point. value is
 // JSON-marshalled into {"value":value}; when path is non-empty, "path":path
 // is added. Success is HTTP 204; on success the scan-ignore window starts.
+// A point the last poll did not return is refused with [ErrUnknownPoint], an
+// [Automatic] write at the reserve with [ErrBudgetReserve]; a command is sent
+// for as long as the cloud takes it.
 func (c *Client) Patch(ctx context.Context, deviceID, embeddedID, characteristic string, value any, path string) error {
 	payload := map[string]any{"value": value}
 	if path != "" {
@@ -305,6 +322,9 @@ func (c *Client) Patch(ctx context.Context, deviceID, embeddedID, characteristic
 	defer c.cloudLock.Unlock()
 
 	if err := c.checkBreaker(); err != nil {
+		return err
+	}
+	if err := c.admitPatch(ctx, deviceID, embeddedID); err != nil {
 		return err
 	}
 
@@ -341,6 +361,7 @@ func (c *Client) Patch(ctx context.Context, deviceID, embeddedID, characteristic
 			c.mu.Unlock()
 			return nil
 		case resp.StatusCode == http.StatusTooManyRequests:
+			c.noteRetryAfter()
 			return fmt.Errorf("%w: PATCH %s", ErrRateLimited, characteristic)
 		case resp.StatusCode == http.StatusUnauthorized && attempt == 0:
 			c.invalidateToken()
@@ -461,7 +482,18 @@ func (c *Client) parseRateLimit(h http.Header) {
 
 	c.mu.Lock()
 	c.rateLimit = rl
+	// An answer without the day's headers says nothing about the budget.
+	if rl.LimitDay > 0 && h.Get("X-RateLimit-Remaining-day") != "" {
+		c.day = dayBudget{limit: rl.LimitDay, remaining: rl.RemainingDay, asked: rl.Updated}
+	}
 	c.mu.Unlock()
+}
+
+// noteRetryAfter keeps GETs back for as long as a 429 asked for.
+func (c *Client) noteRetryAfter() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.retryAt = c.rateLimit.Updated.Add(time.Duration(c.rateLimit.RetryAfter) * time.Second)
 }
 
 // atoiHeader parses an integer header, returning 0 when absent or invalid.

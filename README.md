@@ -24,7 +24,9 @@ write-back commands from Home Assistant.
 - OAuth2 (Authorization Code + PKCE) against the Daikin Developer Portal
   (ONECTA), with rotated refresh-token persistence and 401 auto-refresh.
 - Rate-limit-aware, time-of-day adaptive polling (day / night intervals)
-  plus a post-write "scan ignore" window to avoid stale reads.
+  plus a post-write "scan ignore" window to avoid stale reads. The last
+  fifth of the day's requests is kept for commands: polling and refreshing
+  stop there.
 - Bidirectional: reads device state and applies Home Assistant commands as
   ONECTA PATCHes (power, mode, setpoints, …).
 - Curated characteristic catalog ([`characteristics.yaml`](./characteristics.yaml))
@@ -161,8 +163,8 @@ values as the bridge publishes them, live over Server-Sent Events, the
 settable ones as controls (through the same path as an MQTT `set`), the
 cloud's, authentication's and rate limit's status, and the configuration —
 without a single extra cloud request. Its navigation links the cloud tools
-page: the OAuth status with the "Connect to Daikin" button, the raw device
-tree, the weekly-schedule calendar, the manual PATCH test and the
+page: the OAuth status with the "Connect to Daikin" button, the
+device tree of the last poll, the weekly-schedule calendar, the manual PATCH test and the
 rate-limit budget. The same server hosts the OAuth `/callback`, so no
 inbound port forwarding is required.
 

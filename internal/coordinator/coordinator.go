@@ -427,7 +427,7 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 	done := c.diag.cloud.Attempt(diag.Attempt{Subject: diag.Subject, Step: diag.StepPoll})
 	data, err := c.deps.Client.GetDevices(ctx)
 	if err != nil {
-		if !errors.Is(err, client.ErrScanIgnore) {
+		if !errorsIsAny(err, client.ErrScanIgnore, client.ErrBudgetReserve) {
 			defer func() { done(err, c.rateAttrs()...) }()
 		}
 		switch {
@@ -435,6 +435,11 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 			// A deliberate skip after a write, not a statement about the
 			// cloud: the level stays where the last real answer put it.
 			log.Debug("coordinator.scan_ignored")
+			return
+		case errors.Is(err, client.ErrBudgetReserve):
+			// Not sent, so that commands still get through for the rest of the
+			// day. The last known values stay, as with a spent quota below.
+			log.Warn("coordinator.poll_held_back", slog.String("err", err.Error()))
 			return
 		case errors.Is(err, client.ErrRateLimited):
 			// The cloud answered, it just will not serve this request: the

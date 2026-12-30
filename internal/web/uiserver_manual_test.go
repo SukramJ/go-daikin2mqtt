@@ -72,6 +72,8 @@ func (fixtureCloud) GetDevices(context.Context) (json.RawMessage, error) {
 	return json.RawMessage(doc), nil
 }
 
+func (fixtureCloud) LastDevices() (json.RawMessage, time.Time) { return nil, time.Time{} }
+
 func (fixtureCloud) Patch(context.Context, string, string, string, any, string) error { return nil }
 func (fixtureCloud) RateLimit() client.RateLimit                                      { return client.RateLimit{} }
 

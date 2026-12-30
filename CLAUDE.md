@@ -253,8 +253,8 @@ Load config → load catalog → build `auth.TokenSource` → `client.Client` �
   data: the catalog entry matches the synthetic characteristic `daemonRefresh` (never reported
   by the cloud), so its point is synthesized in `refreshPoints` for discovery only and
   publishes no state (HA's MQTT button has none). Presses within `refreshMinInterval` (30s) of
-  the last poll are dropped and concurrent presses coalesce — the ONECTA daily request quota
-  must not be spendable from an automation.
+  the last poll are dropped and concurrent presses coalesce; the reserve below keeps an
+  automation from spending the ONECTA daily request quota.
 - **Write path**: subscribes `<name>/set/+/+/+` at QoS 1 through go-hamqtt's
   `CommandRouter.HandleSet` (mqtt-smarthome §5.3: `{"val":x}` unwrapped, empty and retained
   payloads dropped), queues onto a channel, drains sequentially. Synthetic topics route to
@@ -272,7 +272,13 @@ Load config → load catalog → build `auth.TokenSource` → `client.Client` �
    `GetDevices` returns `ErrScanIgnore` during that window and the poll is skipped.
 3. **Rate-limit accounting** — parses `X-RateLimit-*` headers; HTTP 429 → `ErrRateLimited`
    and is **not** a circuit-breaker fault.
-4. **Retry + circuit breaker** — GETs retry 3× with exponential backoff + jitter on net/5xx;
+4. **Day budget** (`budget.go`) — at a fifth of the day's requests, as the headers name them (no
+   header, no reserve), no GET and no write marked `client.Automatic` (econo suspend/restore) is
+   sent (`ErrBudgetReserve`); commands and schedules still are. One GET per `probeEvery` finds out
+   when the count starts again. A PATCH for a device or management point the last successful GET did
+   not return is refused (`ErrUnknownPoint`). `LastDevices` is that GET's answer, which the tools
+   page shows instead of asking the cloud.
+5. **Retry + circuit breaker** — GETs retry 3× with exponential backoff + jitter on net/5xx;
    a breaker opens after repeated network errors and 5xx, on GETs and PATCHes.
    401/429/auth errors and a caller whose context ended never trip the breaker. A 401 triggers one token refresh + retry.
 
@@ -505,7 +511,7 @@ behind one server and one auth:
   `Coordinator.Submit`, i.e. the same queue, validation and PATCH path as an MQTT `set`.
 - **The tools page (`tools.html`)**, a vanilla embedded page (`//go:embed`, no build step),
   registered through go-bridgeui's `Options.Routes` and linked from the dashboard's
-  navigation: OAuth login, raw cloud device tree, weekly-schedule editor, manual PATCH
+  navigation: OAuth login, device tree of the last poll, weekly-schedule editor, manual PATCH
   test, rate limit. Its config route is `/api/tools/config` (`/api/config` is the
   dashboard's). The routes that wait on the cloud extend their write deadline (`slow`).
 

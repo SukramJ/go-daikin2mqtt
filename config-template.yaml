@@ -22,7 +22,9 @@ TOKEN_STORE_PATH: ""
 
 # --- Polling ---
 # ONECTA allows 200 calls a day. These values poll 90 times by day and 18 times
-# by night, 108 in all; the rest is left for commands.
+# by night, 108 in all; the rest is left for commands. When only a fifth of the
+# calls the cloud grants is left, the bridge stops polling and refreshing and
+# keeps them for commands; the last values stay until calls are free again.
 DAY_START_HOUR: 7             # local hour the day begins
 DAY_END_HOUR: 22              # local hour the night begins
 REFRESH_NIGHT_INTERVAL: 1800  # seconds between two polls at night

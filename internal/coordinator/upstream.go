@@ -65,8 +65,9 @@ func (c *Coordinator) noteCloudFailure(ctx context.Context, definitive bool) {
 //   - Cloud mode: 2 while the cloud is usable. It becomes 1 on a dead refresh
 //     token at once, and on any other failure — the cloud unreachable,
 //     missing credentials, an unparsable answer — at the second consecutive
-//     failed poll ([cloudFailThreshold]). A rate-limited poll and a
-//     scan-ignore skip after a write change nothing (see pollOnce). Before
+//     failed poll ([cloudFailThreshold]). A rate-limited poll, one
+//     held back for the budget's reserve and a scan-ignore skip after a
+//     write change nothing (see pollOnce). Before
 //     the first successful poll the level is 1.
 //   - Local mode: 2 while the connection the Faikin modules are reached over
 //     is up and the device topology is known, i.e. at least one cloud poll has

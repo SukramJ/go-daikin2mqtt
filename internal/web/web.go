@@ -33,6 +33,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
+	"sync"
 	"time"
 
 	"github.com/SukramJ/go-bridgeui"
@@ -67,6 +68,7 @@ var i18nFS embed.FS
 // the dependency arrow pointing one way and makes handlers testable.
 type cloudClient interface {
 	GetDevices(ctx context.Context) (json.RawMessage, error)
+	LastDevices() (devices json.RawMessage, at time.Time)
 	Patch(ctx context.Context, deviceID, embeddedID, characteristic string, value any, path string) error
 	RateLimit() client.RateLimit
 }
@@ -143,6 +145,9 @@ type Server struct {
 	ui       *bridgeui.Server
 
 	states *stateStore
+
+	fetchMu   sync.Mutex
+	lastFetch time.Time // of the device tree by a page, see deviceTree
 }
 
 // New builds a Server. It does not bind a socket — call [Server.Run].

@@ -19,7 +19,8 @@ const (
 	// The polling plan fits into the 200 calls a day ONECTA allows. The window
 	// from 7 to 22 is 15 hours, at six polls an hour 90 calls; the remaining 9
 	// hours at two an hour are 18. That makes 108 polls a day and leaves 92
-	// calls for commands, refreshes by hand and retries. Polling every ten
+	// calls for commands, refreshes by hand and retries. The cloud client stops
+	// polling at a fifth of the day's calls (client.ErrBudgetReserve). Polling every ten
 	// minutes around the clock would take 144.
 	DefaultDayStartHour         = 7
 	DefaultDayEndHour           = 22
