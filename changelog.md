@@ -1,4 +1,4 @@
-# Unreleased
+# Version 0.23.0 (2026-12-30)
 
 ## Added
 

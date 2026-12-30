@@ -4,7 +4,7 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
-# Unreleased
+# 0.23.0 (2026-12-30)
 
 - **A mapped port needs a password.** Without `web_password` the web UI is
   served through the Home Assistant panel only. If you open it by a port
