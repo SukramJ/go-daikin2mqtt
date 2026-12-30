@@ -16,7 +16,7 @@ import (
 // rotatingProvider is a token endpoint that takes each refresh token once and
 // holds its answer back until release is closed. started receives one value per
 // request. That ONECTA takes a refresh token only once is not verified.
-func rotatingProvider(t *testing.T) (started chan struct{}, release chan struct{}) {
+func rotatingProvider(t *testing.T) (started, release chan struct{}) {
 	t.Helper()
 	started, release = make(chan struct{}, 10), make(chan struct{})
 	var mu sync.Mutex

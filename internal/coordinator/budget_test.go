@@ -93,8 +93,9 @@ func TestEconoRestoreWaitsForTheBudget(t *testing.T) {
 	c.reconcileEconoSuspend(ctx, "a", false, false)
 	c.reconcileEconoSuspend(ctx, "a", false, true) // done: nothing more
 
-	var got []any
-	for _, p := range cloud.allPatches() {
+	patches := cloud.allPatches()
+	got := make([]any, 0, len(patches))
+	for _, p := range patches {
 		got = append(got, p.value)
 	}
 	if want := []any{"off", "off", "on", "on"}; !slices.Equal(got, want) {
