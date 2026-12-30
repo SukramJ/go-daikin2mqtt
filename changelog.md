@@ -43,6 +43,9 @@
   again.** Its block was shown as active but not written, so the unit stayed in
   the state of the schedule that had ended, until a block with another state
   began.
+- **Schedules on the nights the clocks change.** A switch point in the hour that
+  is skipped in spring is carried out when the clock jumps, one in the hour that
+  is repeated in autumn the first time only. Either could be left out before.
 
 # Version 0.23.0 (2026-12-30)
 

@@ -185,9 +185,9 @@ the next switch point in it. Both are pure and table-testable.
 
 `internal/schedule/engine.go` does not tick every 30 minutes. It arms a
 single `time.Timer` on the next real switch point, computed as wall-clock
-time (`time.Date(…, loc)`) and recomputed when it fires. A day without switch
-points costs no wake-ups, and DST is handled by construction rather than by
-arithmetic on durations.
+time in the schedules' zone (`SlotStart`) and recomputed when it fires. A day
+without switch points costs no wake-ups. When the clock changes, a slot still
+begins exactly once, see "Edge cases".
 
 ### Idempotence and catch-up
 
@@ -464,8 +464,8 @@ existing CSS custom properties and both themes.
 | Case | Behaviour |
 | --- | --- |
 | **Daemon restart** | The active block is applied only if it took effect within `SCHEDULE_CATCHUP`; otherwise the cache is seeded and the next switch point awaited. A restart at 14:00 does not overwrite a manual change made at 13:00. |
-| **DST, March** | Blocks starting in the missing hour have no real start time. The next switch point applies; if it falls inside the catch-up window, the skipped target state is caught up. |
-| **DST, October** | The doubled hour produces two identical switch points; the second is dropped by the idempotence check. |
+| **DST, March** | A switch point in the skipped hour is due when the clock jumps: a block start, a hand-back or a switch-off at 02:30 is written at 03:00, and the catch-up window counts from there. A block that lies wholly in that hour is skipped; its switch-off still ends the block that ran before it. |
+| **DST, October** | A switch point in the repeated hour is due the first time the clock shows it. While the hour repeats, the slot that was in force when the clock was set back stays in force (`SlotAt`), so nothing is due a second time; a block that holds at that moment lasts an hour longer. |
 | **Multi-split mode conflict** | If one device schedules cooling while another on the same outdoor unit schedules heating, the hardware cannot comply. The UI checks this across all enabled schedules and warns with the time window and the devices involved. It still saves; at runtime the mode sync resolves it as "last write wins". |
 | **Partially mapped installation** | The backend choice is per device. A schedule targeting a Faikin device and a cloud-only device drives one locally and PATCHes the other, with no special case in the scheduler. |
 | **Cloud quota (unmapped devices only)** | Up to three PATCHes per device per switch. Three devices × four switches/day ≈ 36 requests — next to 108 polls a day at the default intervals, of the 200 calls ONECTA allows. The cloud client keeps a fifth of the day's calls for commands and scheduled switches; polls stop there. |
