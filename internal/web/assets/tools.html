@@ -61,6 +61,7 @@
           <h2 class="section-title" data-i18n="section.auth">Authentication</h2>
           <div class="card">
             <div class="status-grid" id="auth-grid"></div>
+            <p id="login-locked" class="banner" data-i18n="auth.locked" hidden>Connecting to Daikin is locked here, because the page has no password: whoever connects decides whose units the bridge controls. Set WEB_USER and WEB_PASSWORD (add-on: web_user and web_password), or open this page on the bridge's own computer as localhost or through Home Assistant Ingress.</p>
             <div class="card-actions">
               <!-- target="_top" breaks out of the Home Assistant ingress iframe:
                    the IdP login page sets X-Frame-Options and cannot be framed,

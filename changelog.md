@@ -2,6 +2,13 @@
 
 ## Changed
 
+- **Connecting the Daikin account needs a password, Home Assistant's Ingress or
+  the bridge's own computer.** Without `WEB_USER` and `WEB_PASSWORD`, "Connect
+  to Daikin" works only when the page is opened through Ingress or as
+  `localhost` on the computer the bridge runs on. If you connect from another
+  device, through a published Docker port or a reverse proxy, set both, or use
+  `daikin2mqtt-util auth`. An account that is already connected stays
+  connected; add-on users of the Home Assistant panel have nothing to do.
 - **The last fifth of the day's cloud requests is kept for commands.** Once
   only that many are left (40 of 200, as ONECTA's answers name them), the
   bridge no longer polls, ignores the refresh button and does not suspend or

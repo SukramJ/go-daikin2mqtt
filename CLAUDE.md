@@ -516,7 +516,8 @@ behind one server and one auth:
   dashboard's). The routes that wait on the cloud extend their write deadline (`slow`).
 
 The same server hosts the OAuth `/callback` (it returns to `tools.html`), so no inbound
-port forwarding is needed. **HA-ingress aware** (relative asset URLs; can derive the
+port forwarding is needed. Linking the account (`access.go`: login and callback) needs the password,
+Ingress or this computer as `localhost`. **HA-ingress aware** (relative asset URLs; can derive the
 OAuth redirect URI from the request behind ingress).
 
 ## Config

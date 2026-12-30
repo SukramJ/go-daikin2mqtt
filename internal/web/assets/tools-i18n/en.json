@@ -18,6 +18,7 @@
   "auth.state": "State",
   "auth.detail": "Detail",
   "auth.expires": "Token expires",
+  "auth.locked": "Connecting to Daikin is locked here, because the page has no password: whoever connects decides whose units the bridge controls. Set WEB_USER and WEB_PASSWORD (add-on: web_user and web_password), or open this page on the bridge's own computer as localhost or through Home Assistant Ingress.",
   "auth.redirect": "Redirect URI (register in the Daikin portal)",
   "btn.connect": "Connect to Daikin",
   "btn.reconnect": "Re-connect to Daikin",

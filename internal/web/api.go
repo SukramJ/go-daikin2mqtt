@@ -64,15 +64,17 @@ type authStatusView struct {
 	// value, or the one derived from this request behind ingress). The UI shows
 	// it so the operator can register the exact value with the IdP.
 	RedirectURI string `json:"redirect_uri,omitempty"`
+	// Locked is true when this request may not link the account, see mayLink.
+	Locked bool `json:"locked"`
 }
 
 // handleAuthStatus reports authentication state. authenticated is true when
 // the token source yields a token without error; ErrReauthRequired (and any
 // other error) maps to authenticated:false with a human-readable detail.
 func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
-	redir := s.effectiveRedirectURI(r)
+	redir, locked := s.effectiveRedirectURI(r), !s.mayLink(r)
 	if s.tokens == nil {
-		writeJSON(w, http.StatusOK, authStatusView{Detail: "token source unavailable", RedirectURI: redir})
+		writeJSON(w, http.StatusOK, authStatusView{Detail: "token source unavailable", RedirectURI: redir, Locked: locked})
 		return
 	}
 	_, err := s.tokens.Token(r.Context())
@@ -86,10 +88,10 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		case !errors.Is(err, auth.ErrReauthRequired):
 			detail = err.Error()
 		}
-		writeJSON(w, http.StatusOK, authStatusView{Authenticated: false, Detail: detail, RedirectURI: redir})
+		writeJSON(w, http.StatusOK, authStatusView{Authenticated: false, Detail: detail, RedirectURI: redir, Locked: locked})
 		return
 	}
-	writeJSON(w, http.StatusOK, authStatusView{Authenticated: true, Detail: "authenticated"})
+	writeJSON(w, http.StatusOK, authStatusView{Authenticated: true, Detail: "authenticated", Locked: locked})
 }
 
 // handleAuthLogin starts the OAuth2 authorization-code-with-PKCE flow: it

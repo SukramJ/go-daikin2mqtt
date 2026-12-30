@@ -36,7 +36,7 @@ on the LAN, to MQTT; it has a scheduler and a tools page.
 | Entry point | Default | Protection | Code |
 | --- | --- | --- | --- |
 | OAuth callback of the command line | on demand, loopback (`OAUTH_CALLBACK_BIND`) | state, PKCE | `Authorize` in `internal/daikin/auth/callback.go` |
-| OAuth login and callback of the web page | with the page | state, PKCE, go-bridgeui's checks | `handleAuthLogin`, `handleCallback` in `internal/web/` |
+| OAuth login and callback of the web page | with the page | password, Ingress or this computer as localhost; state, PKCE, go-bridgeui's checks | `linking` in `internal/web/access.go`, `handleAuthLogin`, `handleCallback` in `internal/web/` |
 | Tools API: devices, patch, rate limit | with the page | go-bridgeui; `mutating` for writes | `internal/web/api.go` |
 | Schedule API | with the page; 503 while `SCHEDULE_ENABLE` is off | the same | `internal/web/schedules.go`, `internal/schedule/` |
 | Command topics | on | the broker's access control | `internal/coordinator/` |
@@ -73,6 +73,7 @@ on the LAN, to MQTT; it has a scheduler and a tools page.
 | --- | --- |
 | Whoever may publish on the broker can use the commands and the maintenance topics | `config-template.yaml` |
 | Without credentials the page is open to every permitted peer, writes included | go-bridgeui's audit profile |
+| Linking the Daikin account is not part of that: it needs the password, Ingress or this computer as localhost | `internal/web/access.go` |
 | Failed logins are not throttled, plain HTTP | go-bridgeui's audit profile |
 
 ## Slices

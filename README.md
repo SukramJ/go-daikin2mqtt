@@ -184,6 +184,16 @@ Each takes a YAML list or an `a,b` string (`DAIKIN_WEB_ALLOWED_HOSTS=nas.local,b
 A `REDIRECT_URI` that leads through a reverse proxy counts as well: the
 `/callback` arrives under the proxy's name and from its address.
 
+**Who may connect the Daikin account.** "Connect to Daikin" decides whose
+units the bridge controls, so it asks for more than opening the page does: a
+page with `WEB_USER` and `WEB_PASSWORD`, Home Assistant's Ingress, or a browser
+on the bridge's own computer that opens the page as `localhost`. Anywhere else,
+a published Docker port and a reverse proxy without the password included, the
+page says so and refuses the login and the return from it. A proxy on the
+bridge's computer that sends `localhost` as `Host` and adds no forwarding header
+looks like a local browser: set the password there. `daikin2mqtt-util auth`
+connects the account without the page.
+
 ## Diagnostic reports
 
 Every start, every cloud poll that fails twice in a row (a dead

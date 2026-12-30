@@ -243,8 +243,8 @@ func (s *Server) register(mux *http.ServeMux) {
 
 	mux.HandleFunc("GET /api/tools/config", s.handleConfig)
 	mux.HandleFunc("GET /api/auth/status", s.handleAuthStatus)
-	mux.HandleFunc("GET /api/auth/login", s.handleAuthLogin)
-	mux.HandleFunc("GET /callback", s.handleCallback)
+	mux.HandleFunc("GET /api/auth/login", s.linking(s.handleAuthLogin))
+	mux.HandleFunc("GET /callback", s.linking(s.handleCallback))
 	mux.HandleFunc("GET /api/devices", slow(s.handleDevices))
 	mutating("POST /api/patch", slow(s.handlePatch))
 	mux.HandleFunc("GET /api/ratelimit", s.handleRateLimit)

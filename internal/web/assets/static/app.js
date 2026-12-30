@@ -113,6 +113,9 @@ async function refreshAuth() {
   // The connect button is most relevant when not yet authenticated.
   const btn = document.getElementById("login-btn");
   btn.textContent = st.authenticated ? t("btn.reconnect") : t("btn.connect");
+  // Not everybody who may open the page may link the account.
+  btn.hidden = !!st.locked;
+  document.getElementById("login-locked").hidden = !st.locked;
 }
 
 // ---------- devices ----------

@@ -253,6 +253,7 @@ func TestAuthLoginRedirectsAndStoresState(t *testing.T) {
 	srv := New(d)
 	rec := httptest.NewRecorder()
 	req := newRequest(http.MethodGet, "/api/auth/login", http.NoBody)
+	req.RemoteAddr = "127.0.0.1:40000" // who may link: TestWhoMayLinkTheAccount
 	srv.Handler().ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusFound {

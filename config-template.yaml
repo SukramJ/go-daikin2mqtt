@@ -77,7 +77,9 @@ HASS_BASE_TOPIC: homeassistant
 # --- Diagnostic web UI (optional; also hosts the OAuth callback) ---
 WEB_ENABLE: false
 WEB_BIND: "127.0.0.1:8080"
-# Set both for a login (HTTP Basic auth), or neither.
+# Set both for a login (HTTP Basic auth), or neither. Without them the Daikin
+# account can only be connected on this computer (as localhost) or through Home
+# Assistant Ingress.
 WEB_USER: ""
 WEB_PASSWORD: ""
 # Who may open the page. Without WEB_USER and WEB_PASSWORD it answers requests
