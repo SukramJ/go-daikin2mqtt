@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/SukramJ/go-daikin2mqtt/internal/config"
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/auth"
@@ -31,6 +32,8 @@ type fakeClient struct {
 	devicesErr error
 	patchErr   error
 	rl         client.RateLimit
+	gets       int
+	last       json.RawMessage // the last successful answer
 
 	lastDevice string
 	lastChar   string
@@ -39,7 +42,15 @@ type fakeClient struct {
 }
 
 func (f *fakeClient) GetDevices(_ context.Context) (json.RawMessage, error) {
+	f.gets++
+	if f.devicesErr == nil {
+		f.last = f.devices
+	}
 	return f.devices, f.devicesErr
+}
+
+func (f *fakeClient) LastDevices() (json.RawMessage, time.Time) {
+	return f.last, time.Unix(1_700_000_000, 0)
 }
 
 func (f *fakeClient) Patch(_ context.Context, deviceID, _, characteristic string, value any, path string) error {
@@ -242,6 +253,7 @@ func TestAuthLoginRedirectsAndStoresState(t *testing.T) {
 	srv := New(d)
 	rec := httptest.NewRecorder()
 	req := newRequest(http.MethodGet, "/api/auth/login", http.NoBody)
+	req.RemoteAddr = "127.0.0.1:40000" // who may link: TestWhoMayLinkTheAccount
 	srv.Handler().ServeHTTP(rec, req)
 
 	if rec.Code != http.StatusFound {

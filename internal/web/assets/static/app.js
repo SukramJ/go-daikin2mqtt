@@ -113,6 +113,9 @@ async function refreshAuth() {
   // The connect button is most relevant when not yet authenticated.
   const btn = document.getElementById("login-btn");
   btn.textContent = st.authenticated ? t("btn.reconnect") : t("btn.connect");
+  // Not everybody who may open the page may link the account.
+  btn.hidden = !!st.locked;
+  document.getElementById("login-locked").hidden = !st.locked;
 }
 
 // ---------- devices ----------
@@ -120,14 +123,16 @@ async function loadDevices() {
   const status = document.getElementById("devices-status");
   status.textContent = t("devices.loading");
   let devices = null;
+  let asOf = null;
   try {
-    devices = await fetchJSON("api/devices");
+    devices = await fetchJSON("api/devices", (res) => (asOf = res.headers.get("Last-Modified")));
   } catch (e) {
     status.textContent = "";
     toast(t("toast.devicesFail") + e.message, "err");
     return;
   }
-  status.textContent = tf("devices.count", { n: devices.length });
+  status.textContent = tf("devices.count", { n: devices.length }) +
+    (asOf ? " · " + tf("devices.asOf", { time: new Date(asOf).toLocaleTimeString(LOCALE) }) : "");
   renderDevices(devices);
 }
 
@@ -321,9 +326,10 @@ function el(tag, cls, text) {
   return e;
 }
 
-async function fetchJSON(url) {
+async function fetchJSON(url, onResponse) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(res.status + " " + res.statusText);
+  if (onResponse) onResponse(res);
   return res.json();
 }
 

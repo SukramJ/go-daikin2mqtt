@@ -9,6 +9,7 @@ import (
 	"maps"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"sukramj.dev/go-mqtt"
@@ -277,6 +278,8 @@ func (c *Coordinator) drainLocalStates(ctx context.Context) error {
 // device must have been seen by at least one cloud poll (which also publishes
 // HA discovery) before its local state can be routed.
 func (c *Coordinator) publishLocalState(ctx context.Context, deviceID string, st *faikin.State) {
+	c.localMu.Lock()
+	defer c.localMu.Unlock()
 	c.faikinState(deviceID, st)
 	// Faikin interleaves OS/heartbeat documents (no AC fields) on state/<host>;
 	// processing them would reset every entity to its zero value, so skip them.
@@ -285,6 +288,9 @@ func (c *Coordinator) publishLocalState(ctx context.Context, deviceID string, st
 	// reachability.
 	if !st.HasAC {
 		if st.Up != nil && !*st.Up {
+			c.mu.Lock()
+			c.localGone[deviceID] = true
+			c.mu.Unlock()
 			c.publishState(ctx, c.topicRoot.Online(deviceID), false)
 		}
 		return
@@ -294,6 +300,8 @@ func (c *Coordinator) publishLocalState(ctx context.Context, deviceID string, st
 	// before the first cloud poll has populated the embeddedID cache.
 	c.mu.Lock()
 	c.lastLocal[deviceID] = st
+	delete(c.localRouted, deviceID)
+	delete(c.localGone, deviceID)
 	// Faikin state is the freshest power source for a mapped device; the mode
 	// sync relies on it to never write to (Faikin: wake) a unit that is off.
 	c.powerCache[deviceID] = st.Power
@@ -305,13 +313,23 @@ func (c *Coordinator) publishLocalState(ctx context.Context, deviceID string, st
 	e.cool = max(e.cool, st.EnergyCool)
 	c.lastEnergy[deviceID] = e
 	c.mu.Unlock()
+	c.routeLocalState(ctx, deviceID, st)
+}
 
+// routeLocalState publishes the last AC state of a mapped device onto the topics
+// of its climateControl point, once a poll has named that point. The caller
+// holds localMu.
+func (c *Coordinator) routeLocalState(ctx context.Context, deviceID string, st *faikin.State) {
 	emb, ok := c.climateEmbeddedID(deviceID)
 	if !ok {
 		c.deps.Logger.Debug("coordinator.local_no_embedded_id",
 			slog.String("device", deviceID), slog.String("hint", "awaiting first cloud poll"))
 		return
 	}
+	c.mu.Lock()
+	c.localRouted[deviceID] = emb
+	gone := c.localGone[deviceID]
+	c.mu.Unlock()
 	// Keep the mode cache on the local value too: mode-scoped {mode} PATCH
 	// paths and the mode sync's conflict check must see the live mode, not the
 	// lagging cloud snapshot.
@@ -325,8 +343,8 @@ func (c *Coordinator) publishLocalState(ctx context.Context, deviceID string, st
 	}
 	// The Faikin module owns this device's reachability in local mode: it is
 	// what reads and writes it. `online` is the firmware's own report that the
-	// serial link to the indoor unit is up.
-	c.publishState(ctx, c.topicRoot.Online(deviceID), st.Online)
+	// serial link to the indoor unit is up; it holds until the module's will.
+	c.publishState(ctx, c.topicRoot.Online(deviceID), st.Online && !gone)
 	// React to a powerful change before publishing the shared econo state, so a
 	// suspend/restore write sets the optimistic hold that publishOutdoorShared
 	// then reads through. agg.powerful/econo are the group OR.
@@ -570,17 +588,42 @@ func aggregateEnergy(vals []int64) int64 {
 	}
 }
 
-// flushLocalStates republishes the last AC state received for each mapped
-// device. Called after a cloud poll has populated the embeddedID cache so the
-// retained Faikin state (received at subscribe time, before any poll) and any
-// state seen between the sparse cloud polls reaches Home Assistant.
+// flushLocalStates publishes the AC states that had nowhere to go when they
+// arrived: the retained one usually comes at subscribe time, before the first
+// cloud poll has named the device's climateControl point. Called after a poll,
+// which may also have moved that point. A state already published is left
+// alone, because it may be older than a write or the module's Last Will.
+//
+// The outdoor values are published again where a hold on a written one has run
+// out, which no document of a module announces.
 func (c *Coordinator) flushLocalStates(ctx context.Context) {
+	c.localMu.Lock()
+	defer c.localMu.Unlock()
 	c.mu.Lock()
-	pending := make(map[string]*faikin.State, len(c.lastLocal))
-	maps.Copy(pending, c.lastLocal)
+	waiting := map[string]*faikin.State{}
+	for deviceID, st := range c.lastLocal {
+		if emb, ok := c.localRouted[deviceID]; !ok || emb != c.climateEmbedded[deviceID] {
+			waiting[deviceID] = st
+		}
+	}
+	now := c.deps.Clock()
+	expired := map[string]bool{}
+	for key, h := range c.pendingOutdoor {
+		if group, _, ok := strings.Cut(key, "|"); ok && now.After(h.until) {
+			expired[group] = true
+		}
+	}
+	mapped := slices.Sorted(maps.Keys(c.lastLocal))
 	c.mu.Unlock()
-	for deviceID, st := range pending {
-		c.publishLocalState(ctx, deviceID, st)
+
+	for deviceID, st := range waiting {
+		c.routeLocalState(ctx, deviceID, st)
+	}
+	for _, deviceID := range mapped {
+		if group := c.groupKey(deviceID); expired[group] {
+			delete(expired, group)
+			c.publishOutdoorShared(ctx, deviceID)
+		}
 	}
 }
 

@@ -1,3 +1,49 @@
+# [Unreleased]
+
+## Changed
+
+- **Connecting the Daikin account needs a password, Home Assistant's Ingress or
+  the bridge's own computer.** Without `WEB_USER` and `WEB_PASSWORD`, "Connect
+  to Daikin" works only when the page is opened through Ingress or as
+  `localhost` on the computer the bridge runs on. If you connect from another
+  device, through a published Docker port or a reverse proxy, set both, or use
+  `daikin2mqtt-util auth`. An account that is already connected stays
+  connected; add-on users of the Home Assistant panel have nothing to do.
+- **The last fifth of the day's cloud requests is kept for commands.** Once
+  only that many are left (40 of 200, as ONECTA's answers name them), the
+  bridge no longer polls, ignores the refresh button and does not suspend or
+  restore eco on its own; commands and schedules still go out. The last values
+  stay until requests are free again, which one poll now and then finds out
+  (every 72 minutes for 200 a day). After ONECTA refused a request for too many,
+  the next poll waits as long as it asked for.
+- **The tools page shows the device tree of the last poll**, with its time,
+  instead of asking the cloud each time it is opened.
+- **A `set` for a device or management point that the last poll did not return
+  is refused** without a cloud request, also from the PATCH test.
+
+## Fixed
+
+- **A token refresh is finished and stored whoever asked for it.** The new
+  refresh token no longer gets lost when a page is closed, the dashboard stops
+  waiting or the daemon is stopped while Daikin's answer is under way. The same
+  holds for the login of the web UI.
+- **Closing or reloading the tools page no longer pauses the cloud.** A request
+  whose caller went away counted as a failure of ONECTA's; five of them stopped
+  polls and commands for a minute.
+- **A Faikin module that is gone stays offline** in local mode. Every cloud poll
+  showed it as online again, with its last values as current. For the same reason
+  a poll shortly after switching a unit off could make the bridge take it for
+  running, so that a mode change of a neighbour switched it on again.
+- **A scheduled block with the mode "Auto" is carried out.** The mode was refused
+  on the way to the unit, which was neither switched on nor changed.
+- **"At block end: switch off" switches the unit off.** The option of the
+  weekly schedule was stored but not carried out. Check the blocks that have
+  it: from now on the unit goes off at their end when no other block follows.
+- **When a schedule of higher priority ends, the one below it takes over
+  again.** Its block was shown as active but not written, so the unit stayed in
+  the state of the schedule that had ended, until a block with another state
+  began.
+
 # Version 0.23.0 (2026-12-30)
 
 ## Added

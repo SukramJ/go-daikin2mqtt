@@ -117,6 +117,9 @@ func Classify(r *diagreport.Report, err error) (diagreport.Code, []string, bool)
 		if se, ok := errors.AsType[*client.StatusError](err); ok && se.Method == http.MethodPatch && se.Status < 500 && se.Status != http.StatusUnauthorized {
 			return CodeWriteRefused, ev, true
 		}
+		if errors.Is(err, client.ErrUnknownPoint) {
+			return diagreport.CodeCommandUnroutable, ev, true
+		}
 		return upstreamCode(err)
 	case diagreport.KindDiscovery, diagreport.KindDevice, diagreport.KindRecording:
 		// The built-in rules'.
@@ -250,6 +253,7 @@ func Describe(err error) *diagreport.StepError {
 		{auth.ErrNoToken, "ErrNoToken"},
 		{client.ErrRateLimited, "ErrRateLimited"},
 		{client.ErrCircuitOpen, "ErrCircuitOpen"},
+		{client.ErrUnknownPoint, "ErrUnknownPoint"},
 		{ErrBadData, "ErrBadData"},
 		{ErrFaikinGone, "ErrFaikinGone"},
 		{ErrFaikinUnitOffline, "ErrFaikinUnitOffline"},

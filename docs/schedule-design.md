@@ -198,9 +198,18 @@ configuration is therefore free of side effects.
 
 On start-up (and after a reload) the engine does **not** blindly apply the
 active block: that would overwrite a manual change, contradicting the
-override rule. It applies the active block only when its start is less than
-`SCHEDULE_CATCHUP` (default 1800 s) ago; otherwise it only seeds the
+override rule. It applies the active block only when it took effect less than
+`SCHEDULE_CATCHUP` (default 1800 s) ago: at its own start, or at the end of a
+block of higher priority that covered it, which is a switch point too. Otherwise it only seeds the
 idempotence cache and waits for the next switch point.
+
+### The end of a block
+
+A block with `on_end: off` switches the unit off when a gap follows it. That
+switch-off is applied under the same rule as a block start: once, and only
+within `SCHEDULE_CATCHUP` of the block's end. When another block takes over,
+its state applies instead. An outdoor schedule has no power to switch, so the
+editor does not offer the option there and the engine ignores it.
 
 ## Coordinator integration
 
@@ -454,12 +463,12 @@ existing CSS custom properties and both themes.
 
 | Case | Behaviour |
 | --- | --- |
-| **Daemon restart** | The active block is applied only if its start is within `SCHEDULE_CATCHUP`; otherwise the cache is seeded and the next switch point awaited. A restart at 14:00 does not overwrite a manual change made at 13:00. |
+| **Daemon restart** | The active block is applied only if it took effect within `SCHEDULE_CATCHUP`; otherwise the cache is seeded and the next switch point awaited. A restart at 14:00 does not overwrite a manual change made at 13:00. |
 | **DST, March** | Blocks starting in the missing hour have no real start time. The next switch point applies; if it falls inside the catch-up window, the skipped target state is caught up. |
 | **DST, October** | The doubled hour produces two identical switch points; the second is dropped by the idempotence check. |
 | **Multi-split mode conflict** | If one device schedules cooling while another on the same outdoor unit schedules heating, the hardware cannot comply. The UI checks this across all enabled schedules and warns with the time window and the devices involved. It still saves; at runtime the mode sync resolves it as "last write wins". |
 | **Partially mapped installation** | The backend choice is per device. A schedule targeting a Faikin device and a cloud-only device drives one locally and PATCHes the other, with no special case in the scheduler. |
-| **Cloud quota (unmapped devices only)** | Up to three PATCHes per device per switch. Three devices × four switches/day ≈ 36 requests — next to 108 polls a day at the default intervals, of the 200 calls ONECTA allows. |
+| **Cloud quota (unmapped devices only)** | Up to three PATCHes per device per switch. Three devices × four switches/day ≈ 36 requests — next to 108 polls a day at the default intervals, of the 200 calls ONECTA allows. The cloud client keeps a fifth of the day's calls for commands and scheduled switches; polls stop there. |
 | **Cold start** | Locally driven devices also need one cloud poll first (it fills `climateEmbedded` and `modeCache`); the engine waits for it. |
 | **Device offline / write fails** | Logged, not retried: the next block start re-establishes the target state anyway. `schedule_state` reports intent, not the actual device state. |
 | **Device gone from the cloud** | Targets whose device id is no longer reported are skipped and marked "unknown device" in the UI — never silently deleted, so a temporary cloud outage cannot destroy schedules. |

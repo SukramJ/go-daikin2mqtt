@@ -16,6 +16,10 @@ import (
 // expired, so a refresh happens before requests start failing.
 const refreshSkew = 60 * time.Second
 
+// refreshTimeout bounds a refresh, which no caller's context ends. It is the
+// time the daemon's HTTP client allows a request.
+const refreshTimeout = 60 * time.Second
+
 // TokenSource hands out a valid access token, refreshing proactively and
 // persisting rotated refresh tokens. It is safe for concurrent use.
 type TokenSource struct {
@@ -26,10 +30,19 @@ type TokenSource struct {
 	mu      sync.Mutex
 	current *Token
 	learn   func(*Token)
+	// refreshing is the refresh under way, nil when there is none.
+	refreshing *refreshCall
+}
+
+// refreshCall is one refresh; token and err are set before done is closed.
+type refreshCall struct {
+	done  chan struct{}
+	token string
+	err   error
 }
 
 // NewTokenSource builds a TokenSource. hc may be nil (a client with a 60s
-// timeout — the refresh runs under ts.mu, so it must never hang forever).
+// timeout).
 // The initial token is loaded lazily on the first [TokenSource.Token] call
 // if not already present.
 func NewTokenSource(cfg Config, store *Store, hc *http.Client) *TokenSource {
@@ -85,7 +98,26 @@ func (ts *TokenSource) SetToken(t *Token) error {
 // Token returns a currently valid access token, refreshing if necessary.
 // It returns [ErrReauthRequired] when the refresh token is no longer
 // accepted by the provider.
+//
+// The answer to a refresh may carry a new refresh token, so a refresh that was
+// sent is finished and stored whether or not its caller is still there: ctx
+// ends the wait only. Callers that arrive meanwhile wait for the same refresh.
 func (ts *TokenSource) Token(ctx context.Context) (string, error) {
+	call, token, err := ts.cachedOrRefresh(ctx)
+	if call == nil {
+		return token, err
+	}
+	select {
+	case <-call.done:
+		return call.token, call.err
+	case <-ctx.Done():
+		return "", ctx.Err()
+	}
+}
+
+// cachedOrRefresh returns the cached token, or the refresh to wait for, which
+// it starts when none is under way.
+func (ts *TokenSource) cachedOrRefresh(ctx context.Context) (call *refreshCall, token string, err error) {
 	ts.mu.Lock()
 	defer ts.mu.Unlock()
 
@@ -93,31 +125,68 @@ func (ts *TokenSource) Token(ctx context.Context) (string, error) {
 		t, err := ts.store.Load()
 		if err != nil {
 			if errors.Is(err, ErrNoToken) {
-				return "", errors.Join(ErrReauthRequired, err)
+				return nil, "", errors.Join(ErrReauthRequired, err)
 			}
-			return "", err
+			return nil, "", err
 		}
 		ts.take(t)
 	}
-
-	now := time.Now().Add(refreshSkew)
-	if ts.current.Valid(now) {
-		return ts.current.AccessToken, nil
+	if ts.current.Valid(time.Now().Add(refreshSkew)) {
+		return nil, ts.current.AccessToken, nil
 	}
-
 	if ts.current.RefreshToken == "" {
-		return "", fmt.Errorf("%w: no refresh token", ErrReauthRequired)
+		return nil, "", fmt.Errorf("%w: no refresh token", ErrReauthRequired)
 	}
+	if ts.refreshing == nil {
+		if err := ctx.Err(); err != nil {
+			return nil, "", err // nothing sent yet, and nobody to send it for
+		}
+		ts.refreshing = &refreshCall{done: make(chan struct{})}
+		go ts.refresh(context.WithoutCancel(ctx), ts.current, ts.refreshing)
+	}
+	return ts.refreshing, "", nil
+}
 
-	refreshed, err := ts.cfg.Refresh(ctx, ts.hc, ts.current.RefreshToken)
-	if err != nil {
-		return "", err // already wraps ErrReauthRequired on invalid_grant
+// refresh trades from's refresh token for a new token set and stores it,
+// unless a login has replaced from in the meantime: then the login's stays.
+func (ts *TokenSource) refresh(ctx context.Context, from *Token, call *refreshCall) {
+	ctx, cancel := context.WithTimeout(ctx, refreshTimeout)
+	defer cancel()
+	refreshed, err := ts.cfg.Refresh(ctx, ts.hc, from.RefreshToken)
+
+	ts.mu.Lock()
+	defer ts.mu.Unlock()
+	defer close(call.done)
+	ts.refreshing = nil
+	switch {
+	case ts.current != from:
+		call.token = ts.current.AccessToken
+	case err != nil:
+		call.err = err // already wraps ErrReauthRequired on invalid_grant
+	default:
+		ts.take(refreshed)
+		call.token = refreshed.AccessToken
+		if err := ts.store.Save(refreshed); err != nil {
+			// A persistence failure is non-fatal for this request — the token
+			// works in memory — but the caller should know.
+			call.err = fmt.Errorf("auth: token refreshed but not persisted: %w", err)
+		}
 	}
-	ts.take(refreshed)
-	if err := ts.store.Save(refreshed); err != nil {
-		// A persistence failure is non-fatal for this request — the token
-		// works in memory — but the caller should know.
-		return refreshed.AccessToken, fmt.Errorf("auth: token refreshed but not persisted: %w", err)
+}
+
+// Settle waits until no refresh is under way or ctx ends. Call it before the
+// process exits, so that a refresh that was sent is stored.
+func (ts *TokenSource) Settle(ctx context.Context) error {
+	ts.mu.Lock()
+	call := ts.refreshing
+	ts.mu.Unlock()
+	if call == nil {
+		return nil
 	}
-	return refreshed.AccessToken, nil
+	select {
+	case <-call.done:
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	}
 }

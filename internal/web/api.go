@@ -4,6 +4,7 @@
 package web
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -63,15 +64,17 @@ type authStatusView struct {
 	// value, or the one derived from this request behind ingress). The UI shows
 	// it so the operator can register the exact value with the IdP.
 	RedirectURI string `json:"redirect_uri,omitempty"`
+	// Locked is true when this request may not link the account, see mayLink.
+	Locked bool `json:"locked"`
 }
 
 // handleAuthStatus reports authentication state. authenticated is true when
 // the token source yields a token without error; ErrReauthRequired (and any
 // other error) maps to authenticated:false with a human-readable detail.
 func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
-	redir := s.effectiveRedirectURI(r)
+	redir, locked := s.effectiveRedirectURI(r), !s.mayLink(r)
 	if s.tokens == nil {
-		writeJSON(w, http.StatusOK, authStatusView{Detail: "token source unavailable", RedirectURI: redir})
+		writeJSON(w, http.StatusOK, authStatusView{Detail: "token source unavailable", RedirectURI: redir, Locked: locked})
 		return
 	}
 	_, err := s.tokens.Token(r.Context())
@@ -85,10 +88,10 @@ func (s *Server) handleAuthStatus(w http.ResponseWriter, r *http.Request) {
 		case !errors.Is(err, auth.ErrReauthRequired):
 			detail = err.Error()
 		}
-		writeJSON(w, http.StatusOK, authStatusView{Authenticated: false, Detail: detail, RedirectURI: redir})
+		writeJSON(w, http.StatusOK, authStatusView{Authenticated: false, Detail: detail, RedirectURI: redir, Locked: locked})
 		return
 	}
-	writeJSON(w, http.StatusOK, authStatusView{Authenticated: true, Detail: "authenticated"})
+	writeJSON(w, http.StatusOK, authStatusView{Authenticated: true, Detail: "authenticated", Locked: locked})
 }
 
 // handleAuthLogin starts the OAuth2 authorization-code-with-PKCE flow: it
@@ -189,7 +192,11 @@ func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 	// sent to the authorize endpoint), via a per-request config copy.
 	cfg := s.auth
 	cfg.RedirectURI = redir
-	tok, err := cfg.ExchangeCode(r.Context(), http.DefaultClient, code, verifier)
+	// The code is spent once it is sent: finish the login even when the browser
+	// has left.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), cloudRequestTimeout)
+	defer cancel()
+	tok, err := cfg.ExchangeCode(ctx, http.DefaultClient, code, verifier)
 	if err != nil {
 		s.log.Warn("web.callback_exchange_failed", slog.String("err", err.Error()))
 		s.errorPage(w, http.StatusBadGateway, "token exchange failed: "+err.Error())
@@ -205,6 +212,9 @@ func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.log.Info("web.authenticated")
+	s.fetchMu.Lock()
+	s.lastFetch = time.Time{} // what failed before the login may work now
+	s.fetchMu.Unlock()
 	// rootRedirect only ever returns an internal relative path (validated
 	// against scheme/host injection), so this cannot be an open redirect.
 	http.Redirect(w, r, rootRedirect(r), http.StatusFound) //nolint:gosec // internal relative redirect only
@@ -284,14 +294,45 @@ type characteristicView struct {
 	Unit        string `json:"unit,omitempty"`
 }
 
-// handleDevices fetches the device tree from the cloud, parses it and
-// enriches each characteristic via the catalog (when a match exists).
+// deviceFetchInterval is the least time between two cloud requests the page
+// causes while no poll has succeeded.
+const deviceFetchInterval = 30 * time.Second
+
+// errDevicesNotYet answers a request for the device tree that comes too soon
+// after one that failed.
+var errDevicesNotYet = fmt.Errorf("no poll has succeeded yet; the page asks the cloud once in %s", deviceFetchInterval)
+
+// deviceTree is the last successful poll's answer: the cloud takes a limited
+// number of requests a day, so opening a page must not cost one. Only while
+// there is none does the page ask the cloud itself, as after the first login,
+// when the next poll may be half an hour away.
+func (s *Server) deviceTree(ctx context.Context) (json.RawMessage, time.Time, error) {
+	if raw, at := s.client.LastDevices(); raw != nil {
+		return raw, at, nil
+	}
+	now := s.states.now()
+	s.fetchMu.Lock()
+	early := !s.lastFetch.IsZero() && now.Sub(s.lastFetch) < deviceFetchInterval
+	if !early {
+		s.lastFetch = now
+	}
+	s.fetchMu.Unlock()
+	if early {
+		return nil, time.Time{}, errDevicesNotYet
+	}
+	raw, err := s.client.GetDevices(ctx)
+	return raw, now, err
+}
+
+// handleDevices parses the device tree of the last poll and enriches each
+// characteristic via the catalog (when a match exists). Last-Modified says
+// when the cloud sent it.
 func (s *Server) handleDevices(w http.ResponseWriter, r *http.Request) {
 	if s.client == nil {
 		writeError(w, http.StatusServiceUnavailable, "client unavailable")
 		return
 	}
-	raw, err := s.client.GetDevices(r.Context())
+	raw, at, err := s.deviceTree(r.Context())
 	if err != nil {
 		s.log.Warn("web.devices_failed", slog.String("err", err.Error()))
 		writeError(w, http.StatusBadGateway, err.Error())
@@ -335,6 +376,8 @@ func (s *Server) handleDevices(w http.ResponseWriter, r *http.Request) {
 		}
 		out = append(out, dv)
 	}
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Last-Modified", at.UTC().Format(http.TimeFormat))
 	writeJSON(w, http.StatusOK, out)
 }
 

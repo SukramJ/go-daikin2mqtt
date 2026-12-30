@@ -13,10 +13,12 @@ import (
 )
 
 // refreshMinInterval is the shortest gap between a poll and a manual refresh
-// that honours it. The ONECTA cloud enforces a hard daily request quota, so a
-// button press (which can be automated) must not be able to spend it: a refresh
-// arriving within this window of the last poll is dropped — the data it would
-// fetch is at most this old anyway.
+// that honours it. A refresh arriving within this window of the last poll is
+// dropped — the data it would fetch is at most this old anyway. The ONECTA
+// cloud enforces a hard daily request quota, which a button pressed by an
+// automation would still use up at this pace; what stops it is the cloud
+// client, which sends no GET once only the reserve for commands is left
+// (client.ErrBudgetReserve).
 const refreshMinInterval = 30 * time.Second
 
 // requestRefresh asks the poll loop to run a cycle now instead of waiting for

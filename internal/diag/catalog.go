@@ -22,7 +22,8 @@ const (
 	// CodeOAuthReauthRequired: no token, a dead refresh token, or ONECTA
 	// refusing the token after a refresh.
 	CodeOAuthReauthRequired diagreport.Code = "oauth-reauth-required"
-	// CodeCloudRateLimited: ONECTA answered 429; the quota is spent.
+	// CodeCloudRateLimited: ONECTA answered 429, or asked to wait and the
+	// time is not over; the quota is spent.
 	CodeCloudRateLimited diagreport.Code = "cloud-rate-limited"
 	// CodeCloudCircuitOpen: the client stopped asking after repeated
 	// server errors.

@@ -83,8 +83,8 @@ const heartbeat = time.Hour
 // It writes at switch points only: between two boundaries a manual change from
 // Home Assistant, the Daikin app or the remote stays untouched. Two mechanisms
 // keep that promise across restarts — an idempotence cache (an action equal to
-// the last applied one is not written again) and the catch-up window (a block
-// start older than Catchup is recorded but not applied).
+// the last applied one is not written again) and the catch-up window (a switch
+// point older than Catchup is recorded but not applied).
 type Engine struct {
 	store   *Store
 	log     *slog.Logger
@@ -329,37 +329,62 @@ func (e *Engine) evaluateTarget(ctx context.Context, doc *Document, targetKey st
 		e.states.PublishScheduleState(ctx, target, st)
 	}
 
-	if claim == nil {
-		// A gap means "no intervention". Forget the last action so the next
-		// block start is applied even if it repeats the previous one.
-		e.forget(targetKey)
-		return
+	start := week.RunStart(cur)
+	due := instruction{target: target, claim: claim}
+	if claim != nil {
+		due.action, due.sig = claim.Action, claim.Action.Signature()
+	} else {
+		// A gap means "no intervention", except for what the block before it
+		// asks for at its end.
+		due.claim = week.At(start - 1)
+		if due.claim == nil || due.claim.OnEnd != EndOff || target.IsOutdoor() {
+			// Forget the last action so the next block start is applied even
+			// if it repeats the previous one.
+			e.forget(targetKey)
+			return
+		}
+		due.target = targetOf(doc, due.claim, targetKey)
+		due.action = Action{Power: PowerOff}
+		// Unlike any block's signature, for the same reason.
+		due.sig = "end:" + due.action.Signature()
 	}
+	e.applyDue(ctx, targetKey, due, now.Sub(SlotStartBefore(start, now, loc)))
+}
 
-	sig := claim.Action.Signature()
-	if e.lastSignature(targetKey) == sig {
+// instruction is what a switch point asks for: a block's action at its start,
+// or the switch-off at its end.
+type instruction struct {
+	target Target
+	claim  *Claim // the block it comes from
+	action Action
+	sig    string // what the idempotence cache remembers
+}
+
+// applyDue writes an instruction whose switch point was age ago, unless it is
+// already in force.
+//
+// A single rule covers both the timer firing and a restart: apply when the
+// switch point is recent enough. That is a block's start, the end of a block
+// that covered it, or the end of a block that switches off. On a timer tick the
+// age is ~0; a daemon restarted hours later records the state without writing,
+// so a manual change made in the meantime survives.
+func (e *Engine) applyDue(ctx context.Context, targetKey string, due instruction, age time.Duration) {
+	if e.lastSignature(targetKey) == due.sig {
 		return // already in force — nothing to write
 	}
-
-	// The single rule that covers both the timer firing and a restart: apply
-	// when the block start is recent enough. On a timer tick the age is ~0; a
-	// daemon restarted hours into a block records the state without writing,
-	// so a manual change made in the meantime survives.
-	started := SlotStartBefore(claim.Start, now, loc)
-	age := now.Sub(started)
 	if age > e.catchup {
-		e.remember(targetKey, sig)
+		e.remember(targetKey, due.sig)
 		e.log.Debug("schedule.seeded",
-			slog.String("target", targetKey), slog.String("schedule", claim.ScheduleID),
+			slog.String("target", targetKey), slog.String("schedule", due.claim.ScheduleID),
 			slog.Duration("age", age))
 		return
 	}
 
 	if e.applier == nil {
-		e.remember(targetKey, sig)
+		e.remember(targetKey, due.sig)
 		return
 	}
-	if err := e.applier.ApplySchedule(ctx, target, claim.Action); err != nil {
+	if err := e.applier.ApplySchedule(ctx, due.target, due.action); err != nil {
 		// A target the daemon has not seen yet is not a failure: the next poll
 		// wakes the engine and the catch-up window covers the delay.
 		if errors.Is(err, ErrDeviceUnknown) {
@@ -370,12 +395,12 @@ func (e *Engine) evaluateTarget(ctx context.Context, doc *Document, targetKey st
 			slog.String("target", targetKey), slog.String("err", err.Error()))
 		return
 	}
-	e.remember(targetKey, sig)
+	e.remember(targetKey, due.sig)
 	e.log.Info("schedule.applied",
 		slog.String("target", targetKey),
-		slog.String("schedule", claim.ScheduleID),
-		slog.String("block", claim.BlockID),
-		slog.String("action", sig))
+		slog.String("schedule", due.claim.ScheduleID),
+		slog.String("block", due.claim.BlockID),
+		slog.String("action", due.sig))
 }
 
 // targetOf resolves a target key back to the full target of the winning

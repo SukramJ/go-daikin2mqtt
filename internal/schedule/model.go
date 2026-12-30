@@ -49,9 +49,9 @@ const (
 	PowerOff Power = "off"
 )
 
-// HVACMode is the Home Assistant hvac mode a block selects. The values match
-// the synthetic hvac_mode topic the coordinator already serves, so no
-// translation table is needed on the way out.
+// HVACMode is the hvac mode a block selects. The values are those of the
+// synthetic hvac_mode topic the coordinator serves, except for ModeAuto (see
+// [Action.HVACPayload]).
 type HVACMode string
 
 // HVACMode values.
@@ -70,7 +70,8 @@ type EndAction string
 const (
 	// EndNone leaves the device as the block left it (the default).
 	EndNone EndAction = "none"
-	// EndOff switches the device off at the end of the block.
+	// EndOff switches the device off at the end of the block. It has no
+	// effect in an outdoor schedule, whose settings have no power.
 	EndOff EndAction = "off"
 )
 
@@ -151,10 +152,14 @@ type Action struct {
 }
 
 // HVACPayload renders the action as a payload for the synthetic hvac_mode
-// topic: "off" when the block switches off, else the HA mode name.
+// topic: "off" when the block switches off, else the HA mode name, which for
+// [ModeAuto] is heat_cool.
 func (a Action) HVACPayload() string {
 	if a.Power == PowerOff {
 		return "off"
+	}
+	if a.HVACMode == ModeAuto {
+		return "heat_cool"
 	}
 	return string(a.HVACMode)
 }

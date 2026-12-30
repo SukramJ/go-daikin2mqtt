@@ -107,7 +107,7 @@ func (w *Week) At(slot int) *Claim {
 	if w == nil {
 		return nil
 	}
-	return w[((slot%SlotsPerWeek)+SlotsPerWeek)%SlotsPerWeek]
+	return w[w.slot(slot)]
 }
 
 // NextChange returns the number of slots from `from` to the next slot whose
@@ -126,6 +126,24 @@ func (w *Week) NextChange(from int) (slot, ahead int, ok bool) {
 	}
 	return 0, 0, false
 }
+
+// RunStart returns the slot in which the winner of `at` began to win: the
+// block's own start, or the end of a block that covered it. A gap runs from the
+// end of the block before it. In a week without any block it is `at`.
+func (w *Week) RunStart(at int) int {
+	same := func(a, b *Claim) bool {
+		return a.Key() == b.Key() && (a == nil || a.Start == b.Start)
+	}
+	for n := range SlotsPerWeek {
+		if !same(w.At(at-n-1), w.At(at)) {
+			return w.slot(at - n)
+		}
+	}
+	return w.slot(at)
+}
+
+// slot brings any slot number onto the ring.
+func (*Week) slot(n int) int { return ((n % SlotsPerWeek) + SlotsPerWeek) % SlotsPerWeek }
 
 // Segment is a run of consecutive slots resolving to the same block — one
 // effective block of the calendar view.

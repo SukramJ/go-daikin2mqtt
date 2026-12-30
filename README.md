@@ -24,7 +24,9 @@ write-back commands from Home Assistant.
 - OAuth2 (Authorization Code + PKCE) against the Daikin Developer Portal
   (ONECTA), with rotated refresh-token persistence and 401 auto-refresh.
 - Rate-limit-aware, time-of-day adaptive polling (day / night intervals)
-  plus a post-write "scan ignore" window to avoid stale reads.
+  plus a post-write "scan ignore" window to avoid stale reads. The last
+  fifth of the day's requests is kept for commands: polling and refreshing
+  stop there.
 - Bidirectional: reads device state and applies Home Assistant commands as
   ONECTA PATCHes (power, mode, setpoints, …).
 - Curated characteristic catalog ([`characteristics.yaml`](./characteristics.yaml))
@@ -161,8 +163,8 @@ values as the bridge publishes them, live over Server-Sent Events, the
 settable ones as controls (through the same path as an MQTT `set`), the
 cloud's, authentication's and rate limit's status, and the configuration —
 without a single extra cloud request. Its navigation links the cloud tools
-page: the OAuth status with the "Connect to Daikin" button, the raw device
-tree, the weekly-schedule calendar, the manual PATCH test and the
+page: the OAuth status with the "Connect to Daikin" button, the
+device tree of the last poll, the weekly-schedule calendar, the manual PATCH test and the
 rate-limit budget. The same server hosts the OAuth `/callback`, so no
 inbound port forwarding is required.
 
@@ -181,6 +183,16 @@ or through a reverse proxy without credentials:
 Each takes a YAML list or an `a,b` string (`DAIKIN_WEB_ALLOWED_HOSTS=nas.local,bridge`).
 A `REDIRECT_URI` that leads through a reverse proxy counts as well: the
 `/callback` arrives under the proxy's name and from its address.
+
+**Who may connect the Daikin account.** "Connect to Daikin" decides whose
+units the bridge controls, so it asks for more than opening the page does: a
+page with `WEB_USER` and `WEB_PASSWORD`, Home Assistant's Ingress, or a browser
+on the bridge's own computer that opens the page as `localhost`. Anywhere else,
+a published Docker port and a reverse proxy without the password included, the
+page says so and refuses the login and the return from it. A proxy on the
+bridge's computer that sends `localhost` as `Host` and adds no forwarding header
+looks like a local browser: set the password there. `daikin2mqtt-util auth`
+connects the account without the page.
 
 ## Diagnostic reports
 
