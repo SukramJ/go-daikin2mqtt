@@ -30,6 +30,10 @@
 - **Closing or reloading the tools page no longer pauses the cloud.** A request
   whose caller went away counted as a failure of ONECTA's; five of them stopped
   polls and commands for a minute.
+- **When a schedule of higher priority ends, the one below it takes over
+  again.** Its block was shown as active but not written, so the unit stayed in
+  the state of the schedule that had ended, until a block with another state
+  began.
 
 # Version 0.23.0 (2026-12-30)
 

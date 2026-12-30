@@ -198,8 +198,9 @@ configuration is therefore free of side effects.
 
 On start-up (and after a reload) the engine does **not** blindly apply the
 active block: that would overwrite a manual change, contradicting the
-override rule. It applies the active block only when its start is less than
-`SCHEDULE_CATCHUP` (default 1800 s) ago; otherwise it only seeds the
+override rule. It applies the active block only when it took effect less than
+`SCHEDULE_CATCHUP` (default 1800 s) ago: at its own start, or at the end of a
+block of higher priority that covered it, which is a switch point too. Otherwise it only seeds the
 idempotence cache and waits for the next switch point.
 
 ## Coordinator integration
@@ -454,7 +455,7 @@ existing CSS custom properties and both themes.
 
 | Case | Behaviour |
 | --- | --- |
-| **Daemon restart** | The active block is applied only if its start is within `SCHEDULE_CATCHUP`; otherwise the cache is seeded and the next switch point awaited. A restart at 14:00 does not overwrite a manual change made at 13:00. |
+| **Daemon restart** | The active block is applied only if it took effect within `SCHEDULE_CATCHUP`; otherwise the cache is seeded and the next switch point awaited. A restart at 14:00 does not overwrite a manual change made at 13:00. |
 | **DST, March** | Blocks starting in the missing hour have no real start time. The next switch point applies; if it falls inside the catch-up window, the skipped target state is caught up. |
 | **DST, October** | The doubled hour produces two identical switch points; the second is dropped by the idempotence check. |
 | **Multi-split mode conflict** | If one device schedules cooling while another on the same outdoor unit schedules heating, the hardware cannot comply. The UI checks this across all enabled schedules and warns with the time window and the devices involved. It still saves; at runtime the mode sync resolves it as "last write wins". |

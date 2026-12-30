@@ -83,8 +83,8 @@ const heartbeat = time.Hour
 // It writes at switch points only: between two boundaries a manual change from
 // Home Assistant, the Daikin app or the remote stays untouched. Two mechanisms
 // keep that promise across restarts — an idempotence cache (an action equal to
-// the last applied one is not written again) and the catch-up window (a block
-// start older than Catchup is recorded but not applied).
+// the last applied one is not written again) and the catch-up window (a switch
+// point older than Catchup is recorded but not applied).
 type Engine struct {
 	store   *Store
 	log     *slog.Logger
@@ -342,11 +342,11 @@ func (e *Engine) evaluateTarget(ctx context.Context, doc *Document, targetKey st
 	}
 
 	// The single rule that covers both the timer firing and a restart: apply
-	// when the block start is recent enough. On a timer tick the age is ~0; a
-	// daemon restarted hours into a block records the state without writing,
-	// so a manual change made in the meantime survives.
-	started := SlotStartBefore(claim.Start, now, loc)
-	age := now.Sub(started)
+	// when the switch point is recent enough. That is the block's start, or the
+	// end of a block that covered it. On a timer tick the age is ~0; a daemon
+	// restarted hours into a block records the state without writing, so a
+	// manual change made in the meantime survives.
+	age := now.Sub(SlotStartBefore(week.RunStart(cur), now, loc))
 	if age > e.catchup {
 		e.remember(targetKey, sig)
 		e.log.Debug("schedule.seeded",

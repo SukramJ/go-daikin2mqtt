@@ -416,7 +416,7 @@ switchable from HA. Full rationale in `docs/schedule-design.md`.
   until the next block": an idempotence cache per device (an action equal to the last
   applied one is not rewritten — this also absorbs the doubled hour in autumn) and the
   **catch-up window** (`SCHEDULE_CATCHUP`, default 30 min): apply only when the block
-  start is at most that long ago. On a timer tick the age is ~0; a daemon restarted deep
+  took effect (its start, or the end of a block that covered it: `Week.RunStart`) at most that long ago. On a timer tick the age is ~0; a daemon restarted deep
   inside a block records the state without writing. A **gap clears** the cache, because
   after "no intervention" the same target state is a fresh instruction again.
 - **No second write path.** `Coordinator.ApplySchedule` produces the same `writeReq`
