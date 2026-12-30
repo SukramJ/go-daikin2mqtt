@@ -6,6 +6,9 @@
   refresh token no longer gets lost when a page is closed, the dashboard stops
   waiting or the daemon is stopped while Daikin's answer is under way. The same
   holds for the login of the web UI.
+- **Closing or reloading the tools page no longer pauses the cloud.** A request
+  whose caller went away counted as a failure of ONECTA's; five of them stopped
+  polls and commands for a minute.
 
 # Version 0.23.0 (2026-12-30)
 

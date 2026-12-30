@@ -236,6 +236,11 @@ func (c *Client) GetDevices(ctx context.Context) (json.RawMessage, error) {
 		body, status, retryable, err := c.doGet(ctx, reqURL)
 		if err != nil {
 			lastErr = err
+			if ctx.Err() != nil {
+				// The caller has gone or run out of time, which says nothing
+				// about the server.
+				return nil, err
+			}
 			if retryable {
 				c.recordFailure()
 				continue
@@ -319,7 +324,9 @@ func (c *Client) Patch(ctx context.Context, deviceID, embeddedID, characteristic
 
 		resp, err := c.httpClient.Do(req)
 		if err != nil {
-			c.recordFailure()
+			if ctx.Err() == nil { // else the caller has gone, no server fault
+				c.recordFailure()
+			}
 			return fmt.Errorf("client: patch request: %w", err)
 		}
 		respBody, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
