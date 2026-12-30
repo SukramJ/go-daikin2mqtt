@@ -640,5 +640,5 @@ func redactAttr(r *diagreport.Redactor) func([]string, slog.Attr) slog.Attr {
 // takes on — stored, from a login in the web UI or refreshed — before anything
 // uses it, so no log line and no report can carry it.
 func redactTokens(tokens *auth.TokenSource, red *diagreport.Redactor) {
-	tokens.OnToken(func(t *auth.Token) { red.AddSecret(t.AccessToken, t.RefreshToken) })
+	tokens.OnToken(func(t *auth.Token) { red.AddRotatingSecret(t.AccessToken, t.RefreshToken) })
 }

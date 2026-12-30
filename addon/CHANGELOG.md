@@ -21,7 +21,7 @@ top-level changelog.md. Newest version first.
   `1.5`, `TRUE` to `true`. If your MQTT topic, discovery prefix or client ID
   does, the bridge now uses it as you typed it: set the shorter form to keep
   the topics you have.
-- Library updates (go-bridgeui 0.10.0, go-hamqtt 0.46.0, go-mqtt 1.10.0).
+- Library updates (go-bridgeui 0.11.0, go-hamqtt 0.46.0, go-mqtt 1.10.0).
 
 # 0.22.0 (2026-12-24)
 

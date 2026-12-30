@@ -37,7 +37,7 @@
   the start fails.
 - Every access and refresh token is masked in the log and in the reports from
   the moment the bridge has it.
-- Library updates: go-bridgeui v0.10.0, go-hamqtt v0.46.0, go-mqtt v1.10.0.
+- Library updates: go-bridgeui v0.11.0, go-hamqtt v0.46.0, go-mqtt v1.10.0.
 
 ## Fixed
 
