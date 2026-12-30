@@ -11,8 +11,7 @@ import (
 
 // Linking the bridge to a Daikin account replaces the stored credentials, and
 // with them whose units the bridge controls. Without a password the page is
-// open to every permitted peer, so linking asks for more than the page does:
-// the same rule as the pairing page of go-eebus2mqtt.
+// open to every permitted peer, so linking asks for more than the page does.
 
 // ingressProxy is the Supervisor's address on the hassio network, from which
 // Home Assistant's Ingress reaches an add-on. The add-on's script/run.sh names

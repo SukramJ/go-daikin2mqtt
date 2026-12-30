@@ -10,23 +10,26 @@
   `daikin2mqtt-util auth`. An account that is already connected stays
   connected; add-on users of the Home Assistant panel have nothing to do.
 - **The last fifth of the day's cloud requests is kept for commands.** Once
-  only that many are left (40 of 200, as ONECTA's answers name them), the
-  bridge no longer polls, ignores the refresh button and does not suspend or
+  only that many are left (40 if the limit is 200; the bridge reads the day's
+  limit from the response headers and keeps nothing without them), it no longer
+  polls, ignores the refresh button and does not suspend or
   restore eco on its own; commands and schedules still go out. The last values
   stay until requests are free again, which one poll now and then finds out
   (every 72 minutes for 200 a day). After ONECTA refused a request for too many,
   the next poll waits as long as it asked for.
 - **The tools page shows the device tree of the last poll**, with its time,
-  instead of asking the cloud each time it is opened.
+  instead of asking the cloud each time it is opened. Until a poll has succeeded
+  it asks the cloud, at most once in 30 seconds.
 - **A `set` for a device or management point that the last poll did not return
   is refused** without a cloud request, also from the PATCH test.
 
 ## Fixed
 
-- **A token refresh is finished and stored whoever asked for it.** The new
-  refresh token no longer gets lost when a page is closed, the dashboard stops
-  waiting or the daemon is stopped while Daikin's answer is under way. The same
-  holds for the login of the web UI.
+- **A token refresh is finished and stored whoever asked for it.** A new
+  refresh token the answer brings no longer gets lost when a page is closed or
+  the dashboard stops waiting while the answer is under way. When the daemon is
+  stopped, it waits up to five seconds for it. A login in the web UI is finished
+  the same way.
 - **Closing or reloading the tools page no longer pauses the cloud.** A request
   whose caller went away counted as a failure of ONECTA's; five of them stopped
   polls and commands for a minute.
@@ -40,10 +43,12 @@
   weekly schedule was stored but not carried out. Check the blocks that have
   it: from now on the unit goes off at their end when no other block follows.
   Enabling or saving a schedule does not switch off for an end that has passed.
-- **When a schedule of higher priority ends, the one below it takes over
-  again.** Its block was shown as active but not written, so the unit stayed in
-  the state of the schedule that had ended, until a block with another state
-  began.
+- **When a block of a schedule of higher priority ends, the schedule below it
+  takes over again.** Its block was shown as active but not written, so the unit
+  stayed in the state of the block that had ended, until a block with another
+  state began. Switching the higher schedule off or deleting it is not such an
+  end: the unit stays as it is, unless a block below began within
+  `SCHEDULE_CATCHUP`.
 - **Schedules on the nights the clocks change.** A switch point in the hour that
   is skipped in spring is carried out when the clock jumps, one in the hour that
   is repeated in autumn the first time only. Either could be left out before.

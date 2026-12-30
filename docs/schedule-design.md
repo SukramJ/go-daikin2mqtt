@@ -458,7 +458,7 @@ document; one deleted while it is stopped leaves its switch behind.
 | `SCHEDULE_ENABLE` | `false` | Enables engine, REST routes and the UI section |
 | `SCHEDULE_STORE_PATH` | XDG app dir | Path to `schedules.json` |
 | `SCHEDULE_TIMEZONE` | system zone | IANA zone for the schedules' wall-clock times |
-| `SCHEDULE_CATCHUP` | `1800` | Seconds a missed block start is still applied after |
+| `SCHEDULE_CATCHUP` | `1800` | Seconds a missed switch point is still carried out after: a block start, a hand-back to the schedule below or a switch-off at a block's end |
 
 Overridable via `DAIKIN_*` like every other key; surfaced as add-on options
 with the mapping in `script/run.sh`.

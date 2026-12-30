@@ -25,7 +25,7 @@
   "btn.refresh": "Refresh",
   "btn.load": "Load devices",
   "btn.send": "Send PATCH",
-  "devices.hint": "Device tree of the last cloud poll, enriched with catalog metadata. Loading it costs no cloud request; the refresh button on the dashboard polls now.",
+  "devices.hint": "Device tree of the last cloud poll, enriched with catalog metadata. Once a poll has succeeded, loading it costs no cloud request; the refresh button on the dashboard polls now.",
   "devices.loading": "Loading…",
   "devices.count": "{n} device(s)",
   "devices.asOf": "as of {time}",

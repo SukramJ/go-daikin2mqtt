@@ -270,8 +270,9 @@ type Config struct {
 	// ScheduleTimezone is the IANA zone the schedules' wall-clock times are
 	// interpreted in (e.g. "Europe/Berlin"). Empty uses the daemon's zone.
 	ScheduleTimezone string `yaml:"SCHEDULE_TIMEZONE"`
-	// ScheduleCatchup is how long (seconds) after a missed block start the
-	// target state is still applied — the window that lets a restart finish an
+	// ScheduleCatchup is how long (seconds) after a missed switch point (a
+	// block start, a hand-back or a switch-off at a block's end) it is still
+	// carried out — the window that lets a restart finish an
 	// interrupted switch without overwriting a later manual change.
 	ScheduleCatchup int `yaml:"SCHEDULE_CATCHUP"`
 

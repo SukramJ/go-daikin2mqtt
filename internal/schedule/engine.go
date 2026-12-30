@@ -61,8 +61,8 @@ type Options struct {
 	// Timezone is the IANA zone the wall-clock times are read in. Empty uses
 	// the document's zone, then the system zone.
 	Timezone string
-	// Catchup is how long after a missed block start the target state is still
-	// applied. Zero uses DefaultCatchup.
+	// Catchup is how long after a missed switch point it is still carried out.
+	// Zero uses DefaultCatchup.
 	Catchup time.Duration
 	Applier Applier
 	States  StatePublisher

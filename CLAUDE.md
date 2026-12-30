@@ -277,7 +277,8 @@ Load config → load catalog → build `auth.TokenSource` → `client.Client` �
    sent (`ErrBudgetReserve`); commands and schedules still are. One GET per `probeEvery` finds out
    when the count starts again. A PATCH for a device or management point the last successful GET did
    not return is refused (`ErrUnknownPoint`). `LastDevices` is that GET's answer, which the tools
-   page shows instead of asking the cloud.
+   page shows instead of asking the cloud; until there is one, the page asks itself, at most once
+   per 30 s (`deviceTree`).
 5. **Retry + circuit breaker** — GETs retry 3× with exponential backoff + jitter on net/5xx;
    a breaker opens after repeated network errors and 5xx, on GETs and PATCHes.
    401/429/auth errors and a caller whose context ended never trip the breaker. A 401 triggers one token refresh + retry.
@@ -287,7 +288,7 @@ OAuth2 Authorization-Code + **PKCE**. `callback.go` runs a temporary HTTP server
 redirect (or the web UI's server hosts `/callback`). `tokensource.go` caches/persists the
 token via `store.go` (JSON file, `0600`), refreshes ~60s before expiry, **re-persists rotated
 refresh tokens** (a refresh that was sent is finished and stored even when its caller's context
-has ended; `Settle` waits for it before the process exits), and returns `ErrReauthRequired` when the refresh token is dead (daemon stays
+has ended; `Settle` waits for it, at most 5 s, before the process exits), and returns `ErrReauthRequired` when the refresh token is dead (daemon stays
 up; user re-auths via UI or `daikin2mqtt-util auth`). `client_id`/`client_secret` come from
 config/env, never the token store.
 
