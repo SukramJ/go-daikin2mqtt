@@ -428,6 +428,12 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	offCtx, offStop := context.WithTimeout(context.Background(), 2*time.Second)
 	coord.PublishOffline(offCtx)
 	offStop()
+	// A token refresh that is under way may bring a new refresh token.
+	setCtx, setStop := context.WithTimeout(context.Background(), 5*time.Second)
+	if serr := tokens.Settle(setCtx); serr != nil {
+		logger.Warn("daikin2mqtt.token_refresh_unfinished", slog.String("err", serr.Error()))
+	}
+	setStop()
 	return err
 }
 

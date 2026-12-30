@@ -1,3 +1,12 @@
+# [Unreleased]
+
+## Fixed
+
+- **A token refresh is finished and stored whoever asked for it.** The new
+  refresh token no longer gets lost when a page is closed, the dashboard stops
+  waiting or the daemon is stopped while Daikin's answer is under way. The same
+  holds for the login of the web UI.
+
 # Version 0.23.0 (2026-12-30)
 
 ## Added

@@ -4,6 +4,7 @@
 package web
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -189,7 +190,11 @@ func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 	// sent to the authorize endpoint), via a per-request config copy.
 	cfg := s.auth
 	cfg.RedirectURI = redir
-	tok, err := cfg.ExchangeCode(r.Context(), http.DefaultClient, code, verifier)
+	// The code is spent once it is sent: finish the login even when the browser
+	// has left.
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), cloudRequestTimeout)
+	defer cancel()
+	tok, err := cfg.ExchangeCode(ctx, http.DefaultClient, code, verifier)
 	if err != nil {
 		s.log.Warn("web.callback_exchange_failed", slog.String("err", err.Error()))
 		s.errorPage(w, http.StatusBadGateway, "token exchange failed: "+err.Error())
