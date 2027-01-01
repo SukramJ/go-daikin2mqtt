@@ -37,6 +37,7 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/auth"
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/client"
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/model"
+	"github.com/SukramJ/go-daikin2mqtt/internal/devstore"
 	"github.com/SukramJ/go-daikin2mqtt/internal/diag"
 	"github.com/SukramJ/go-daikin2mqtt/internal/faikin"
 	"github.com/SukramJ/go-daikin2mqtt/internal/hass"
@@ -100,6 +101,12 @@ type Deps struct {
 	// reached over is up. Optional; nil counts it as up. It is half of what
 	// `<name>/connected` says in local mode — see [Coordinator.upstreamLevel].
 	FaikinConnected func() bool
+	// MQTTConnected reports whether the main broker is connected. Optional; nil
+	// counts it as connected.
+	MQTTConnected func() bool
+	// Devices keeps the devices of the last poll over a restart. Optional; nil
+	// keeps none.
+	Devices *devstore.Store
 	// State is the web UI's copy of what this bridge publishes. Optional;
 	// nil (the web UI off) keeps none.
 	State *state.Store
@@ -185,6 +192,50 @@ type Coordinator struct {
 	// by mu; swept is set once the start-up sweep of the 0.13 layout has run.
 	lastDevices []string
 	swept       atomic.Bool
+
+	// running is set once Run has started; subMu and commandsUp belong to
+	// [Coordinator.subscribe].
+	running    atomic.Bool
+	subMu      sync.Mutex
+	commandsUp bool
+	// connected tells the poll loop of a new connection, and lastDiscovery is
+	// what it declares then; only the poll loop uses the latter.
+	connected     chan struct{}
+	lastDiscovery *discoveryInput
+	// cleared holds the topics cleared on this connection.
+	cleared sync.Map
+
+	// known are the devices of the account, by id, and missed how many answers
+	// in a row lacked one; knownUnsaved is set while the store does not have
+	// known. Guarded by mu. saveFailed belongs to the poll loop.
+	known        map[string]devstore.Device
+	missed       map[string]int
+	knownUnsaved bool
+	saveFailed   bool
+	// seen are the points of this run per device, see
+	// [Coordinator.absentPoints]; guarded by mu.
+	seen map[string]map[string]process.Point
+	// quickPoll is set while a poll repeats a failed one before its time, which
+	// does not count as a further failure; guarded by mu.
+	quickPoll bool
+	// localSubs are the Faikin topics that are subscribed; guarded by subMu.
+	localSubs map[string]bool
+	// localSilent are the devices whose module never spoke, guarded by mu;
+	// faikinSince belongs to [Coordinator.watchUpstream].
+	localSilent map[string]bool
+	faikinSince time.Time
+	// lowEnergy belongs to lastEnergy; guarded by mu.
+	lowEnergy map[string]*[3]lowCount
+}
+
+// discoveryInput is what the discovery documents are rendered from.
+type discoveryInput struct {
+	points []process.Point
+	// kept are the points the last answer lacks and that stay in a document
+	// that has them, see [Coordinator.absentPoints].
+	kept    []process.Point
+	infos   map[string]hass.DeviceInfo
+	climate map[string]hass.ClimateInfo
 }
 
 // numberBounds is one number point's live range.
@@ -199,6 +250,8 @@ type numberBounds struct{ min, max, step *float64 }
 type econoSuspendState struct {
 	boosting bool
 	pending  bool
+	// failing is when a write of this edge failed first.
+	failing time.Time
 }
 
 // energyTotals holds a unit's lifetime energy counters (Wh). They are monotonic
@@ -220,6 +273,11 @@ type outdoorHold struct {
 type writeReq struct {
 	deviceID, embeddedID, topic string
 	payload                     string
+	// at is when it was asked for.
+	at time.Time
+	// schedule is the key of the target whose schedule asked for it; empty for
+	// a command.
+	schedule string
 }
 
 // localStateMsg carries a parsed Faikin state document from the MQTT read
@@ -271,7 +329,13 @@ func New(d Deps) *Coordinator {
 		econoSuspend:    map[string]econoSuspendState{},
 		econoLatch:      map[string]bool{},
 		bounds:          map[string]numberBounds{},
+		connected:       make(chan struct{}, 1),
+		seen:            map[string]map[string]process.Point{},
+		localSubs:       map[string]bool{},
+		localSilent:     map[string]bool{},
+		lowEnergy:       map[string]*[3]lowCount{},
 	}
+	c.loadDevices()
 	c.diag = newDiagState(d.Reports, c.identifyHome)
 	if d.NewHARuntime != nil {
 		rt := d.NewHARuntime()
@@ -283,21 +347,21 @@ func New(d Deps) *Coordinator {
 }
 
 // Run starts the poll loop and the write drain, and subscribes to /set
-// commands. It blocks until ctx is cancelled or a component fails.
+// commands. It blocks until ctx is cancelled or a component fails. It needs no
+// broker: what the broker has to be told hangs on [Coordinator.PublishOnline].
 func (c *Coordinator) Run(ctx context.Context) error {
-	c.PublishOnline(ctx)
-
 	// Before anything is subscribed, and a hard failure rather than a warning:
 	// a state topic that fell inside this daemon's own command filter would be
 	// delivered straight back as a command it issued to itself, and there is no
 	// safe way to run with that. It is a property of the layout and the
-	// catalogue, so it cannot be transient — unlike the subscribe below, which
-	// can fail on a broker hiccup and is retried by the reconnect.
+	// catalogue, so it cannot be transient — unlike the subscribe itself, which
+	// is repeated ([Coordinator.keepSubscribed]).
 	if err := c.checkCommandDisjoint(); err != nil {
 		return err
 	}
-	if err := c.subscribeWrites(ctx); err != nil {
-		c.deps.Logger.Warn("coordinator.subscribe_failed", slog.String("err", err.Error()))
+	c.running.Store(true)
+	if !c.brokerAway() {
+		c.PublishOnline(ctx)
 	}
 	// Drains the handlers already accepted; safe on a router that never
 	// started.
@@ -307,10 +371,15 @@ func (c *Coordinator) Run(ctx context.Context) error {
 		if c.commands != nil {
 			_ = c.commands.Stop(stopCtx)
 		}
+		if n := len(c.writes); n > 0 {
+			c.deps.Logger.Warn("coordinator.commands_dropped", slog.Int("commands", n),
+				slog.String("reason", "the bridge stops"))
+		}
 	}()
 	c.subscribeLocal(ctx)
 
 	g, gctx := errgroup.WithContext(ctx)
+	g.Go(func() error { c.keepSubscribed(gctx); return nil })
 	g.Go(func() error { return c.pollLoop(gctx) })
 	g.Go(func() error { return c.drainWrites(gctx) })
 	g.Go(func() error { return c.drainLocalStates(gctx) })
@@ -349,6 +418,10 @@ func (c *Coordinator) Run(ctx context.Context) error {
 // because the library has a second, byte-level gate underneath: an unchanged
 // fleet re-renders and writes nothing.
 //
+// Once Run has started, the commands are subscribed here as well, unless an
+// earlier connection did, and the poll loop declares the documents of its last
+// answer: that needs no request to the cloud.
+//
 // priorLoaded is cleared for the same reason in the other direction: the
 // component sets the tombstone diff is taken against were read from the broker
 // this connection replaced.
@@ -357,9 +430,10 @@ func (c *Coordinator) Run(ctx context.Context) error {
 // Will the broker publishes when this daemon dies ([RuntimeConfig]'s Layout).
 // Three independent literals could drift into a will no entity references.
 func (c *Coordinator) PublishOnline(ctx context.Context) {
+	c.cleared.Clear()
 	if c.deps.StatePlane != nil {
 		if _, err := c.deps.StatePlane.Republish(ctx); err != nil {
-			c.deps.Logger.Warn("coordinator.state_republish_failed", slog.String("err", err.Error()))
+			c.deps.Logger.Log(ctx, c.publishLevel(), "coordinator.state_republish_failed", slog.String("err", err.Error()))
 		}
 	}
 	c.connMu.Lock()
@@ -378,14 +452,18 @@ func (c *Coordinator) PublishOnline(ctx context.Context) {
 			err = rt.AnnounceOnline(ctx)
 		}
 		if err != nil {
-			c.deps.Logger.Warn("coordinator.publish_online_failed", slog.String("err", err.Error()))
+			c.deps.Logger.Log(ctx, c.publishLevel(), "coordinator.publish_online_failed", slog.String("err", err.Error()))
 		}
 	}
 	c.connMu.Unlock()
 	if c.deps.Instance != nil {
 		if err := c.deps.Instance.AnnounceInfo(ctx); err != nil {
-			c.deps.Logger.Warn("coordinator.publish_info_failed", slog.String("err", err.Error()))
+			c.deps.Logger.Log(ctx, c.publishLevel(), "coordinator.publish_info_failed", slog.String("err", err.Error()))
 		}
+	}
+	if c.running.Load() {
+		c.subscribe(ctx)
+		c.noteConnected()
 	}
 }
 
@@ -405,24 +483,10 @@ func (c *Coordinator) PublishOffline(ctx context.Context) {
 	}
 }
 
-func (c *Coordinator) pollLoop(ctx context.Context) error {
-	for {
-		c.pollOnce(ctx)
-		c.maybeSweepLegacy(ctx)
-		interval := c.deps.Cfg.PollInterval(c.deps.Clock().Hour())
-		c.deps.Logger.Debug("coordinator.poll_sleep", slog.Duration("interval", interval))
-		select {
-		case <-ctx.Done():
-			return nil
-		case <-time.After(interval):
-		case <-c.refresh:
-			// Manual refresh (the HA button): poll now and restart the interval.
-			c.deps.Logger.Info("coordinator.refresh_polling")
-		}
-	}
-}
-
-func (c *Coordinator) pollOnce(ctx context.Context) {
+// pollOnce polls the cloud and publishes the answer. It reports whether the poll
+// failed in a way that an early repeat can mend: not for a spent quota or a
+// login that is missing.
+func (c *Coordinator) pollOnce(ctx context.Context) (again bool) {
 	c.mu.Lock()
 	c.lastPoll = c.deps.Clock()
 	c.mu.Unlock()
@@ -440,12 +504,12 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 			// A deliberate skip after a write, not a statement about the
 			// cloud: the level stays where the last real answer put it.
 			log.Debug("coordinator.scan_ignored")
-			return
+			return false
 		case errors.Is(err, client.ErrBudgetReserve):
 			// Not sent, so that commands still get through for the rest of the
 			// day. The last known values stay, as with a spent quota below.
 			log.Warn("coordinator.poll_held_back", slog.String("err", err.Error()))
-			return
+			return false
 		case errors.Is(err, client.ErrRateLimited):
 			// The cloud answered, it just will not serve this request: the
 			// daily quota is spent. Like a scan-ignore skip it leaves the level
@@ -453,18 +517,19 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 			// values stay on screen, last known, rather than a whole
 			// installation going unavailable until the quota resets.
 			log.Warn("coordinator.rate_limited")
-			return
+			c.noteAnswer(ctx)
+			return false
 		case errors.Is(err, auth.ErrReauthRequired):
 			log.Error("coordinator.reauth_required",
 				slog.String("hint", "run `daikin2mqtt-util auth` or use the web UI to re-authorize"))
 			// Definitive: no later poll recovers without the operator.
 			c.noteCloudFailure(ctx, true)
-			return
+			return false
 		default:
 			log.Warn("coordinator.poll_failed", slog.String("err", err.Error()))
 		}
 		c.noteCloudFailure(ctx, false)
-		return
+		return true
 	}
 
 	devices, err := model.ParseDevices(data)
@@ -472,7 +537,7 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 		log.Warn("coordinator.parse_failed", slog.String("err", err.Error()))
 		done(diag.BadData(err), c.rateAttrs()...)
 		c.noteCloudFailure(ctx, false)
-		return
+		return true
 	}
 	// Before the report, which names the devices it knows.
 	c.noteSnapshot(devices)
@@ -481,6 +546,7 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 
 	c.updateModeCache(devices)
 	c.updateOutdoorGroups(devices)
+	c.noteDevices(ctx, devices)
 	// Drive the powerful⇄econo save/restore from the cloud snapshot for groups
 	// not controlled locally (the Faikin read path owns the locally-active ones).
 	c.reconcileEconoSuspendCloud(ctx, devices)
@@ -491,6 +557,7 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 	}
 	points := process.ResolveAt(devices, c.deps.Catalog, c.deps.Clock())
 	c.noteBounds(points)
+	kept := c.absentPoints(devices, points)
 
 	// In local mode, surface settings Faikin provides but the cloud does not
 	// expose (their live state arrives via the Faikin read path).
@@ -512,7 +579,9 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 		c.deps.HASS.ClaimDevices(c.claimedDeviceSegments(devices))
 		infos := deviceInfos(devices)
 		c.applyFaikinConfigURLs(infos)
-		c.maybePublishDiscovery(ctx, points, infos, climateInfos(devices))
+		c.keepSubDevices(infos)
+		c.lastDiscovery = &discoveryInput{points: points, kept: kept, infos: infos, climate: climateInfos(devices)}
+		c.maybePublishDiscovery(ctx, *c.lastDiscovery)
 		// Each entity's data_source (cloud vs local Faikin), published every
 		// poll rather than only when the discovery signature moves.
 		//
@@ -584,6 +653,7 @@ func (c *Coordinator) pollOnce(ctx context.Context) {
 	c.mu.Lock()
 	c.lastDevices = c.claimedDeviceSegments(devices)
 	c.mu.Unlock()
+	return false
 }
 
 // climateState accumulates the inputs to the combined HA hvac mode.
@@ -846,9 +916,7 @@ func (c *Coordinator) subscribeWrites(ctx context.Context) error {
 			return
 		}
 		req.payload = v.Text
-		select {
-		case c.writes <- req:
-		default:
+		if !c.enqueue(req) {
 			c.deps.Logger.Warn("coordinator.write_queue_full",
 				slog.String("topic", cmd.Topic), slog.String("payload", string(cmd.Payload)),
 				slog.String("device", req.deviceID))
@@ -1002,6 +1070,7 @@ func (c *Coordinator) rejectWriteErr(event string, req writeReq, err error, attr
 		slog.String("device", req.deviceID),
 	}, attrs...), slog.String("err", err.Error()))...)
 	c.reportCommand(event, req, err)
+	c.scheduleFailed(req, err)
 }
 
 func (c *Coordinator) drainWrites(ctx context.Context) error {
@@ -1010,7 +1079,10 @@ func (c *Coordinator) drainWrites(ctx context.Context) error {
 		case <-ctx.Done():
 			return nil
 		case req := <-c.writes:
-			c.handleWrite(ctx, req)
+			if !c.tooOld(req) {
+				c.noteManual(req)
+				c.handleWrite(ctx, req)
+			}
 		}
 	}
 }
@@ -1092,7 +1164,7 @@ func (c *Coordinator) handleWrite(ctx context.Context, req writeReq) {
 
 	// Outdoor-shared settings apply to every indoor unit of the outdoor unit.
 	if entry.Scope == "outdoor" && c.deps.Cfg.OutdoorAggregateEnabled() {
-		c.fanOutToGroup(ctx, req.deviceID, entry.Match.Characteristic, value, path)
+		c.scheduleFailed(req, c.fanOutToGroup(ctx, req.deviceID, entry.Match.Characteristic, value, path))
 		// Reflect the change on every member and hold it until a Faikin status
 		// confirms it, so the sparse/lagging status from the idle indoor units
 		// cannot snap the toggle back before the active unit reports the new
@@ -1104,6 +1176,9 @@ func (c *Coordinator) handleWrite(ctx context.Context, req writeReq) {
 			c.holdOutdoor(req.deviceID, req.topic, held)
 			c.publishOptimistic(ctx, req.deviceID, req.topic, held)
 		}
+	}
+	if req.topic == econoTopic && req.schedule == "" {
+		c.dropEconoRestore(req.deviceID) // whoever sets econo decides what it is after the boost
 	}
 	// Mutually-exclusive partners (powerful ⇄ econo) are cleared on enable.
 	c.enforceMutualExclusive(ctx, req.deviceID, req.embeddedID, entry.Match.Characteristic, value)
@@ -1227,7 +1302,7 @@ func (c *Coordinator) noteBounds(points []process.Point) {
 	defer c.mu.Unlock()
 	for i := range points {
 		p := &points[i]
-		if p.Entry.Platform != "number" || (p.Min == nil && p.Max == nil && p.Step == nil) {
+		if p.Value == nil || p.Entry.Platform != "number" || (p.Min == nil && p.Max == nil && p.Step == nil) {
 			continue
 		}
 		c.bounds[p.DeviceID+"|"+p.EmbeddedID+"|"+p.Topic] = numberBounds{min: p.Min, max: p.Max, step: p.Step}
@@ -1290,17 +1365,4 @@ func deviceInfos(devices []model.Device) map[string]hass.DeviceInfo {
 		out[d.ID] = info
 	}
 	return out
-}
-
-// discoverySignature is a cheap fingerprint of the published entity set.
-func discoverySignature(points []process.Point) string {
-	var b strings.Builder
-	for i := range points {
-		p := &points[i]
-		b.WriteString(p.DeviceID)
-		b.WriteByte('/')
-		b.WriteString(p.Topic)
-		b.WriteByte(';')
-	}
-	return b.String()
 }

@@ -48,8 +48,8 @@ Everything else has sensible defaults; use the reference below to fine-tune.
 | `web_enable` | bool | `true` | Enable the diagnostic web UI / OAuth flow (required for Ingress login). |
 | `web_user` | str | `""` | User the web UI asks for. Only together with `web_password`: with one of the two alone the add-on stops with a message in the log. |
 | `web_password` | password | `""` | Password the web UI asks for, in the Home Assistant panel too. **Leave both empty** unless you open the UI by a mapped port; without a password only the panel is served. See "Opening the web UI by a port" below. |
-| `refresh_day_interval` | int | `600` | Seconds between cloud polls during day hours. |
-| `refresh_night_interval` | int | `1800` | Seconds between cloud polls during night hours. |
+| `refresh_day_interval` | int | `600` | Seconds between cloud polls during day hours, at least 30. After a failed poll the next one comes sooner, 15 seconds later at first. |
+| `refresh_night_interval` | int | `1800` | Seconds between cloud polls during night hours, at least 30. |
 | `local_mode` | bool | `false` | Read and control the indoor units over their local **Faikin / Faikout** MQTT interface instead of the ONECTA cloud. Requires `local_device_map`. See "Local-first mode" below. |
 | `local_faikin_server` | str | `""` | MQTT broker the Faikin modules publish to. **Leave empty** to use the same broker as the daemon (the common case — the existing connection is reused). |
 | `local_faikin_port` | int | `1883` | Faikin broker port. Only used when `local_faikin_server` is set. |
@@ -61,7 +61,7 @@ Everything else has sensible defaults; use the reference below to fine-tune.
 | `multisplit_outdoor_aggregate` | bool | `true` | Surface outdoor-shared settings (outdoor silent, eco, demand) as one entity per outdoor unit, fanning writes out to every member unit. |
 | `schedule_enable` | bool | `false` | Run weekly schedules: a seven-day programme edited in the add-on's calendar view. Each schedule also becomes a Home Assistant switch. See "Weekly schedules" below. |
 | `schedule_timezone` | str | `""` | IANA zone the schedules' wall-clock times are read in (e.g. `Europe/Berlin`). **Leave empty** to use the system zone, which under Home Assistant is the Supervisor's — normally what you want. |
-| `schedule_catchup` | int | `1800` | Seconds after a missed switch point (a block start, a return to the schedule below or a switch-off at a block's end) during which it is still carried out. Covers a restart that interrupted a switch without overwriting a manual change made hours ago. |
+| `schedule_catchup` | int | `1800` | Seconds after a missed switch point (a block start, a return to the schedule below or a switch-off at a block's end) during which it is still carried out. Covers a restart that interrupted a switch without overwriting a manual change made hours ago. A switch that fails is tried again after five minutes at the latest, within this time. `0` means the default. |
 | `enforce_mutual_exclusive` | bool | `true` | Powerful and eco cannot run together (both act on the shared outdoor compressor). Turning eco on clears powerful. Turning powerful on suspends eco group-wide and remembers it; when powerful ends (manually or after the 20-minute hardware timeout) eco is restored, since the hardware does not restore it itself. |
 
 ### Opening the web UI by a port

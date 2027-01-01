@@ -121,23 +121,41 @@ off:
 ```bash
 sudo -u daikin env XDG_CONFIG_HOME=/var/lib/go-daikin2mqtt \
   daikin2mqtt-util auth --config /etc/go-daikin2mqtt/config.yaml
-sudo systemctl restart go-daikin2mqtt
 ```
 
-Running the installer again updates the program and rewrites the systemd unit;
-`config.yaml` stays as it is. Keep changes to the unit in a drop-in
-(`systemctl edit go-daikin2mqtt`).
+A running bridge takes the new login over with its next poll.
+
+To update, run the installer again. The new version is laid out beside the
+running one and put in place at the end; when it does not start, the installer
+puts the version before it back. That version stays in
+`/opt/go-daikin2mqtt.bak.<time>`; older ones are removed. `config.yaml` stays as
+it is. Keep changes to the unit in a drop-in (`systemctl edit go-daikin2mqtt`).
+
+The new version uses its own `characteristics.yaml`. If you changed yours in
+`/opt/go-daikin2mqtt`, the installer keeps it for good as
+`/etc/go-daikin2mqtt/characteristics.kept.<time>.yaml` and says so: carry your
+changes over to the new file.
+
+Copy `config.yaml` and `/var/lib/go-daikin2mqtt` before an update if you may want
+to go back: an older release may refuse options it does not know.
 
 ### Docker
 
 ```bash
-docker run --rm -d \
-  --name daikin2mqtt \
+docker run -d --restart unless-stopped --name daikin2mqtt \
   -v /path/to/your/config:/config:ro \
+  -v daikin2mqtt-data:/data \
+  -e DAIKIN_TOKEN_STORE_PATH=/data/token-store.json \
+  -e DAIKIN_SCHEDULE_STORE_PATH=/data/schedules.json \
   ghcr.io/sukramj/go-daikin2mqtt:latest
 ```
 
-Start from [`config-template.yaml`](./config-template.yaml).
+The configuration is `daikin2mqtt/config.yaml` in the first directory; start from
+[`config-template.yaml`](./config-template.yaml). The volume keeps the login, the
+schedules, the list of devices and the diagnostic reports when the container is
+made anew. Without the two variables the login and the schedules are kept beside
+`config.yaml`, which then must not be mounted read-only. If yours are there, copy
+`token-store.json` and `schedules.json` into the volume before you set them.
 
 ### Binary
 
@@ -223,7 +241,7 @@ The newest 20 reports per kind are kept in `$DAIKIN_DATA_DIR/diagreports`
 `/var/lib/go-daikin2mqtt/daikin2mqtt/diagreports`), else
 `$XDG_STATE_HOME/daikin2mqtt/diagreports` or
 `~/.local/state/daikin2mqtt/diagreports`; without a writable directory they
-stay in memory. In a container, mount a volume and set `DAIKIN_DATA_DIR`.
+stay in memory. In the container image it is `/data`; mount a volume there.
 
 | Code | Who acts | Meaning |
 | --- | --- | --- |
@@ -443,6 +461,22 @@ Upgrading from an earlier release needs no action: the old per-entity
 configs are retracted automatically before the documents are published,
 and every entity keeps its `unique_id`, so its entity id, name, icon,
 area and history are unaffected.
+
+### Devices that are gone
+
+A device that leaves your Daikin account gets `<name>/status/<device>/online`
+false after two polls without it, also when it left while the bridge was stopped.
+Its values, entities and their history stay until you delete the device in Home
+Assistant. Its status topics stay on the broker until you clear them. In local
+mode a mapped device is not reported as gone; its `online` follows its Faikin
+module.
+
+An entity whose value a single poll lacks, or that only another operation mode
+has, stays too, as long as the broker still holds the document that names it.
+
+Two things the bridge leaves, for you to clear on the broker (an empty retained
+message): the topics under a former `MQTT_TOPIC`, and the discovery documents
+`homeassistant/device/<node id>/config` after `HASS_ENABLE` was switched off.
 
 ### Running more than one instance
 

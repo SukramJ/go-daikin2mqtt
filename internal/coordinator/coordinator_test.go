@@ -695,7 +695,7 @@ func TestDiscoveryRetriedAfterPublishFailure(t *testing.T) {
 func TestPollOnceErrorHandling(t *testing.T) {
 	for name, err := range map[string]error{
 		"scan_ignore":     client.ErrScanIgnore,
-		"rate_limited":    client.ErrRateLimited,
+		"budget_reserve":  client.ErrBudgetReserve,
 		"reauth_required": auth.ErrReauthRequired,
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -233,9 +233,11 @@ doubling.
 ## Architecture
 
 ### Runtime wiring (`cmd/daikin2mqtt/main.go`, `run()`)
-Load config → load catalog → build `auth.TokenSource` → `client.Client` → connect MQTT
-(with LWT) → optional `hass.Discovery` → launch `coordinator` + optional `web` server in an
-`errgroup`; block until signal or first goroutine error.
+Load config → load catalog → build `auth.TokenSource` → `client.Client` → build the MQTT client
+(with LWT) → optional `hass.Discovery` → launch optional `web` server, the broker connects (main
+and a separate Faikin one, both retried) and `coordinator.Run` side by side in an `errgroup`;
+block until signal or first goroutine error. Everything that needs the broker hangs on
+`PublishOnline`/`FaikinOnline`. An unusable `schedules.json` costs the scheduler only.
 
 ### Coordinator — the orchestration core (`internal/coordinator/`)
 `Run()` spawns a **poll loop** and a **write drain**, coordinated by errgroup.
@@ -243,9 +245,16 @@ Load config → load catalog → build `auth.TokenSource` → `client.Client` �
 - **Poll cycle** (`pollOnce`): `cloud.GetDevices()` → `model.ParseDevices()` →
   `updateModeCache()` (records each MP's current `operationMode`, needed for mode-scoped
   setpoint PATCH paths) → `process.ResolveAt()` (flatten to `Point`s) → publish discovery
-  *only when the point-set signature changes* → publish each point's state → publish the
+  *only when a rendered document changes* → publish each point's state → publish the
   **synthetic** climate topics (`hvac_mode`, `fan_mode`, `swing_mode`, `swing_h_mode`,
   `preset_mode`) that the combined HA climate entity consumes but that are not in the catalog.
+- **Outages** (`outage.go`): a failed poll is repeated after 15 s, doubling up to the interval
+  (`pollLoop`; such repeats do not count towards `connected` 1); a connection that comes up gets the
+  documents of the last answer without a cloud request; `noteDevices` sends `online` false for a
+  device missing from two answers in a row, also one an earlier run knew (`internal/devstore`, file
+  `devices.json` in `diag.DataDir`), and only after that publish forgets it; `withKept` keeps an
+  entity in its document when an answer lacks its value or only another operation mode has it, if
+  the broker's document has it; commands older than two minutes are dropped.
 - **Adaptive interval**: `cfg.PollInterval(hour)` returns a day vs. night value.
 - **Manual refresh** (`refresh.go`): an HA **button** entity on the outdoor unit (topic
   `refresh`, `scope: outdoor` → one per outdoor unit) whose `/set` press makes the poll loop
@@ -288,7 +297,7 @@ OAuth2 Authorization-Code + **PKCE**. `callback.go` runs a temporary HTTP server
 redirect (or the web UI's server hosts `/callback`). `tokensource.go` caches/persists the
 token via `store.go` (JSON file, `0600`), refreshes ~60s before expiry, **re-persists rotated
 refresh tokens** (a refresh that was sent is finished and stored even when its caller's context
-has ended; `Settle` waits for it, at most 5 s, before the process exits), and returns `ErrReauthRequired` when the refresh token is dead (daemon stays
+has ended; `Settle` waits for it, at most 6 s, before the process exits; one that cannot be stored is tried again at the next request for the token, a minute later at the earliest, `SaveError`; a login written by `daikin2mqtt-util auth` is taken over at the next refresh), and returns `ErrReauthRequired` when the refresh token is dead (daemon stays
 up; user re-auths via UI or `daikin2mqtt-util auth`). `client_id`/`client_secret` come from
 config/env, never the token store.
 

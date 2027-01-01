@@ -78,16 +78,22 @@ func (c *Coordinator) publishState(ctx context.Context, topic string, value any)
 		return false, false
 	}
 	if value == nil {
+		// Once per connection: the library does not remember what it cleared.
+		if _, done := c.cleared.Load(topic); done {
+			return false, true
+		}
 		if err := c.deps.StatePlane.Evict(ctx, topic); err != nil {
-			c.deps.Logger.Warn("coordinator.state_publish_failed",
+			c.deps.Logger.Log(ctx, c.publishLevel(), "coordinator.state_publish_failed",
 				slog.String("topic", topic), slog.String("err", err.Error()))
 			return false, false
 		}
+		c.cleared.Store(topic, true)
 		return true, true
 	}
+	c.cleared.Delete(topic)
 	written, err := c.deps.StatePlane.PublishStatus(ctx, topic, publisher.Observation{Value: value})
 	if err != nil {
-		c.deps.Logger.Warn("coordinator.state_publish_failed",
+		c.deps.Logger.Log(ctx, c.publishLevel(), "coordinator.state_publish_failed",
 			slog.String("topic", topic), slog.String("err", err.Error()))
 		return false, false
 	}

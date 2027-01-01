@@ -111,6 +111,7 @@
   "sched.err.revision_conflict": "Die Pläne wurden zwischenzeitlich geändert. Neu laden und erneut versuchen.",
   "sched.err.not_found": "Diesen Plan gibt es nicht mehr.",
   "sched.err.scheduler_disabled": "Der Zeitplaner ist deaktiviert (SCHEDULE_ENABLE).",
+  "sched.err.schedules_unusable": "Die Datei der Wochenpläne ist unbrauchbar, deshalb läuft kein Plan. Die Startseite nennt Datei und Grund; Datei reparieren oder beiseitelegen, dann die Bridge neu starten.",
   "sched.err.bad_request": "Die Anfrage wurde abgelehnt.",
   "sched.err.store_failed": "Die Pläne konnten nicht gespeichert werden.",
   "btn.save": "Speichern",

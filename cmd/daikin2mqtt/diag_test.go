@@ -5,14 +5,13 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"path/filepath"
 	"slices"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -95,9 +94,11 @@ func TestFailedStartNamesNobody(t *testing.T) {
 				t.Setenv(k, v)
 			}
 			capture := diagreport.NewCapture(slog.DiscardHandler, diagreport.CaptureOptions{Redactor: diagreport.NewRedactor()})
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
 			done := make(chan error, 1)
 			go func() {
-				done <- run("", "../../characteristics.yaml", slog.New(capture), new(slog.LevelVar), capture)
+				done <- run(ctx, "", "../../characteristics.yaml", slog.New(capture), new(slog.LevelVar), capture)
 			}()
 			var st *diagreport.Store
 			var heads []diagreport.Summary
@@ -112,13 +113,7 @@ func TestFailedStartNamesNobody(t *testing.T) {
 			}
 			if name == "no broker" {
 				// The report is there while the daemon goes on trying.
-				self, err := os.FindProcess(os.Getpid())
-				if err != nil {
-					t.Fatal(err)
-				}
-				if err := self.Signal(syscall.SIGTERM); err != nil {
-					t.Fatal(err)
-				}
+				cancel()
 				if err := <-done; fatalErr(err) {
 					t.Fatalf("a stop while waiting ended with %v", err)
 				}

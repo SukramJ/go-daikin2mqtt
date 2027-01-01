@@ -4,6 +4,23 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
+# Unreleased
+
+Switch on **Watchdog** on the add-on's page, so that Home Assistant starts the
+add-on again after a crash.
+
+- The web page is there before the MQTT broker and says when the broker is
+  missing.
+- An unusable schedules file no longer stops the add-on; the page names it. A
+  scheduled switch that fails is tried again within `schedule_catchup`.
+- An entity is no longer deleted when a poll lacks its value or the operation mode
+  changes. A device that left your Daikin account becomes unavailable and keeps
+  its history until you delete it.
+- Local mode works after a restart before the Daikin cloud answers.
+- A failed poll is repeated after 15 seconds instead of a whole interval.
+- The poll intervals accept 30 to 86400 seconds; a smaller value used to stop the
+  add-on.
+
 # 0.24.0 (2026-12-30)
 
 - **Check schedule blocks with "At block end: switch off".** The option was

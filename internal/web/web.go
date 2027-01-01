@@ -78,6 +78,8 @@ type cloudClient interface {
 type tokenSource interface {
 	Token(ctx context.Context) (string, error)
 	SetToken(t *auth.Token) error
+	// SaveError is why the current login is not stored, nil when it is.
+	SaveError() error
 }
 
 // scheduleEngine is the subset of the schedule engine the API needs.
@@ -103,6 +105,9 @@ type Deps struct {
 	// with 503 (scheduler disabled) rather than 404, so the UI can tell "off"
 	// from "missing".
 	Schedule scheduleEngine
+	// ScheduleErr is why there is no engine although schedules are on; the page
+	// shows it.
+	ScheduleErr error
 	// Groups reports the outdoor-unit groups (serial → device ids). Only the
 	// coordinator knows them, so it is injected; nil disables the mode-conflict
 	// check, which is meaningless without knowing who shares an outdoor unit.
@@ -140,6 +145,7 @@ type Server struct {
 	client   cloudClient
 	catalog  *catalog.Catalog
 	schedule scheduleEngine
+	schedErr error
 	groups   func() map[string][]string
 	log      *slog.Logger
 	ui       *bridgeui.Server
@@ -167,6 +173,7 @@ func New(d Deps) *Server {
 		client:   d.Client,
 		catalog:  d.Catalog,
 		schedule: d.Schedule,
+		schedErr: d.ScheduleErr,
 		groups:   d.Groups,
 		log:      log,
 		states:   newStateStore(),
@@ -206,6 +213,8 @@ func New(d Deps) *Server {
 		Routes:         s.register,
 		Reports:        d.Reports,
 		Onboarding:     d.Onboarding,
+		// A taken port costs the page, not the bridge.
+		RetryBind: true,
 	}, newAdapter(d, cfg))
 	return s
 }

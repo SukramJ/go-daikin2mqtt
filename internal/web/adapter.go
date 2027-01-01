@@ -67,6 +67,8 @@ type adapter struct {
 	cfg     *config.Config
 	de      bool
 	version string
+	// schedErr is why no schedule runs although schedules are on.
+	schedErr error
 
 	notifier bridgeui.Notifier
 	problems bridgeui.ProblemLog
@@ -76,6 +78,7 @@ func newAdapter(d Deps, cfg *config.Config) *adapter {
 	a := &adapter{
 		store: d.State, bridge: d.Bridge, client: d.Client, tokens: d.Tokens, mqttUp: d.MQTTUp,
 		cfg: cfg, de: strings.EqualFold(cfg.Language, "de"), version: version.Version,
+		schedErr: d.ScheduleErr,
 	}
 	if a.store == nil {
 		a.store = state.New(time.Now())
@@ -253,6 +256,9 @@ func (a *adapter) Health() bridgeui.Health {
 		cloud.Sub = lastPoll.Local().Format("15:04:05")
 	}
 	tiles := []bridgeui.Tile{mqtt, cloud, a.authTile()}
+	if a.schedErr != nil {
+		tiles = append(tiles, bridgeui.Tile{Label: "health.schedule", Text: "val.scheduleUnusable", Tone: "err", Sub: a.schedErr.Error()})
+	}
 	if a.cfg.LocalEnabled() {
 		tiles = append(tiles, bridgeui.Tile{Label: "health.mode", Text: "val.local"})
 	}
@@ -278,6 +284,9 @@ func (a *adapter) authTile() bridgeui.Tile {
 	defer cancel()
 	if _, err := a.tokens.Token(ctx); err == nil {
 		t.Text, t.Tone = "val.ok", "ok"
+		if err := a.tokens.SaveError(); err != nil {
+			t.Text, t.Tone, t.Sub = "val.tokenUnsaved", "warn", err.Error()
+		}
 	}
 	return t
 }

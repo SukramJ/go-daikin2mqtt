@@ -41,6 +41,10 @@ const (
 // CLIENT_SECRET.
 const CheckCredentials = "oauth-client" //nolint:gosec // G101: a check name, not a credential.
 
+// CheckSchedules is the start report's finding for a schedules file that cannot
+// be used.
+const CheckSchedules = "schedules"
+
 // The errors the coordinator and the Faikin path report with.
 var (
 	// ErrBadData: ONECTA's answer did not parse.

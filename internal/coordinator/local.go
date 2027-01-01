@@ -218,17 +218,25 @@ func (c *Coordinator) localOnlyPoints(devices []model.Device, resolved []process
 
 // subscribeLocal subscribes to the `state/<host>` topic of every mapped Faikin
 // module and republishes each update to the daemon's per-unit state topics.
-// No-op when local mode is off or no Faikin connection is configured.
+// No-op when local mode is off or no Faikin connection is configured, and for a
+// topic that is subscribed: the client makes an acknowledged subscription again
+// on every connection. [Coordinator.watchUpstream] calls it for the others.
 func (c *Coordinator) subscribeLocal(ctx context.Context) {
-	if c.deps.FaikinMQTT == nil || !c.deps.Cfg.LocalEnabled() {
+	if c.deps.FaikinMQTT == nil || !c.deps.Cfg.LocalEnabled() || !c.faikinUp() {
 		return
 	}
+	c.subMu.Lock()
+	defer c.subMu.Unlock()
 	for deviceID, host := range c.deps.Cfg.LocalDeviceMap {
 		// `state/<host>` is the firmware's canonical state topic — the one its own
 		// HA discovery points every entity at (app form: mode "cool", temp = room
 		// temperature, target = setpoint). It is retained and published on change.
 		// Non-AC (OS heartbeat) messages lacking `power` are ignored downstream.
-		c.subscribeFaikin(ctx, deviceID, host, faikin.StateTopic(host), faikin.ParseState)
+		topic := faikin.StateTopic(host)
+		if c.localSubs[topic] || !c.subscribeFaikin(ctx, deviceID, host, topic, faikin.ParseState) {
+			continue
+		}
+		c.localSubs[topic] = true
 		c.deps.Logger.Info("coordinator.local_subscribed",
 			slog.String("device", deviceID), slog.String("host", host))
 	}
@@ -240,7 +248,7 @@ func (c *Coordinator) subscribeLocal(ctx context.Context) {
 // bulk MQTT publishes and possibly cloud writes — happens in drainLocalStates.
 func (c *Coordinator) subscribeFaikin(ctx context.Context, deviceID, host, topic string,
 	parse func(host string, payload []byte) (*faikin.State, error),
-) {
+) bool {
 	_, err := c.deps.FaikinMQTT.Subscribe(ctx, topic, mqtt.QoS0, func(msg *mqtt.Message) {
 		st, err := parse(host, msg.Payload)
 		if err != nil {
@@ -258,6 +266,17 @@ func (c *Coordinator) subscribeFaikin(ctx context.Context, deviceID, host, topic
 		c.deps.Logger.Warn("coordinator.local_subscribe_failed",
 			slog.String("topic", topic), slog.String("err", err.Error()))
 	}
+	return err == nil
+}
+
+// FaikinOnline is for the connection to the modules' broker what
+// [Coordinator.PublishOnline] is for the main one: call it on every connect.
+func (c *Coordinator) FaikinOnline(ctx context.Context) {
+	if !c.running.Load() {
+		return // Run subscribes
+	}
+	c.subscribeLocal(ctx)
+	c.updateConnected(ctx)
 }
 
 // drainLocalStates republishes queued Faikin states sequentially, off the MQTT
@@ -306,11 +325,15 @@ func (c *Coordinator) publishLocalState(ctx context.Context, deviceID string, st
 	// sync relies on it to never write to (Faikin: wake) a unit that is off.
 	c.powerCache[deviceID] = st.Power
 	// Hold each per-unit energy counter at its highest seen value, so an idle
-	// unit reporting 0 does not drop the summed outdoor total.
-	e := c.lastEnergy[deviceID]
-	e.total = max(e.total, st.Energy)
-	e.heat = max(e.heat, st.EnergyHeat)
-	e.cool = max(e.cool, st.EnergyCool)
+	// unit reporting 0 does not drop the summed outdoor total (lowCount.next).
+	e, low := c.lastEnergy[deviceID], c.lowEnergy[deviceID]
+	if low == nil {
+		low = &[3]lowCount{}
+		c.lowEnergy[deviceID] = low
+	}
+	e.total = low[0].next(e.total, st.Energy)
+	e.heat = low[1].next(e.heat, st.EnergyHeat)
+	e.cool = low[2].next(e.cool, st.EnergyCool)
 	c.lastEnergy[deviceID] = e
 	c.mu.Unlock()
 	c.routeLocalState(ctx, deviceID, st)

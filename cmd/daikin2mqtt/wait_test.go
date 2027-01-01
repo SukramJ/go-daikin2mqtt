@@ -4,13 +4,13 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
 	"net"
 	"os"
 	"path/filepath"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -42,9 +42,11 @@ func TestStartWaitsForTheBroker(t *testing.T) {
 	_, port, _ := strings.Cut(addr, ":")
 	path := write("config.yaml", ""+fmt.Sprintf("MQTT_SERVER: 127.0.0.1\nMQTT_PORT: %s\n", port))
 	capture := diagreport.NewCapture(slog.DiscardHandler, diagreport.CaptureOptions{Redactor: diagreport.NewRedactor()})
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
 	done := make(chan error, 1)
 	go func() {
-		done <- run(path, "../../characteristics.yaml", slog.New(capture), new(slog.LevelVar), capture)
+		done <- run(ctx, path, "../../characteristics.yaml", slog.New(capture), new(slog.LevelVar), capture)
 	}()
 
 	select {
@@ -64,13 +66,7 @@ func TestStartWaitsForTheBroker(t *testing.T) {
 	}
 	defer func() { _ = conn.Close() }()
 
-	self, err := os.FindProcess(os.Getpid())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := self.Signal(syscall.SIGTERM); err != nil {
-		t.Fatal(err)
-	}
+	cancel()
 	select {
 	case err := <-done:
 		if fatalErr(err) {

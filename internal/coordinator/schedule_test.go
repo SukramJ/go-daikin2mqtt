@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/model"
+	"github.com/SukramJ/go-daikin2mqtt/internal/hass"
 	"github.com/SukramJ/go-daikin2mqtt/internal/schedule"
 )
 
@@ -21,6 +22,8 @@ type stubScheduler struct {
 	toggles  []toggle
 	toggling error
 	woken    int
+	// failed and manual are the targets the engine was told about.
+	failed, manual []string
 }
 
 type toggle struct {
@@ -44,6 +47,9 @@ func (s *stubScheduler) Document() *schedule.Document {
 }
 
 func (s *stubScheduler) Wake() { s.woken++ }
+
+func (s *stubScheduler) Failed(key string) { s.failed = append(s.failed, key) }
+func (s *stubScheduler) Manual(key string) { s.manual = append(s.manual, key) }
 
 // drainOne pulls a single queued write request, failing if none is pending.
 func drainOne(t *testing.T, c *Coordinator) writeReq {
@@ -359,7 +365,7 @@ func TestSchedulePointsOnlyWithEngine(t *testing.T) {
 
 func TestScheduleSignatureTracksSchedules(t *testing.T) {
 	c := newCoordinator(t, &stubCloud{}, newStubMQTT())
-	if got := c.scheduleSignature(); got != "" {
+	if got := scheduleSignature(t, c); got != "" {
 		t.Errorf("signature without an engine = %q, want empty", got)
 	}
 
@@ -368,15 +374,15 @@ func TestScheduleSignatureTracksSchedules(t *testing.T) {
 	sched := &stubScheduler{doc: doc}
 	c.AttachScheduler(sched)
 
-	before := c.scheduleSignature()
+	before := scheduleSignature(t, c)
 	// Renaming changes the published entity name, so discovery must be redone.
 	doc.Schedules[0].Name = "Arbeitstag"
-	if after := c.scheduleSignature(); after == before {
+	if after := scheduleSignature(t, c); after == before {
 		t.Error("renaming a schedule must change the discovery signature")
 	}
 	// Adding one too.
 	doc.Schedules = append(doc.Schedules, schedule.Schedule{ID: "urlaub", Name: "Urlaub"})
-	if after := c.scheduleSignature(); after == before {
+	if after := scheduleSignature(t, c); after == before {
 		t.Error("adding a schedule must change the discovery signature")
 	}
 }
@@ -646,4 +652,23 @@ func TestEveryScheduledModeIsWritten(t *testing.T) {
 			}
 		})
 	}
+}
+
+// scheduleSignature is the fingerprint of the scheduler's document, or "" when
+// there is none.
+func scheduleSignature(t *testing.T, c *Coordinator) string {
+	t.Helper()
+	bundles, err := hass.New("homeassistant", "daikin", "en", newStubMQTT()).
+		RenderScheduleBundles("homeassistant", "v", c.scheduleInfos(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(bundles) == 0 {
+		return ""
+	}
+	sig, err := bundleSignature(bundles)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return sig
 }

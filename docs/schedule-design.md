@@ -485,7 +485,7 @@ existing CSS custom properties and both themes.
 | **Partially mapped installation** | The backend choice is per device. A schedule targeting a Faikin device and a cloud-only device drives one locally and PATCHes the other, with no special case in the scheduler. |
 | **Cloud quota (unmapped devices only)** | Up to three PATCHes per device per switch. Three devices × four switches/day ≈ 36 requests — next to 108 polls a day at the default intervals, of an assumed 200 calls (no recorded ONECTA answer with the limit is in this repository). The cloud client keeps a fifth of the day's calls for commands and scheduled switches; polls stop there. |
 | **Cold start** | Locally driven devices also need one cloud poll first (it fills `climateEmbedded` and `modeCache`); the engine waits for it. |
-| **Device offline / write fails** | Logged, not retried: the next block start re-establishes the target state anyway. `schedule_state` reports intent, not the actual device state. |
+| **Device offline / write fails** | Logged, and tried again after five minutes at the latest, within `SCHEDULE_CATCHUP` of the switch point while the error may pass (no answer, 5xx, no request left). A command from elsewhere for the same target ends the repetition, and so does the next switch point. `schedule_state` reports intent, not the actual device state. |
 | **Device gone from the cloud** | Targets whose device id is no longer reported are skipped and marked "unknown device" in the UI — never silently deleted, so a temporary cloud outage cannot destroy schedules. |
 | **Schedule deleted** | The current device state stays as it is. There is no "revert" — the scheduler establishes states, it does not own them. |
 

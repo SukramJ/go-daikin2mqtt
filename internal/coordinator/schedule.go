@@ -52,6 +52,9 @@ type scheduler interface {
 	SetEnabled(id string, on bool) error
 	Document() *schedule.Document
 	Wake()
+	// Failed and Manual are [schedule.Engine.Failed] and [schedule.Engine.Manual].
+	Failed(targetKey string)
+	Manual(targetKey string)
 }
 
 // AttachScheduler wires the schedule engine into the coordinator. Call it
@@ -105,6 +108,7 @@ func (c *Coordinator) applyIndoorSchedule(target schedule.Target, a schedule.Act
 		embeddedID: emb,
 		topic:      hass.HVACModeTopic,
 		payload:    a.HVACPayload(),
+		schedule:   target.Key(),
 	}) {
 		return fmt.Errorf("schedule: write queue full for %s", deviceID)
 	}
@@ -117,6 +121,7 @@ func (c *Coordinator) applyIndoorSchedule(target schedule.Target, a schedule.Act
 			embeddedID: emb,
 			topic:      setpointTopic,
 			payload:    a.SetpointPayload(),
+			schedule:   target.Key(),
 		}) {
 			return fmt.Errorf("schedule: write queue full for %s", deviceID)
 		}
@@ -156,6 +161,7 @@ func (c *Coordinator) applyOutdoorSchedule(serial string, a schedule.Action) err
 			embeddedID: emb,
 			topic:      w.topic,
 			payload:    w.payload,
+			schedule:   schedule.Target{OutdoorSerial: serial}.Key(),
 		}) {
 			return fmt.Errorf("schedule: write queue full for outdoor unit %s", serial)
 		}
@@ -190,14 +196,12 @@ func boolValue(v *bool) bool { return v != nil && *v }
 
 // enqueueWrite queues a write request, reporting whether it was accepted.
 func (c *Coordinator) enqueueWrite(req writeReq) bool {
-	select {
-	case c.writes <- req:
-		return true
-	default:
+	if !c.enqueue(req) {
 		c.deps.Logger.Warn("coordinator.write_queue_full",
 			slog.String("device", req.deviceID), slog.String("topic", req.topic))
 		return false
 	}
+	return true
 }
 
 // handleSchedulerWrite applies a command addressed to the reserved "scheduler"
@@ -461,22 +465,4 @@ func (c *Coordinator) webConfigURL() string {
 		return ""
 	}
 	return "http://" + net.JoinHostPort(host, port) + "/"
-}
-
-// scheduleSignature contributes the scheduler's entity set to the discovery
-// signature, so adding, renaming or deleting a schedule republishes discovery
-// (and lets the orphan reconcile clear a deleted schedule's config).
-func (c *Coordinator) scheduleSignature() string {
-	eng := c.scheduleEngine()
-	if eng == nil {
-		return ""
-	}
-	doc := eng.Document()
-	var sig strings.Builder
-	sig.WriteString("sched:")
-	for i := range doc.Schedules {
-		s := &doc.Schedules[i]
-		sig.WriteString(s.ID + "=" + s.Name + ";")
-	}
-	return sig.String()
 }
