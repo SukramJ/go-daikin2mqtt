@@ -5,6 +5,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -93,16 +94,34 @@ func TestFailedStartNamesNobody(t *testing.T) {
 				t.Setenv(k, v)
 			}
 			capture := diagreport.NewCapture(slog.DiscardHandler, diagreport.CaptureOptions{Redactor: diagreport.NewRedactor()})
-			if err := run("", "../../characteristics.yaml", slog.New(capture), new(slog.LevelVar), capture); err == nil {
-				t.Fatal("the start succeeded")
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			done := make(chan error, 1)
+			go func() {
+				done <- run(ctx, "", "../../characteristics.yaml", slog.New(capture), new(slog.LevelVar), capture)
+			}()
+			// The store is opened only once the report is there: Open takes a file
+			// the daemon is just writing for a remnant of a crash and removes it.
+			reports := filepath.Join(dir, "diagreports")
+			for end := time.Now().Add(20 * time.Second); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+				if found, _ := filepath.Glob(filepath.Join(reports, string(diagreport.KindStartup)+"-*.json")); len(found) > 0 {
+					break
+				}
 			}
-			st, err := diagreport.Open(diagreport.Options{Dir: diag.Dir(func(k string) string {
-				return map[string]string{"DAIKIN_DATA_DIR": dir}[k]
-			}), Bridge: diag.Bridge()})
+			st, err := diagreport.Open(diagreport.Options{Dir: reports, Bridge: diag.Bridge()})
 			if err != nil {
 				t.Fatal(err)
 			}
 			heads := st.List(diagreport.KindStartup)
+			if name == "no broker" {
+				// The report is there while the daemon goes on trying.
+				cancel()
+				if err := <-done; fatalErr(err) {
+					t.Fatalf("a stop while waiting ended with %v", err)
+				}
+			} else if err := <-done; err == nil {
+				t.Fatal("the start succeeded")
+			}
 			if len(heads) != 1 || heads[0].Code != tc.code {
 				t.Fatalf("reports %+v, want one with code %s", heads, tc.code)
 			}

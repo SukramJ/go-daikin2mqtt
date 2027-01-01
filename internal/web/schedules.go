@@ -26,6 +26,7 @@ const (
 	errCodeRevision    = "revision_conflict"
 	errCodeNotFound    = "not_found"
 	errCodeDisabled    = "scheduler_disabled"
+	errCodeUnusable    = "schedules_unusable"
 	errCodeBadRequest  = "bad_request"
 	errCodeStoreFailed = "store_failed"
 )
@@ -123,9 +124,13 @@ func (s *Server) modeOptions() []modeOption {
 	return out
 }
 
-// requireScheduler answers with 503 when the scheduler is disabled, so the UI
+// requireScheduler answers with 503 when the scheduler does not run, so the UI
 // can tell "off" from "broken".
 func (s *Server) requireScheduler(w http.ResponseWriter) bool {
+	if s.schedule == nil && s.schedErr != nil {
+		writeAPIError(w, http.StatusServiceUnavailable, errCodeUnusable, s.schedErr.Error(), "")
+		return false
+	}
 	if s.schedule == nil {
 		writeAPIError(w, http.StatusServiceUnavailable, errCodeDisabled,
 			"the scheduler is disabled (set SCHEDULE_ENABLE)", "")

@@ -62,8 +62,9 @@ func (f *fakeClient) RateLimit() client.RateLimit { return f.rl }
 
 // fakeTokens is a deterministic tokenSource for handler tests.
 type fakeTokens struct {
-	tokErr error
-	saved  *auth.Token
+	saveErr error
+	tokErr  error
+	saved   *auth.Token
 }
 
 func (f *fakeTokens) Token(_ context.Context) (string, error) {
@@ -72,6 +73,8 @@ func (f *fakeTokens) Token(_ context.Context) (string, error) {
 	}
 	return "access-token", nil
 }
+
+func (f *fakeTokens) SaveError() error { return f.saveErr }
 
 func (f *fakeTokens) SetToken(t *auth.Token) error {
 	f.saved = t

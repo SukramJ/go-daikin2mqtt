@@ -12,10 +12,12 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -40,6 +42,7 @@ import (
 	"github.com/SukramJ/go-daikin2mqtt/internal/coordinator"
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/auth"
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/client"
+	"github.com/SukramJ/go-daikin2mqtt/internal/devstore"
 	"github.com/SukramJ/go-daikin2mqtt/internal/diag"
 	"github.com/SukramJ/go-daikin2mqtt/internal/hass"
 	"github.com/SukramJ/go-daikin2mqtt/internal/layout"
@@ -76,15 +79,71 @@ func main() {
 	logger := slog.New(capture)
 	slog.SetDefault(logger)
 
-	if err := run(*configPath, *catalogPath, logger, level, capture); err != nil {
+	ctx, stopSignals := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	err := run(ctx, *configPath, *catalogPath, logger, level, capture)
+	stopSignals()
+	if fatalErr(err) {
 		logger.Error("daikin2mqtt.fatal", slog.String("err", err.Error()))
 		os.Exit(1)
 	}
 }
 
-// run wires dependencies and blocks until the context is cancelled
-// (SIGINT/SIGTERM, or the maintenance restart command) or a component fails.
-func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelVar, capture *diagreport.Capture) (err error) {
+// fatalErr reports whether err is a failure rather than the normal outcome of
+// a cancelled run: a stop during the start surfaces as context.Canceled, and
+// exit 1 for it would make systemd record a clean stop as a failure.
+func fatalErr(err error) bool {
+	return err != nil && !errors.Is(err, context.Canceled)
+}
+
+// mqttStarter is the subset of [*mqtt.Lifecycle] startMQTT drives.
+type mqttStarter interface {
+	Start(ctx context.Context) error
+}
+
+// startMQTT retries the first broker connect with bounded backoff: a broker
+// that is still booting next to this daemon, as after a power cut, is not a
+// configuration error. Lifecycle.Start makes one attempt and reconnects only
+// after a first success. A broker URL nothing can dial is returned at once.
+//
+// firstFailure sees the first failed attempt.
+func startMQTT(ctx context.Context, lc mqttStarter, backoff, maxBackoff time.Duration, logger *slog.Logger, firstFailure func(error)) error {
+	for first := true; ; first = false {
+		err := lc.Start(ctx)
+		if err == nil || errors.Is(err, mqtt.ErrBadBrokerURL) {
+			return err
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if first {
+			firstFailure(err)
+		}
+		logger.Warn("daikin2mqtt.mqtt_start_retry",
+			slog.String("err", err.Error()),
+			slog.Duration("retry_in", backoff))
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(backoff):
+		}
+		backoff = min(2*backoff, maxBackoff)
+	}
+}
+
+// stopLimit is what the whole end of the bridge may take, counted from the
+// signal: docker kills after ten seconds. The coordinator and the web server use
+// up to five of them; stopRest is what is left for the rest in any case.
+const (
+	stopLimit = 9 * time.Second
+	stopRest  = 3 * time.Second
+)
+
+// run wires dependencies and blocks until ctx is cancelled (SIGINT/SIGTERM), the
+// maintenance restart ends it or a component fails.
+//
+// The web page and the cloud poll start first and the brokers connect beside
+// them, so a missing broker is something the page can say.
+func run(ctx context.Context, configPath, catalogPath string, logger *slog.Logger, level *slog.LevelVar, capture *diagreport.Capture) (err error) {
 	logger.Info("daikin2mqtt.boot", slog.String("build", version.String()))
 
 	var cfgRef atomic.Pointer[config.Config]
@@ -143,7 +202,7 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	logger.Info("daikin2mqtt.catalog_loaded",
 		slog.String("path", catalogPath), slog.Int("entries", len(cat.Entries())))
 
-	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
 	// --- Auth + cloud client ---
@@ -195,12 +254,6 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	}
 	mqttClient := mqtt.NewTCPClient(mainCfg)
 	lifecycle := mqtt.NewLifecycle(mqtt.LifecycleConfig{Logger: logger}, mqttClient)
-	step = startup.Step(diag.StepMQTT)
-	err = lifecycle.Start(ctx)
-	step.End(err)
-	if err != nil {
-		return fmt.Errorf("mqtt: %w", err)
-	}
 	// Circuit breaker between the bridge and the broker: during a
 	// degraded-broker phase (TCP link up, acks missing) publishes fail
 	// fast with mqtt.ErrCircuitOpen instead of each stalling on the ack
@@ -228,12 +281,6 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	// the daemon's own calls cannot end up on different policies.
 	haLink.wire(hagomqtt.Split(breaker, mqttClient))
 	statePlane := coordinator.NewStatePlane(haLink, layout.New(cfg.MQTTTopic), nil, logger)
-	defer func() {
-		stopCtx, stop := context.WithTimeout(context.Background(), 3*time.Second)
-		defer stop()
-		_ = lifecycle.Stop(stopCtx)
-	}()
-
 	// --- Local Faikin broker (optional) ---
 	// In local mode the daemon reads/writes the indoor units through their
 	// Faikin modules' MQTT broker. When that is the same broker as the main one
@@ -241,6 +288,7 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	// connection is opened.
 	var faikinClient mqtt.Client
 	var faikinConnected func() bool
+	var faikinLife *mqtt.Lifecycle // of a broker of its own, else nil
 	if cfg.LocalEnabled() {
 		if cfg.FaikinSharesMainBroker() {
 			faikinClient = mqttClient
@@ -256,18 +304,7 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 				CleanStart: true,
 				Logger:     logger,
 			})
-			flife := mqtt.NewLifecycle(mqtt.LifecycleConfig{Logger: logger}, fc)
-			fstep := startup.Step(diag.StepFaikin)
-			err = flife.Start(ctx)
-			fstep.End(err)
-			if err != nil {
-				return fmt.Errorf("faikin mqtt: %w", err)
-			}
-			defer func() {
-				stopCtx, stop := context.WithTimeout(context.Background(), 3*time.Second)
-				defer stop()
-				_ = flife.Stop(stopCtx)
-			}()
+			faikinLife = mqtt.NewLifecycle(mqtt.LifecycleConfig{Logger: logger}, fc)
 			faikinClient = fc
 			faikinConnected = fc.IsConnected
 			logger.Info("daikin2mqtt.local_mode",
@@ -319,7 +356,13 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	if cfg.WebEnable {
 		store = state.New(time.Now())
 	}
+	// What the last run knew of the account's devices.
+	var devices *devstore.Store
+	if dir := diag.DataDir(os.Getenv); dir != "" {
+		devices = devstore.New(filepath.Join(dir, devstore.FileName))
+	}
 	coord := coordinator.New(coordinator.Deps{
+		Devices:      devices,
 		State:        store,
 		Cfg:          cfg,
 		Client:       cloud,
@@ -335,6 +378,7 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 		// Half of `<name>/connected` in local mode: the link the Faikin
 		// modules are reached over.
 		FaikinConnected: faikinConnected,
+		MQTTConnected:   mqttClient.IsConnected,
 		// The broker's own outbound limit, renegotiated on every connect. The
 		// device document is preflighted against it BEFORE the retraction —
 		// go-mqtt refuses an oversized packet from its write path, by which
@@ -348,20 +392,35 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 		PublishSize:         clientPublishSize(mqttClient),
 	})
 	deviceReports.Onboarding = coord.Onboarding()
-	// Re-announce the connected level, the info and the retained status
-	// after every (re)connect.
+	// Announce the connected level, the info and the retained status after every
+	// (re)connect; registered before the first one.
 	lifecycle.OnConnect(func(cctx context.Context) { coord.PublishOnline(cctx) })
+	switch {
+	case faikinLife != nil:
+		faikinLife.OnConnect(func(cctx context.Context) { coord.FaikinOnline(cctx) })
+	case cfg.LocalEnabled():
+		lifecycle.OnConnect(func(cctx context.Context) { coord.FaikinOnline(cctx) })
+	}
 
 	// --- Weekly schedules (optional) ---
 	// The engine and the coordinator reference each other: the engine applies
 	// through the coordinator, the coordinator routes the HA enable switch back
 	// to the engine. Build the engine second and attach it, which keeps the
 	// dependency explicit instead of hiding it behind a lazy lookup.
+	// A file that cannot be used costs the schedules and not the bridge. It is
+	// left as it is, for the user to repair.
 	var scheduleEngine *schedule.Engine
+	var scheduleErr error
 	if cfg.ScheduleEnable {
 		storePath := cfg.ResolveScheduleStorePath(config.OSEnv{})
+		_, missing := os.Stat(storePath)
+		if errors.Is(missing, fs.ErrNotExist) && tokens.Stored() {
+			// No error: a first start with schedules looks the same.
+			logger.Info("daikin2mqtt.schedules_none", slog.String("store", storePath),
+				slog.String("note", "the bridge has a login but no schedules; if there were some, restore this file from a backup"))
+		}
 		sstep := startup.Step(diag.StepSchedule)
-		scheduleEngine, err = schedule.NewEngine(schedule.Options{
+		scheduleEngine, scheduleErr = schedule.NewEngine(schedule.Options{
 			Store:    schedule.NewStore(storePath),
 			Logger:   logger,
 			Timezone: cfg.ScheduleTimezone,
@@ -369,17 +428,19 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 			Applier:  coord,
 			States:   coord,
 		})
-		sstep.End(err)
-		if err != nil {
-			return fmt.Errorf("schedule: %w", err)
+		sstep.End(scheduleErr)
+		if scheduleErr != nil {
+			scheduleEngine = nil
+			logger.Error("daikin2mqtt.schedules_unusable", slog.String("err", scheduleErr.Error()),
+				slog.String("consequence", "no schedule runs; repair the file or move it aside, then restart the bridge"))
+			startup.Finding(diagreport.Finding{Check: diag.CheckSchedules, Result: diagreport.FindingFail, Detail: scheduleErr.Error()})
+		} else {
+			coord.AttachScheduler(scheduleEngine)
+			logger.Info("daikin2mqtt.schedule_enabled",
+				slog.String("store", storePath),
+				slog.String("timezone", scheduleEngine.Location().String()))
 		}
-		coord.AttachScheduler(scheduleEngine)
-		logger.Info("daikin2mqtt.schedule_enabled",
-			slog.String("store", storePath),
-			slog.String("timezone", scheduleEngine.Location().String()))
 	}
-
-	startup.Finish(nil)
 
 	logger.Info("daikin2mqtt.starting",
 		slog.String("mqtt", cfg.MQTTServer), slog.Bool("hass", cfg.HASSEnable),
@@ -387,14 +448,8 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 		slog.String("lang", cfg.Language))
 
 	g, gctx := errgroup.WithContext(ctx)
-	g.Go(func() error { return coord.Run(gctx) })
-	if instance.Maintenance() {
-		go func() {
-			_ = heads.Run(gctx, func(pctx context.Context, body []byte) error {
-				return instance.PublishMaintenance(pctx, body, "report")
-			})
-		}()
-	}
+	var ended atomic.Int64 // when gctx was done
+	context.AfterFunc(gctx, func() { ended.Store(time.Now().UnixNano()) })
 	if scheduleEngine != nil {
 		g.Go(func() error { return scheduleEngine.Run(gctx) })
 	}
@@ -408,12 +463,13 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 			Catalog: cat,
 			// Only the coordinator knows which indoor units share an outdoor
 			// unit, which is what makes a scheduled heat/cool clash detectable.
-			Schedule: scheduleEngine,
-			Groups:   coord.OutdoorGroups,
-			State:    store,
-			Bridge:   coord,
-			MQTTUp:   mqttClient.IsConnected,
-			Logger:   logger,
+			Schedule:    scheduleEngine,
+			ScheduleErr: scheduleErr,
+			Groups:      coord.OutdoorGroups,
+			State:       store,
+			Bridge:      coord,
+			MQTTUp:      mqttClient.IsConnected,
+			Logger:      logger,
 
 			Reports:    reports,
 			Onboarding: coord.Onboarding(),
@@ -421,20 +477,84 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 		g.Go(func() error { return srv.Run(gctx) })
 	}
 
-	err = g.Wait()
-	// A normal DISCONNECT discards the Last Will, so a graceful stop states
-	// `<name>/connected` = 0 itself (spec §3.1) before the deferred stop of
-	// the MQTT lifecycle closes the connection.
-	offCtx, offStop := context.WithTimeout(context.Background(), 2*time.Second)
-	coord.PublishOffline(offCtx)
-	offStop()
-	// A token refresh that is under way may bring a new refresh token.
-	setCtx, setStop := context.WithTimeout(context.Background(), 5*time.Second)
-	if serr := tokens.Settle(setCtx); serr != nil {
-		logger.Warn("daikin2mqtt.token_refresh_unfinished", slog.String("err", serr.Error()))
+	// The first failure ends the start report, the retries go on: a broker
+	// that never answers leaves a report that says why.
+	step = startup.Step(diag.StepMQTT)
+	g.Go(func() error {
+		err := startMQTT(gctx, lifecycle, time.Second, 30*time.Second, logger, func(err error) {
+			step.End(err)
+			startup.Finish(err)
+		})
+		step.End(err)
+		if err != nil {
+			return fmt.Errorf("mqtt: %w", err)
+		}
+		startup.Finish(nil)
+		if instance.Maintenance() {
+			go func() {
+				_ = heads.Run(gctx, func(pctx context.Context, body []byte) error {
+					return instance.PublishMaintenance(pctx, body, "report")
+				})
+			}()
+		}
+		return nil
+	})
+	if faikinLife != nil {
+		g.Go(func() error {
+			log := logger.With(slog.String("broker", "faikin"))
+			if err := startMQTT(gctx, faikinLife, time.Second, 30*time.Second, log, func(error) {}); err != nil {
+				return fmt.Errorf("faikin mqtt: %w", err)
+			}
+			return nil
+		})
 	}
-	setStop()
+	g.Go(func() error { return coord.Run(gctx) })
+	err = g.Wait()
+	left := stopLimit
+	if at := ended.Load(); at != 0 {
+		left = max(stopLimit-time.Since(time.Unix(0, at)), stopRest)
+	}
+	stopCtx, stop := context.WithTimeout(context.WithoutCancel(ctx), left)
+	defer stop()
+	// A token refresh that is under way may bring a new refresh token, without
+	// which the user has to log in again: it gets all of the time, beside the
+	// rest.
+	settled := make(chan struct{})
+	go func() {
+		defer close(settled)
+		if serr := tokens.Settle(stopCtx); serr != nil {
+			logger.Warn("daikin2mqtt.token_refresh_unfinished", slog.String("err", serr.Error()))
+		}
+	}()
+	// A normal DISCONNECT discards the Last Will, so a graceful stop states
+	// `<name>/connected` = 0 itself (spec §3.1), past an open breaker, which
+	// would keep back just this message.
+	linkCtx, linkStop := context.WithTimeout(stopCtx, 3*time.Second)
+	defer linkStop()
+	if mqttClient.IsConnected() {
+		breaker.Reset()
+		coord.PublishOffline(linkCtx)
+	}
+	_ = lifecycle.Stop(linkCtx)
+	if faikinLife != nil {
+		_ = faikinLife.Stop(linkCtx)
+	}
+	waitFor(linkCtx, deviceReports.Wait)
+	<-settled
 	return err
+}
+
+// waitFor runs wait, but no longer than ctx lasts.
+func waitFor(ctx context.Context, wait func()) {
+	done := make(chan struct{})
+	go func() {
+		wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-ctx.Done():
+	}
 }
 
 // upstreamMode is the `mode` project field of `<name>/info`: whether the
@@ -594,9 +714,8 @@ func reportCommand(ctx context.Context, reports *bridgeui.DeviceReports) publish
 	return func(_ context.Context, v publisher.SetValue) { reports.Request(ctx, v.Text) }
 }
 
-// openReports opens the diagnostic report store in diag.Dir; a directory
-// that cannot be created is no reason not to run: the reports then stay in
-// memory.
+// openReports opens the diagnostic report store in diag.Dir. A directory that
+// cannot be created is no reason not to run: the reports then stay in memory.
 func openReports(logger *slog.Logger, capture *diagreport.Capture, cfg *atomic.Pointer[config.Config], onReport func(diagreport.Summary)) *diagreport.Store {
 	opts := diagreport.Options{
 		Dir:         diag.Dir(os.Getenv),
@@ -610,15 +729,8 @@ func openReports(logger *slog.Logger, capture *diagreport.Capture, cfg *atomic.P
 		Logger:      logger,
 	}
 	reports, err := diagreport.Open(opts)
-	if err == nil {
-		return reports
-	}
-	logger.Warn("diagreport.open", slog.String("err", err.Error()),
-		slog.String("note", "diagnostic reports are kept in memory only"))
-	opts.Dir = ""
-	reports, err = diagreport.Open(opts)
 	if err != nil {
-		// Open fails only on its directory; without one it cannot.
+		// Open returns no error; this is for a go-bridgeui that would.
 		panic("diagreport: " + err.Error())
 	}
 	return reports

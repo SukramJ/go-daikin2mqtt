@@ -8,7 +8,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
+
+	"github.com/SukramJ/go-daikin2mqtt/internal/atomicfile"
 )
 
 // Store persists a [Document] as JSON at a fixed path. The file is written
@@ -19,8 +20,12 @@ type Store struct {
 	path string
 }
 
-// NewStore returns a Store backed by path.
-func NewStore(path string) *Store { return &Store{path: path} }
+// NewStore returns a Store backed by path, and removes what killed saves left
+// beside it.
+func NewStore(path string) *Store {
+	atomicfile.RemoveLeftovers(path)
+	return &Store{path: path}
+}
 
 // Path returns the backing file path.
 func (s *Store) Path() string { return s.path }
@@ -66,41 +71,12 @@ func (s *Store) Save(doc *Document) error {
 		return err
 	}
 
-	dir := filepath.Dir(s.path)
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return fmt.Errorf("schedule: create store dir: %w", err)
-	}
 	b, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {
 		return fmt.Errorf("schedule: encode document: %w", err)
 	}
-	b = append(b, '\n')
-
-	tmp, err := os.CreateTemp(dir, ".schedules-*.tmp")
-	if err != nil {
-		return fmt.Errorf("schedule: create temp file: %w", err)
-	}
-	tmpName := tmp.Name()
-	// Best-effort cleanup if we bail before the rename.
-	defer func() { _ = os.Remove(tmpName) }()
-
-	if err := tmp.Chmod(0o600); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("schedule: chmod temp file: %w", err)
-	}
-	if _, err := tmp.Write(b); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("schedule: write temp file: %w", err)
-	}
-	if err := tmp.Sync(); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("schedule: sync temp file: %w", err)
-	}
-	if err := tmp.Close(); err != nil {
-		return fmt.Errorf("schedule: close temp file: %w", err)
-	}
-	if err := os.Rename(tmpName, s.path); err != nil {
-		return fmt.Errorf("schedule: replace store: %w", err)
+	if err := atomicfile.Write(s.path, append(b, '\n')); err != nil {
+		return fmt.Errorf("schedule: store: %w", err)
 	}
 	return nil
 }

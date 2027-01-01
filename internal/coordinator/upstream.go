@@ -52,12 +52,28 @@ func (c *Coordinator) noteCloud(ctx context.Context, ok bool) {
 // in a row; a rate-limited poll is not recorded at all (see pollOnce).
 func (c *Coordinator) noteCloudFailure(ctx context.Context, definitive bool) {
 	c.mu.Lock()
+	if c.quickPoll && !definitive {
+		c.mu.Unlock()
+		return // a repeat before its time, see pollLoop
+	}
 	c.cloudFails++
 	down := definitive || c.cloudFails >= cloudFailThreshold
 	c.mu.Unlock()
 	if down {
 		c.noteCloud(ctx, false)
 	}
+}
+
+// noteAnswer records that the cloud answered without serving the poll: the day's
+// requests are spent. Before the first good poll that proves the cloud and the
+// login usable, so the values of an earlier run stay on screen.
+func (c *Coordinator) noteAnswer(ctx context.Context) {
+	c.mu.Lock()
+	if !c.devicesKnown && c.cloudFails == 0 {
+		c.cloudOK = true
+	}
+	c.mu.Unlock()
+	c.updateConnected(ctx)
 }
 
 // upstreamLevel is the level the daemon's upstream justifies right now.
@@ -68,10 +84,11 @@ func (c *Coordinator) noteCloudFailure(ctx context.Context, definitive bool) {
 //     failed poll ([cloudFailThreshold]). A rate-limited poll, one
 //     held back for the budget's reserve and a scan-ignore skip after a
 //     write change nothing (see pollOnce). Before
-//     the first successful poll the level is 1.
+//     the first successful poll the level is 1, or 2 when the answer is that
+//     the day's requests are spent.
 //   - Local mode: 2 while the connection the Faikin modules are reached over
-//     is up and the device topology is known, i.e. at least one cloud poll has
-//     succeeded since start. The topology is what routes a Faikin state onto a
+//     is up and the device topology is known: from a cloud poll since the
+//     start, or from an earlier run ([Deps.Devices]). The topology is what routes a Faikin state onto a
 //     device's items, so before it the local path cannot work; after it a
 //     cloud outage no longer matters, because reads and writes of the mapped
 //     units go to Faikin.
@@ -81,7 +98,7 @@ func (c *Coordinator) upstreamLevel() int {
 	c.mu.Unlock()
 	usable := cloudOK
 	if c.deps.Cfg.LocalEnabled() {
-		usable = known && c.faikinUp()
+		usable = (known || c.localRoutable()) && c.faikinUp()
 	}
 	if usable {
 		return discovery.ConnectedOperational
@@ -94,31 +111,30 @@ func (c *Coordinator) faikinUp() bool {
 	return c.deps.FaikinConnected == nil || c.deps.FaikinConnected()
 }
 
-// updateConnected publishes `<name>/connected` when the level the upstream
-// justifies differs from the one last decided. It holds connMu across the
+// updateConnected publishes `<name>/connected` at the level the upstream
+// justifies. The library leaves out a level the broker has already taken, and
+// sends one again that it has not. It holds connMu across the
 // publish so a reconnect's runtime swap cannot interleave with it — see
 // [Coordinator.PublishOnline], which re-announces the decided level on the
 // fresh runtime.
 func (c *Coordinator) updateConnected(ctx context.Context) {
-	level := c.upstreamLevel()
 	c.connMu.Lock()
 	defer c.connMu.Unlock()
-	if c.connLevel == level {
-		return
-	}
+	level := c.upstreamLevel()
 	c.connLevel = level
 	rt := c.ha()
 	if rt == nil {
 		return
 	}
 	if _, err := rt.SetConnected(ctx, level); err != nil {
-		c.deps.Logger.Warn("coordinator.connected_publish_failed",
+		c.deps.Logger.Log(ctx, c.publishLevel(), "coordinator.connected_publish_failed",
 			slog.Int("level", level), slog.String("err", err.Error()))
 	}
 }
 
-// watchUpstream re-derives the level on a timer, for the local-mode half that
-// changes without a poll.
+// watchUpstream looks on a timer at the local-mode half, which changes without
+// a poll: the level, subscriptions that are still missing and modules that say
+// nothing.
 func (c *Coordinator) watchUpstream(ctx context.Context) error {
 	t := time.NewTicker(upstreamWatchInterval)
 	defer t.Stop()
@@ -127,7 +143,9 @@ func (c *Coordinator) watchUpstream(ctx context.Context) error {
 		case <-ctx.Done():
 			return nil
 		case <-t.C:
+			c.subscribeLocal(ctx)
 			c.updateConnected(ctx)
+			c.markSilentModules(ctx)
 		}
 	}
 }

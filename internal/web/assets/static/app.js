@@ -328,7 +328,7 @@ function el(tag, cls, text) {
 
 async function fetchJSON(url, onResponse) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(res.status + " " + res.statusText);
+  if (!res.ok) throw await apiError(res);
   if (onResponse) onResponse(res);
   return res.json();
 }
@@ -908,7 +908,7 @@ async function apiError(res) {
   const data = await res.json().catch(() => ({}));
   const key = data.code ? "sched.err." + data.code : null;
   const localized = key && t(key) !== key ? t(key) : null;
-  return new Error(localized || data.error || res.statusText);
+  return new Error(localized || data.error || res.status + " " + res.statusText);
 }
 
 let blockCtx = null;

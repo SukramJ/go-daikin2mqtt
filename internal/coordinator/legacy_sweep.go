@@ -141,7 +141,7 @@ func classifyRetained(root, topic string, scope sweepScope) sweepVerdict {
 	return sweepKeep
 }
 
-// maybeSweepLegacy runs the sweep once per process, after the first poll that
+// maybeSweepLegacy runs the sweep until it was complete once per process, after the first poll that
 // resolved any device: the first complete picture exists then, and with it the
 // device ids this instance owns — the one moment the 0.13 layout's leftovers
 // can be told from a sibling's. It runs on the poll loop, which costs that loop
@@ -150,16 +150,19 @@ func (c *Coordinator) maybeSweepLegacy(ctx context.Context) {
 	c.mu.Lock()
 	devices := c.lastDevices
 	c.mu.Unlock()
-	if len(devices) == 0 || !c.swept.CompareAndSwap(false, true) {
+	if len(devices) == 0 || c.swept.Load() || c.brokerAway() {
 		return
 	}
-	c.sweepLegacyTopics(ctx, devices)
+	if gen := c.discoveryGen.Load(); c.sweepLegacyTopics(ctx, devices) && c.discoveryGen.Load() == gen && !c.brokerAway() {
+		c.swept.Store(true)
+	}
 }
 
-// sweepLegacyTopics runs the sweep over the given owned device ids.
-func (c *Coordinator) sweepLegacyTopics(ctx context.Context, devices []string) {
+// sweepLegacyTopics runs the sweep over the given owned device ids. It reports
+// whether it could look everywhere and clear everything it wanted to.
+func (c *Coordinator) sweepLegacyTopics(ctx context.Context, devices []string) bool {
 	if c.deps.MQTT == nil || len(devices) == 0 {
-		return
+		return true
 	}
 	root := c.topicRoot.String()
 	owned := make(map[string]bool, len(devices))
@@ -199,7 +202,7 @@ func (c *Coordinator) sweepLegacyTopics(ctx context.Context, devices []string) {
 		}
 	}
 
-	seen := c.collectRetained(ctx, filters)
+	seen, complete := c.collectRetained(ctx, filters)
 
 	if c.deps.StatePlane != nil {
 		for _, t := range c.deps.StatePlane.Published() {
@@ -218,25 +221,30 @@ func (c *Coordinator) sweepLegacyTopics(ctx context.Context, devices []string) {
 	}
 	for _, t := range legacy {
 		if err := c.deps.MQTT.Publish(ctx, t, nil, mqtt.QoS0, true); err != nil {
+			complete = false
 			c.deps.Logger.Warn("coordinator.legacy_sweep_clear_failed",
 				slog.String("topic", t), slog.String("err", err.Error()))
 		}
 	}
 	if len(stale) > 0 && c.deps.StatePlane != nil {
 		if err := c.deps.StatePlane.Evict(ctx, stale...); err != nil {
+			complete = false
 			c.deps.Logger.Warn("coordinator.legacy_sweep_clear_failed", slog.String("err", err.Error()))
 		}
 	}
 	c.deps.Logger.Info("coordinator.legacy_sweep",
 		slog.Int("inspected", len(seen)),
 		slog.Int("legacy_cleared", len(legacy)),
-		slog.Int("stale_cleared", len(stale)))
+		slog.Int("stale_cleared", len(stale)),
+		slog.Bool("complete", complete))
+	return complete
 }
 
 // collectRetained subscribes to filters for one collect window and returns the
-// retained, non-empty topics delivered on them, sorted. The handler runs on the
+// retained, non-empty topics delivered on them, sorted, and whether every filter
+// was subscribed for the whole window. The handler runs on the
 // transport's read loop, so it only records.
-func (c *Coordinator) collectRetained(ctx context.Context, filters []string) []string {
+func (c *Coordinator) collectRetained(ctx context.Context, filters []string) (topics []string, complete bool) {
 	var (
 		mu   sync.Mutex
 		seen = map[string]bool{}
@@ -262,6 +270,7 @@ func (c *Coordinator) collectRetained(ctx context.Context, filters []string) []s
 	select {
 	case <-ctx.Done():
 	case <-timer.C:
+		complete = len(subscribed) == len(filters)
 	}
 	timer.Stop()
 	for _, f := range subscribed {
@@ -277,7 +286,7 @@ func (c *Coordinator) collectRetained(ctx context.Context, filters []string) []s
 		out = append(out, t)
 	}
 	sort.Strings(out)
-	return out
+	return out, complete
 }
 
 // scheduleIDs is the set of schedule ids the attached engine holds, or none.

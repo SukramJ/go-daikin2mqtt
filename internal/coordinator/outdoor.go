@@ -8,6 +8,7 @@ import (
 	"errors"
 	"log/slog"
 	"sort"
+	"time"
 
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/client"
 	"github.com/SukramJ/go-daikin2mqtt/internal/daikin/model"
@@ -162,7 +163,7 @@ func (c *Coordinator) enforceMutualExclusive(ctx context.Context, deviceID, embe
 	}
 	// econo is group-wide, powerful is per indoor unit: clear the boost on every
 	// member and forget any pending restore so econo stays the winner.
-	c.fanOutToGroup(ctx, deviceID, partner, "off", "")
+	_ = c.fanOutToGroup(ctx, deviceID, partner, "off", "") // logged there
 	group := c.groupKey(deviceID)
 	c.mu.Lock()
 	c.econoSuspend[group] = econoSuspendState{boosting: false, pending: false}
@@ -195,7 +196,7 @@ func (c *Coordinator) reconcileEconoSuspend(ctx context.Context, deviceID string
 	c.mu.Lock()
 	prev := c.econoSuspend[group]
 	next := prev
-	next.boosting = anyPowerful
+	next.boosting, next.failing = anyPowerful, time.Time{}
 	action := actionNone
 	switch {
 	case anyPowerful && !prev.boosting: // group boost OFF→ON
@@ -214,24 +215,45 @@ func (c *Coordinator) reconcileEconoSuspend(ctx context.Context, deviceID string
 	c.econoSuspend[group] = next
 	c.mu.Unlock()
 
-	held := false
+	var err error
 	switch action {
 	case actionSuspend:
 		c.deps.Logger.Info("coordinator.econo_suspended", slog.String("group", group))
-		held = c.setGroupEcono(ctx, deviceID, "off")
+		err = c.setGroupEcono(ctx, deviceID, "off")
 	case actionRestore:
 		c.deps.Logger.Info("coordinator.econo_restored", slog.String("group", group))
-		held = c.setGroupEcono(ctx, deviceID, "on")
+		err = c.setGroupEcono(ctx, deviceID, "on")
 	}
-	if held {
-		// Not sent, to save the day's requests: go back to before the edge, so
-		// that the next poll sees it again.
-		c.mu.Lock()
-		if c.econoSuspend[group] == next {
-			c.econoSuspend[group] = prev
+	if err == nil {
+		return
+	}
+	// Go back to before the edge, so that the next poll sees it again: until the
+	// day's requests are there again, else for econoRetry.
+	now := c.deps.Clock()
+	if !errors.Is(err, client.ErrBudgetReserve) {
+		if prev.failing.IsZero() {
+			prev.failing = now
 		}
-		c.mu.Unlock()
+		if now.Sub(prev.failing) > econoRetry {
+			c.deps.Logger.Warn("coordinator.econo_given_up", slog.String("group", group), slog.String("err", err.Error()))
+			return
+		}
 	}
+	c.mu.Lock()
+	if c.econoSuspend[group] == next {
+		c.econoSuspend[group] = prev
+	}
+	c.mu.Unlock()
+}
+
+// dropEconoRestore forgets that econo is to be switched on again after a boost.
+func (c *Coordinator) dropEconoRestore(deviceID string) {
+	group := c.groupKey(deviceID)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	st := c.econoSuspend[group]
+	st.pending, st.failing = false, time.Time{}
+	c.econoSuspend[group] = st
 }
 
 // reconcileEconoSuspendCloud drives the powerful⇄econo save/restore from a cloud
@@ -282,35 +304,37 @@ func (c *Coordinator) reconcileEconoSuspendCloud(ctx context.Context, devices []
 // flicker before the sparse Faikin status confirms it. Mirrors the optimistic
 // path of the generic scope:outdoor write in handleWrite.
 //
-// No command asks for these writes, so they stop at the cloud budget's reserve;
-// held reports that one was not sent for that reason.
-func (c *Coordinator) setGroupEcono(ctx context.Context, deviceID, value string) (held bool) {
+// No command asks for these writes, so they stop at the cloud budget's reserve.
+// The error is that of a write that may succeed later.
+func (c *Coordinator) setGroupEcono(ctx context.Context, deviceID, value string) (later error) {
 	ctx = client.Automatic(ctx)
 	written := false
 	if emb, ok := c.climateEmbeddedID(deviceID); ok {
 		if err := c.setCharacteristic(ctx, deviceID, emb, "econoMode", value, ""); err != nil {
 			c.deps.Logger.Warn("coordinator.econo_set_failed",
 				slog.String("device", deviceID), slog.String("err", err.Error()))
-			held = errors.Is(err, client.ErrBudgetReserve)
+			if passing(err) {
+				later = err
+			}
 		} else {
 			written = true
 		}
 	}
-	held = c.fanOutToGroup(ctx, deviceID, "econoMode", value, "") || held
+	later = errors.Join(later, c.fanOutToGroup(ctx, deviceID, "econoMode", value, ""))
 	// Reflected only once the origin write succeeded: the status follows the
 	// adapter's own state after the action, never the request (spec §3.3).
 	if written && c.localActiveFor(deviceID) {
 		c.holdOutdoor(deviceID, "econo_mode", value)
 		c.publishOptimistic(ctx, deviceID, "econo_mode", value)
 	}
-	return held
+	return later
 }
 
 // fanOutToGroup applies an outdoor-shared characteristic to every indoor unit of
 // the same outdoor unit (the setting is physically one knob on the outdoor
-// unit, exposed per indoor unit). Used for scope:outdoor catalog entries. held
-// is as in [Coordinator.setGroupEcono].
-func (c *Coordinator) fanOutToGroup(ctx context.Context, originDeviceID, characteristic string, value any, path string) (held bool) {
+// unit, exposed per indoor unit). Used for scope:outdoor catalog entries. The
+// error is as in [Coordinator.setGroupEcono].
+func (c *Coordinator) fanOutToGroup(ctx context.Context, originDeviceID, characteristic string, value any, path string) (later error) {
 	for _, dev := range c.groupMembers(originDeviceID) {
 		if dev == originDeviceID {
 			continue
@@ -323,8 +347,10 @@ func (c *Coordinator) fanOutToGroup(ctx context.Context, originDeviceID, charact
 			c.deps.Logger.Warn("coordinator.fanout_failed",
 				slog.String("device", dev), slog.String("characteristic", characteristic),
 				slog.String("err", err.Error()))
-			held = held || errors.Is(err, client.ErrBudgetReserve)
+			if passing(err) {
+				later = errors.Join(later, err)
+			}
 		}
 	}
-	return held
+	return later
 }

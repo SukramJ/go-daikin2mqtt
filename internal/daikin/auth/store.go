@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+
+	"github.com/SukramJ/go-daikin2mqtt/internal/atomicfile"
 )
 
 // ErrNoToken is returned by [Store.Load] when no token store exists yet.
@@ -21,8 +23,13 @@ type Store struct {
 	path string
 }
 
-// NewStore returns a Store backed by path.
-func NewStore(path string) *Store { return &Store{path: path} }
+// NewStore returns a Store backed by path, and removes what killed saves left
+// beside it: a token is in there.
+func NewStore(path string) *Store {
+	atomicfile.RemoveLeftovers(path)
+	atomicfile.RemoveLeftovers(filepath.Join(filepath.Dir(path), "token.json")) // the name up to 0.24
+	return &Store{path: path}
+}
 
 // Path returns the backing file path.
 func (s *Store) Path() string { return s.path }
@@ -50,40 +57,12 @@ func (s *Store) Save(t *Token) error {
 	if t == nil {
 		return errors.New("auth: refusing to save nil token")
 	}
-	dir := filepath.Dir(s.path)
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return fmt.Errorf("auth: create token store dir: %w", err)
-	}
 	b, err := json.MarshalIndent(t, "", "  ") //nolint:gosec // token store is intentionally persisted (0600)
 	if err != nil {
 		return fmt.Errorf("auth: encode token: %w", err)
 	}
-
-	tmp, err := os.CreateTemp(dir, ".token-*.tmp")
-	if err != nil {
-		return fmt.Errorf("auth: create temp token file: %w", err)
-	}
-	tmpName := tmp.Name()
-	// Best-effort cleanup if we bail before the rename.
-	defer func() { _ = os.Remove(tmpName) }()
-
-	if err := tmp.Chmod(0o600); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("auth: chmod temp token file: %w", err)
-	}
-	if _, err := tmp.Write(b); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("auth: write temp token file: %w", err)
-	}
-	if err := tmp.Sync(); err != nil {
-		_ = tmp.Close()
-		return fmt.Errorf("auth: sync temp token file: %w", err)
-	}
-	if err := tmp.Close(); err != nil {
-		return fmt.Errorf("auth: close temp token file: %w", err)
-	}
-	if err := os.Rename(tmpName, s.path); err != nil {
-		return fmt.Errorf("auth: replace token store: %w", err)
+	if err := atomicfile.Write(s.path, b); err != nil {
+		return fmt.Errorf("auth: token store: %w", err)
 	}
 	return nil
 }

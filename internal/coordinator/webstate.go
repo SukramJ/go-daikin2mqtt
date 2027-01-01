@@ -59,12 +59,10 @@ func (c *Coordinator) observe(topic string, value any) {
 // `<name>/set/<deviceID>/<embeddedID>/<topic>` would: the same
 // validation and PATCH path. It returns before the write runs.
 func (c *Coordinator) Submit(deviceID, embeddedID, topic, payload string) error {
-	select {
-	case c.writes <- writeReq{deviceID: deviceID, embeddedID: embeddedID, topic: topic, payload: payload}:
-		return nil
-	default:
+	if !c.enqueue(writeReq{deviceID: deviceID, embeddedID: embeddedID, topic: topic, payload: payload}) {
 		return ErrWriteQueueFull
 	}
+	return nil
 }
 
 // Upstream is the health the web UI reports: whether the last cloud poll

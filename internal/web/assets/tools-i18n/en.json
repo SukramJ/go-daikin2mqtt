@@ -111,6 +111,7 @@
   "sched.err.revision_conflict": "Someone else changed the schedules meanwhile. Reload and try again.",
   "sched.err.not_found": "This schedule no longer exists.",
   "sched.err.scheduler_disabled": "The scheduler is disabled (SCHEDULE_ENABLE).",
+  "sched.err.schedules_unusable": "The schedules file cannot be used, so no schedule runs. The start page names the file and the reason; repair the file or move it aside, then restart the bridge.",
   "sched.err.bad_request": "The request was rejected.",
   "sched.err.store_failed": "The schedules could not be saved.",
   "btn.save": "Save",

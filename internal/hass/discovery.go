@@ -218,6 +218,12 @@ func (d *Discovery) entityIdentity(p process.Point, info DeviceInfo) (uid string
 	return sanitize(base + "_" + p.Topic), dev, seed
 }
 
+// UniqueID is the unique_id of a point's entity.
+func (d *Discovery) UniqueID(p process.Point, info DeviceInfo) string {
+	uid, _, _ := d.entityIdentity(p, info)
+	return uid
+}
+
 // entityIDBase is [Discovery.entityIdentity] without the final composition: it
 // returns the unique-id NAMESPACE the entity key hangs off, rather than the
 // finished unique id, so that the library rendering path (hamqtt.go) can

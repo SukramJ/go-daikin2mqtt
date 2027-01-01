@@ -21,18 +21,27 @@ const Repository = "SukramJ/go-daikin2mqtt"
 // appName names the bridge in reports and in the state directory.
 const appName = "daikin2mqtt"
 
-// Dir is the directory the reports are kept in: <data>/diagreports, where
-// data is DAIKIN_DATA_DIR (the add-on sets /data), else the XDG state
-// directory. Empty when none can be found: the reports then stay in memory.
+// Dir is the directory the reports are kept in: <[DataDir]>/diagreports. Empty
+// when there is no data directory: the reports then stay in memory.
 func Dir(getenv func(string) string) string {
-	if d := getenv(config.EnvPrefix + "DATA_DIR"); d != "" {
+	if d := DataDir(getenv); d != "" {
 		return filepath.Join(d, "diagreports")
 	}
+	return ""
+}
+
+// DataDir is the directory for what the bridge writes for itself:
+// DAIKIN_DATA_DIR (the add-on and the image set /data), else the XDG state
+// directory. Empty when none can be found.
+func DataDir(getenv func(string) string) string {
+	if d := getenv(config.EnvPrefix + "DATA_DIR"); d != "" {
+		return d
+	}
 	if d := getenv("XDG_STATE_HOME"); d != "" {
-		return filepath.Join(d, appName, "diagreports")
+		return filepath.Join(d, appName)
 	}
 	if home := getenv("HOME"); home != "" {
-		return filepath.Join(home, ".local", "state", appName, "diagreports")
+		return filepath.Join(home, ".local", "state", appName)
 	}
 	return ""
 }

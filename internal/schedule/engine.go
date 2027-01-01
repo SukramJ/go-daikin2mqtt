@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"slices"
 	"sync"
 	"time"
 )
@@ -79,6 +80,14 @@ const DefaultCatchup = 30 * time.Minute
 // a poll making devices known) calls Wake.
 const heartbeat = time.Hour
 
+// clockLook is how long the engine sleeps at most before it looks at the clock
+// again. A timer runs on elapsed time, and a computer without a battery clock
+// gets its time minutes after the start.
+const clockLook = time.Minute
+
+// failedRetry is how long after a write that did not arrive it is made again.
+const failedRetry = 5 * time.Minute
+
 // Engine evaluates the schedules and applies the resulting target states.
 //
 // It writes at switch points only: between two boundaries a manual change from
@@ -104,6 +113,12 @@ type Engine struct {
 	// wake carries "re-evaluate now" requests (config changed, devices became
 	// known). Capacity 1: a pending wake-up already covers any further one.
 	wake chan struct{}
+
+	// failed is when the last write for a target did not arrive, see
+	// [Engine.Failed]; guarded by mu.
+	failed map[string]time.Time
+	// now is the wall clock; time.Now but in a test.
+	now func() time.Time
 }
 
 // NewEngine builds an engine and loads the current document. A store error is
@@ -135,6 +150,8 @@ func NewEngine(o Options) (*Engine, error) {
 		last:    map[string]string{},
 		passed:  map[string]time.Time{},
 		wake:    make(chan struct{}, 1),
+		failed:  map[string]time.Time{},
+		now:     time.Now,
 	}
 	e.loc = resolveLocation(o.Timezone, doc.Timezone, log)
 	return e, nil
@@ -182,6 +199,46 @@ func (e *Engine) Wake() {
 	}
 }
 
+// Failed says that the last write for a target did not arrive. It is made again
+// while its switch point is within the catch-up window.
+func (e *Engine) Failed(targetKey string) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.last[targetKey] != "" {
+		e.failed[targetKey] = time.Now()
+	}
+}
+
+// Manual says that someone has set the target by hand, which ends the
+// repetitions after [Engine.Failed].
+func (e *Engine) Manual(targetKey string) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	delete(e.failed, targetKey)
+}
+
+// takeFailed reports whether the last write for a target is to be made again,
+// and forgets it.
+func (e *Engine) takeFailed(targetKey string) bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	_, failed := e.failed[targetKey]
+	delete(e.failed, targetKey)
+	return failed
+}
+
+// retryDue reports whether it is time to make a failed write again.
+func (e *Engine) retryDue() bool {
+	e.mu.RLock()
+	defer e.mu.RUnlock()
+	for _, at := range e.failed {
+		if time.Since(at) >= failedRetry {
+			return true
+		}
+	}
+	return false
+}
+
 // install puts a changed document into force. The caller holds mu.
 //
 // A change can put an end with "switch off" into the past: a schedule is
@@ -189,7 +246,7 @@ func (e *Engine) Wake() {
 // due then, so it is not written. An end that was due before the change stays
 // due, for a write that has not succeeded yet.
 func (e *Engine) install(next *Document) {
-	now := time.Now().In(e.loc)
+	now := e.now().In(e.loc)
 	for _, key := range next.TargetKeys() {
 		end, at := Resolve(next, key).switchOff(now)
 		if end == nil {
@@ -299,20 +356,39 @@ func (e *Engine) Run(ctx context.Context) error {
 	e.log.Info("schedule.started",
 		slog.String("timezone", e.Location().String()),
 		slog.Duration("catchup", e.catchup),
-		slog.String("store", e.store.Path()))
+		slog.String("store", e.store.Path()),
+		slog.Int("schedules", len(e.Document().Schedules)))
 
 	for {
 		e.Evaluate(ctx)
+		if !e.sleep(ctx) {
+			return nil
+		}
+	}
+}
 
-		d := e.untilNext()
-		timer := time.NewTimer(d)
+// sleep waits for the next switch point, a wake-up, a clock that was set or the
+// time to repeat a failed write. It returns false when ctx is done.
+func (e *Engine) sleep(ctx context.Context) bool {
+	start, clock := time.Now(), e.now()
+	d := e.untilNext()
+	for {
+		slept := time.Since(start)
+		timer := time.NewTimer(min(d-slept, clockLook))
 		select {
 		case <-ctx.Done():
 			timer.Stop()
-			return nil
-		case <-timer.C:
+			return false
 		case <-e.wake:
 			timer.Stop()
+			return true
+		case <-timer.C:
+		}
+		slept = time.Since(start)
+		// Round takes the elapsed-time reading off, so this compares wall clocks.
+		set := e.now().Round(0).Sub(clock.Round(0)) - slept
+		if slept >= d || set.Abs() > clockLook || e.retryDue() {
+			return true
 		}
 	}
 }
@@ -330,8 +406,11 @@ func (e *Engine) Evaluate(ctx context.Context) {
 		e.states.PublishScheduleSwitches(ctx, doc.Clone())
 	}
 
-	now := time.Now().In(loc)
+	now := e.now().In(loc)
 	cur := SlotAt(now)
+	e.mu.Lock()
+	maps.DeleteFunc(e.failed, func(key string, _ time.Time) bool { return !slices.Contains(doc.TargetKeys(), key) })
+	e.mu.Unlock()
 	for _, key := range doc.TargetKeys() {
 		week := Resolve(doc, key)
 		e.evaluateTarget(ctx, doc, key, week, cur, now, passed[key])
@@ -369,6 +448,7 @@ func (e *Engine) evaluateTarget(ctx context.Context, doc *Document, targetKey st
 			// Forget the last action so the next block start is applied even
 			// if it repeats the previous one.
 			e.forget(targetKey)
+			e.takeFailed(targetKey)
 			return
 		}
 		due.target = targetOf(doc, due.claim, targetKey)
@@ -397,7 +477,7 @@ type instruction struct {
 // age is ~0; a daemon restarted hours later records the state without writing,
 // so a manual change made in the meantime survives.
 func (e *Engine) applyDue(ctx context.Context, targetKey string, due instruction, age time.Duration) {
-	if e.lastSignature(targetKey) == due.sig {
+	if failed := e.takeFailed(targetKey); e.lastSignature(targetKey) == due.sig && (!failed || age > e.catchup) {
 		return // already in force — nothing to write
 	}
 	if age > e.catchup {
@@ -458,7 +538,7 @@ func (e *Engine) untilNext() time.Duration {
 	loc := e.loc
 	e.mu.RUnlock()
 
-	now := time.Now().In(loc)
+	now := e.now().In(loc)
 	cur := SlotAt(now)
 	var best time.Time
 	for _, key := range doc.TargetKeys() {

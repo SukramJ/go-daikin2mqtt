@@ -23,7 +23,8 @@ const bashio = `
 bashio::config() { local v="OPT_$1"; printf '%s' "${!v}"; }
 bashio::config.has_value() { local v="OPT_$1"; [ -n "${!v}" ]; }
 bashio::config.true() { local v="OPT_$1"; [ "${!v}" = "true" ]; }
-bashio::services.available() { false; }
+bashio::services.available() { true; }
+bashio::services() { case "$2" in host) printf broker ;; port) printf 1883 ;; esac; }
 bashio::log.info() { :; }
 bashio::log.warning() { :; }
 exec() { env; }
@@ -112,6 +113,21 @@ func TestAddOnServesIngressOnlyWithoutAPassword(t *testing.T) {
 	for option, value := range map[string]string{"web_user": "me", "web_password": "0815"} {
 		if _, err := config.Load(strings.NewReader(""), started(t, map[string]string{option: value})); err == nil || !strings.Contains(err.Error(), "WEB_USER and WEB_PASSWORD") {
 			t.Errorf("%s alone: %v, want the daemon to refuse it", option, err)
+		}
+	}
+}
+
+// TestNoExportHidesAnError: in `export X="$(…)"` the shell drops the exit code of
+// the command, so the add-on would start with an empty value when the Supervisor
+// does not answer.
+func TestNoExportHidesAnError(t *testing.T) {
+	script, err := os.ReadFile("../run.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for line := range strings.Lines(string(script)) {
+		if line = strings.TrimSpace(line); strings.HasPrefix(line, "export ") && strings.Contains(line, "$(") {
+			t.Errorf("assign first, export after: %s", line)
 		}
 	}
 }

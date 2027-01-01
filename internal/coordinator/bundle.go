@@ -5,8 +5,11 @@ package coordinator
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"sort"
 	"sync"
@@ -96,7 +99,21 @@ func (c *Coordinator) bundlePacketSize(topic string, payload []byte) (uint64, er
 	return uint64(n), nil //nolint:gosec // a size is never negative
 }
 
-// maybePublishDiscovery (re)publishes the discovery plane when the entity set
+// bundleSignature is a fingerprint of rendered device documents: a unit renamed
+// in the app or new firmware changes them as well as a new entity does.
+func bundleSignature(bundles []hass.Bundle) (string, error) {
+	h := sha256.New()
+	for _, b := range bundles {
+		body, err := json.Marshal(b.Bundle)
+		if err != nil {
+			return "", err
+		}
+		_, _ = fmt.Fprintf(h, "%s\n%s\n", b.Topic, body)
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// maybePublishDiscovery (re)publishes the discovery plane when a document
 // changed — as one device document per Home Assistant device.
 //
 // The signature gate above it is the same one the per-entity form had, with one
@@ -109,32 +126,36 @@ func (c *Coordinator) bundlePacketSize(topic string, payload []byte) (uint64, er
 // identical document), so a reconnect of an unchanged fleet costs one render
 // and no broker writes.
 func (c *Coordinator) maybePublishDiscovery(
-	ctx context.Context,
-	points []process.Point,
-	infos map[string]hass.DeviceInfo,
-	climateInfos map[string]hass.ClimateInfo,
+	ctx context.Context, in discoveryInput,
 ) {
 	rt := c.ha()
-	if c.deps.HASS == nil || rt == nil {
+	if c.deps.HASS == nil || rt == nil || c.brokerAway() {
+		return // the next connection asks again
+	}
+	gen := c.discoveryGen.Load()
+	// The prior documents are read back BEFORE anything is published, because
+	// that is the only moment they still exist: the publish below overwrites
+	// them. See [Coordinator.loadPriorComponents].
+	c.loadPriorComponents(ctx, rt)
+	points := c.withKept(in)
+	if c.discoveryGen.Load() != gen {
+		return // the documents just read were forgotten; the new connection publishes
+	}
+	bundles, ok := c.buildBundles(rt, points, in.infos, in.climate)
+	if !ok || len(bundles) == 0 {
 		return
 	}
-	sig := discoverySignature(points) + c.scheduleSignature()
+	sig, err := bundleSignature(bundles)
+	if err != nil {
+		c.deps.Logger.Error("coordinator.discovery_bundle_marshal_failed", slog.String("err", err.Error()))
+		return
+	}
 	c.mu.Lock()
 	changed := sig != c.lastDiscSig
 	c.mu.Unlock()
 	if !changed {
 		return
 	}
-
-	gen := c.discoveryGen.Load()
-	bundles, ok := c.buildBundles(rt, points, infos, climateInfos)
-	if !ok || len(bundles) == 0 {
-		return
-	}
-	// The prior documents are read back BEFORE anything is published, because
-	// that is the only moment they still exist: the publish below overwrites
-	// them. See [Coordinator.loadPriorComponents].
-	c.loadPriorComponents(ctx, rt)
 	c.tombstone(bundles)
 	// AFTER the tombstones, never before: [hass.ApplyTombstones] adds entries
 	// to `components`, so the document the gates must judge is not the one
@@ -427,45 +448,52 @@ func (c *Coordinator) loadPriorComponents(ctx context.Context, rt *publisher.Run
 
 	prior := map[string]map[string]discovery.Component{}
 	var mu sync.Mutex
-	_, err := rt.Sweep(ctx, publisher.SweepRequest{
-		// A look without a touch: the pass that is safe before the first
-		// publish, and the only kind this daemon ever runs.
-		ReportOnly: true,
-		Window:     c.collectWindow,
-		Owns: func(t publisher.ConfigTopic) bool {
-			// The scheduler's node id is a compile-time literal, so EVERY
-			// instance of this bridge writes this one document topic and no
-			// payload found there can be attributed. Declining it here is the
-			// second of two independent closures — [hass.Discovery] already
-			// declines it, because the scheduler's topic segment is not a
-			// claimed device segment — and it is stated twice on purpose: the
-			// cost of getting this wrong is a sibling's live switches deleted
-			// from Home Assistant's entity registry.
-			//
-			// ObjectID is empty on the four-level `<prefix>/device/<node>/config`,
-			// the only document topic this daemon writes. Since go-hamqtt v0.42.0
-			// the five-level `<prefix>/device/<node>/<object>/config` also parses
-			// as a document (Bundle, with an ObjectID), as Home Assistant reads it;
-			// it is not this daemon's and must not become prior state.
-			return t.Bundle && t.ObjectID == "" && t.NodeID != "" && t.NodeID != hass.SchedulerNodeID
-		},
-		Inspect: func(t publisher.ConfigTopic, body []byte) {
-			// The payload predicate, not the topic: a sibling instance's
-			// document sits on a topic this one cannot distinguish from its
-			// own, and tombstoning from a sibling's component set would delete
-			// entities this instance never published.
-			if !c.deps.HASS.BundleIsOwnConfig(body) {
-				return
-			}
-			comps := hass.BundleComponents(body)
-			if len(comps) == 0 {
-				return
-			}
-			mu.Lock()
-			prior[t.NodeID] = comps
-			mu.Unlock()
-		},
-	})
+	look := func() error {
+		_, err := rt.Sweep(ctx, publisher.SweepRequest{
+			// A look without a touch: the pass that is safe before the first
+			// publish, and the only kind this daemon ever runs.
+			ReportOnly: true,
+			Window:     c.collectWindow,
+			Owns: func(t publisher.ConfigTopic) bool {
+				// The scheduler's node id is a compile-time literal, so EVERY
+				// instance of this bridge writes this one document topic and no
+				// payload found there can be attributed. Declining it here is the
+				// second of two independent closures — [hass.Discovery] already
+				// declines it, because the scheduler's topic segment is not a
+				// claimed device segment — and it is stated twice on purpose: the
+				// cost of getting this wrong is a sibling's live switches deleted
+				// from Home Assistant's entity registry.
+				//
+				// ObjectID is empty on the four-level `<prefix>/device/<node>/config`,
+				// the only document topic this daemon writes. Since go-hamqtt v0.42.0
+				// the five-level `<prefix>/device/<node>/<object>/config` also parses
+				// as a document (Bundle, with an ObjectID), as Home Assistant reads it;
+				// it is not this daemon's and must not become prior state.
+				return t.Bundle && t.ObjectID == "" && t.NodeID != "" && t.NodeID != hass.SchedulerNodeID
+			},
+			Inspect: func(t publisher.ConfigTopic, body []byte) {
+				// The payload predicate, not the topic: a sibling instance's
+				// document sits on a topic this one cannot distinguish from its
+				// own, and tombstoning from a sibling's component set would delete
+				// entities this instance never published.
+				if !c.deps.HASS.BundleIsOwnConfig(body) {
+					return
+				}
+				comps := hass.BundleComponents(body)
+				if len(comps) == 0 {
+					return
+				}
+				mu.Lock()
+				prior[t.NodeID] = comps
+				mu.Unlock()
+			},
+		})
+		return err
+	}
+	err := look()
+	for n := 1; err != nil && n < priorReads && ctx.Err() == nil && !c.brokerAway(); n++ {
+		err = look()
+	}
 	if err != nil {
 		c.deps.Logger.Warn("coordinator.discovery_prior_read_failed", slog.String("err", err.Error()),
 			slog.String("consequence", "a component removed since the last run stays as a phantom entity"))
@@ -582,6 +610,9 @@ func (c *Coordinator) sweepOrphans(ctx context.Context, published map[string]boo
 		}
 		if err := rt.Retract(ctx, fan.Orphan...); err != nil {
 			c.deps.Logger.Warn("coordinator.discovery_sweep_retract_failed", slog.String("err", err.Error()))
+			c.mu.Lock()
+			c.lastDiscSig = "" // the next poll looks again
+			c.mu.Unlock()
 		}
 	}()
 }

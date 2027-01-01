@@ -1,3 +1,72 @@
+# [Unreleased]
+
+## Changed
+
+- **The web page starts first**, before the broker and the first poll, and says
+  when the broker is missing. A taken web port no longer ends the bridge: it logs
+  the error and tries again.
+- **An unusable `schedules.json` no longer ends the bridge.** It starts without
+  schedules, the log, the start report and the page name the file, and the file
+  stays as it is.
+- **A scheduled switch that fails is tried again** after five minutes at the
+  latest, within `SCHEDULE_CATCHUP`, unless a command for the same device comes first.
+- **A device that is gone from the account** gets `online` false after two polls
+  without it, also when it left while the bridge was stopped. For that the bridge
+  keeps the list of devices in `devices.json` in its data directory. With it,
+  local mode works after a restart before the cloud answers.
+- A mapped Faikin module that says nothing for two minutes after the bridge has
+  reached its broker counts as not reachable; the log names its host.
+- A command that waited more than two minutes for the ones before it is dropped
+  and logged.
+- The installer lays the new version out beside the running one and puts the old
+  one back when the new one does not start. It keeps the newest backup only, and
+  a `characteristics.yaml` you changed for good, in `/etc/go-daikin2mqtt`.
+- The container image has a volume `/data` (`DAIKIN_DATA_DIR`). The README's
+  `docker run` keeps the login and the schedules there; a container of yours goes
+  on with the paths it has.
+- The add-on's form accepts 30 to 86400 for the poll intervals, as the bridge does.
+- Library updates: go-bridgeui v0.13.0, go-hamqtt v0.47.0,
+  go-mqtt v1.10.1, go-ha-catalog v0.6.3.
+
+## Fixed
+
+- **An entity is no longer deleted when one poll lacks its value**, or when the
+  operation mode changes to one without it. It keeps its last value until
+  the next poll that has one.
+- **A login that could not be stored is stored as soon as it can be**; it used to
+  be lost at the next restart. The page says so meanwhile. A login with
+  `daikin2mqtt-util auth` is taken over without a restart.
+- **A failed poll is repeated after 15 seconds**, with a growing pause up to the
+  configured interval, instead of a whole interval later.
+- **The separate Faikin broker is tried again** when it is not ready at the start;
+  the bridge used to end.
+- Subscriptions the broker refused are tried again. A search for old topics that
+  the connection interrupted is repeated.
+- After a broker restart the discovery documents are sent at once, not with the
+  next poll. A unit renamed in the Daikin app and new firmware reach Home
+  Assistant with the next poll.
+- Eco is switched on again after powerful also when the first attempt fails: the
+  bridge tries for up to an hour.
+- A restart while the day's requests are spent leaves the last values available.
+- An energy counter that started again at zero, as after a repair, is followed
+  after three rising values.
+- A schedule notices within a minute that the clock was corrected.
+- `connected` is sent again when the broker did not accept it; an item without a
+  value is cleared once, not at every poll.
+- A stop waits for a token that is being renewed, about nine seconds in all, and logs how many
+  commands were not carried out. Files replaced by a save survive a power cut
+  right after it.
+- The add-on stops with an error when the Supervisor does not answer at its
+  start, instead of going on with empty settings.
+- **The add-on waits for Home Assistant's MQTT service** when `mqtt_server` is
+  empty and the service is not there yet, as after a power cut. It used to go on
+  with `core-mosquitto` and no login until somebody restarted it.
+- **The bridge waits for the broker at start**: a broker that is not ready yet,
+  as after a power cut, is tried again after 1 s at first and at most every
+  30 s later. The bridge used to end after one attempt, and the add-on could
+  stay stopped. An `MQTT_SERVER` that cannot be used still ends the start, and
+  a stop while it waits is a normal stop.
+
 # Version 0.24.0 (2026-12-30)
 
 ## Changed

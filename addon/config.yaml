@@ -110,8 +110,8 @@ schema:
   web_enable: bool
   web_user: "str?"
   web_password: "password?"
-  refresh_day_interval: int(1,)
-  refresh_night_interval: int(1,)
+  refresh_day_interval: int(30,86400)
+  refresh_night_interval: int(30,86400)
   local_mode: bool
   local_faikin_server: "str?"
   local_faikin_port: int(1,65535)
