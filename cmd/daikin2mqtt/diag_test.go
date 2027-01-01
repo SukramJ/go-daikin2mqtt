@@ -100,17 +100,19 @@ func TestFailedStartNamesNobody(t *testing.T) {
 			go func() {
 				done <- run(ctx, "", "../../characteristics.yaml", slog.New(capture), new(slog.LevelVar), capture)
 			}()
-			var st *diagreport.Store
-			var heads []diagreport.Summary
-			for end := time.Now().Add(20 * time.Second); len(heads) == 0 && time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
-				var err error
-				if st, err = diagreport.Open(diagreport.Options{Dir: diag.Dir(func(k string) string {
-					return map[string]string{"DAIKIN_DATA_DIR": dir}[k]
-				}), Bridge: diag.Bridge()}); err != nil {
-					t.Fatal(err)
+			// The store is opened only once the report is there: Open takes a file
+			// the daemon is just writing for a remnant of a crash and removes it.
+			reports := filepath.Join(dir, "diagreports")
+			for end := time.Now().Add(20 * time.Second); time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+				if found, _ := filepath.Glob(filepath.Join(reports, string(diagreport.KindStartup)+"-*.json")); len(found) > 0 {
+					break
 				}
-				heads = st.List(diagreport.KindStartup)
 			}
+			st, err := diagreport.Open(diagreport.Options{Dir: reports, Bridge: diag.Bridge()})
+			if err != nil {
+				t.Fatal(err)
+			}
+			heads := st.List(diagreport.KindStartup)
 			if name == "no broker" {
 				// The report is there while the daemon goes on trying.
 				cancel()
