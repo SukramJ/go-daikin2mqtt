@@ -76,9 +76,51 @@ func main() {
 	logger := slog.New(capture)
 	slog.SetDefault(logger)
 
-	if err := run(*configPath, *catalogPath, logger, level, capture); err != nil {
+	if err := run(*configPath, *catalogPath, logger, level, capture); fatalErr(err) {
 		logger.Error("daikin2mqtt.fatal", slog.String("err", err.Error()))
 		os.Exit(1)
+	}
+}
+
+// fatalErr reports whether err is a failure rather than the normal outcome of
+// a cancelled run: a stop during the start surfaces as context.Canceled, and
+// exit 1 for it would make systemd record a clean stop as a failure.
+func fatalErr(err error) bool {
+	return err != nil && !errors.Is(err, context.Canceled)
+}
+
+// mqttStarter is the subset of [*mqtt.Lifecycle] startMQTT drives.
+type mqttStarter interface {
+	Start(ctx context.Context) error
+}
+
+// startMQTT retries the first broker connect with bounded backoff: a broker
+// that is still booting next to this daemon, as after a power cut, is not a
+// configuration error. Lifecycle.Start makes one attempt and reconnects only
+// after a first success. A broker URL nothing can dial is returned at once.
+//
+// firstFailure sees the first failed attempt.
+func startMQTT(ctx context.Context, lc mqttStarter, backoff, maxBackoff time.Duration, logger *slog.Logger, firstFailure func(error)) error {
+	for first := true; ; first = false {
+		err := lc.Start(ctx)
+		if err == nil || errors.Is(err, mqtt.ErrBadBrokerURL) {
+			return err
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if first {
+			firstFailure(err)
+		}
+		logger.Warn("daikin2mqtt.mqtt_start_retry",
+			slog.String("err", err.Error()),
+			slog.Duration("retry_in", backoff))
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(backoff):
+		}
+		backoff = min(2*backoff, maxBackoff)
 	}
 }
 
@@ -196,7 +238,12 @@ func run(configPath, catalogPath string, logger *slog.Logger, level *slog.LevelV
 	mqttClient := mqtt.NewTCPClient(mainCfg)
 	lifecycle := mqtt.NewLifecycle(mqtt.LifecycleConfig{Logger: logger}, mqttClient)
 	step = startup.Step(diag.StepMQTT)
-	err = lifecycle.Start(ctx)
+	// The first failure ends the start report, the retries go on: a broker
+	// that never answers leaves a report that says why.
+	err = startMQTT(ctx, lifecycle, time.Second, 30*time.Second, logger, func(err error) {
+		step.End(err)
+		startup.Finish(err)
+	})
 	step.End(err)
 	if err != nil {
 		return fmt.Errorf("mqtt: %w", err)

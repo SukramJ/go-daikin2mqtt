@@ -1,3 +1,13 @@
+# [Unreleased]
+
+## Fixed
+
+- **The bridge waits for the broker at start**: a broker that is not ready yet,
+  as after a power cut, is tried again after 1 s at first and at most every
+  30 s later. The bridge used to end after one attempt, and the add-on could
+  stay stopped. An `MQTT_SERVER` that cannot be used still ends the start, and
+  a stop while it waits is a normal stop.
+
 # Version 0.24.0 (2026-12-30)
 
 ## Changed

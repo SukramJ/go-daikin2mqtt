@@ -8,9 +8,11 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -93,16 +95,36 @@ func TestFailedStartNamesNobody(t *testing.T) {
 				t.Setenv(k, v)
 			}
 			capture := diagreport.NewCapture(slog.DiscardHandler, diagreport.CaptureOptions{Redactor: diagreport.NewRedactor()})
-			if err := run("", "../../characteristics.yaml", slog.New(capture), new(slog.LevelVar), capture); err == nil {
+			done := make(chan error, 1)
+			go func() {
+				done <- run("", "../../characteristics.yaml", slog.New(capture), new(slog.LevelVar), capture)
+			}()
+			var st *diagreport.Store
+			var heads []diagreport.Summary
+			for end := time.Now().Add(20 * time.Second); len(heads) == 0 && time.Now().Before(end); time.Sleep(20 * time.Millisecond) {
+				var err error
+				if st, err = diagreport.Open(diagreport.Options{Dir: diag.Dir(func(k string) string {
+					return map[string]string{"DAIKIN_DATA_DIR": dir}[k]
+				}), Bridge: diag.Bridge()}); err != nil {
+					t.Fatal(err)
+				}
+				heads = st.List(diagreport.KindStartup)
+			}
+			if name == "no broker" {
+				// The report is there while the daemon goes on trying.
+				self, err := os.FindProcess(os.Getpid())
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := self.Signal(syscall.SIGTERM); err != nil {
+					t.Fatal(err)
+				}
+				if err := <-done; fatalErr(err) {
+					t.Fatalf("a stop while waiting ended with %v", err)
+				}
+			} else if err := <-done; err == nil {
 				t.Fatal("the start succeeded")
 			}
-			st, err := diagreport.Open(diagreport.Options{Dir: diag.Dir(func(k string) string {
-				return map[string]string{"DAIKIN_DATA_DIR": dir}[k]
-			}), Bridge: diag.Bridge()})
-			if err != nil {
-				t.Fatal(err)
-			}
-			heads := st.List(diagreport.KindStartup)
 			if len(heads) != 1 || heads[0].Code != tc.code {
 				t.Fatalf("reports %+v, want one with code %s", heads, tc.code)
 			}

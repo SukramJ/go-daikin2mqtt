@@ -69,7 +69,7 @@ points, the documentation does not state it yet and this decision counts.
 | Needs | If it is gone at start | If it goes while running | Code |
 | --- | --- | --- | --- |
 | Valid configuration, catalogue, CA file | the process ends with exit 1; without client id and secret it runs idle | read at start only | `run` in `cmd/daikin2mqtt/main.go` |
-| MQTT broker, and a separate Faikin broker | one attempt each, then the process ends with exit 1 | go-mqtt reconnects; on the main broker all cached status items, `connected`, `info` and, with the next poll, the documents go out again | `run`, `PublishOnline` |
+| MQTT broker, and a separate Faikin broker | the main broker is tried again after 1 s at first, at most every 30 s later; the web page is not there until then. The separate Faikin broker gets one attempt, then the process ends with exit 1 | go-mqtt reconnects; on the main broker all cached status items, `connected`, `info` and, with the next poll, the documents go out again | `run`, `PublishOnline` |
 | ONECTA cloud | `connected` is 1 until the first good poll; no document is published before it | a read is tried 3 times; after 2 failed polls, or at once without authorization, `connected` is 1; a spent quota changes nothing | `pollOnce`, `noteCloudFailure`, `internal/daikin/client` |
 | Faikin module | its values wait for the first cloud poll | its last will sets `online` false; its broker down sets `connected` 1 within 15 s | `internal/coordinator/local.go`, `upstream.go` |
 | Schedule file | missing: empty; damaged: the process ends with exit 1 | a failed save is refused and the old schedules stay | `NewEngine`, `Replace` |
@@ -114,7 +114,7 @@ real broker, loads a file an older release wrote, or runs for hours.
 | --- | --- | --- |
 | `test` job: `TestHAIdentityUnchangedByTheTopicMigration` | ids and discovery topics against what 0.13.0 itself rendered | releases before 0.13 |
 | `test` job: `TestLegacySweepClearsOnlyThisInstancesOldTopics`, `TestLegacySweepWaitsForTheFirstPicture`, `TestLegacySweepLeavesAFaikinServedDeviceAlone` | the clearing of 0.13 topics, next to a second instance | a connection lost during it |
-| `test` job: `TestConnectedFollowsTheUpstream`, `TestConnectedInLocalModeFollowsTheFaikinLink` | cloud and Faikin go and come back | the start without a broker |
+| `test` job: `TestConnectedFollowsTheUpstream`, `TestConnectedInLocalModeFollowsTheFaikinLink` | cloud and Faikin go and come back | the start without a broker: `TestStartWaitsForTheBroker` |
 | `test` job: `TestReconnectRepublishesTheCachedStatus`, `TestPublishOnlineRebuildsTheRuntimeOnEveryConnect` | the broker comes back | a real broker |
 | `test` job: `TestRefreshOutlivesItsCaller`, `TestALoginDuringARefreshWins`, `TestSettleWaitsForTheRefresh` | a new refresh token is stored when the caller leaves or the process stops | a store that cannot be written |
 | `test` job: `TestStoreSaveReplacesAtomically`, `TestStoreLoadRejectsInvalid` | the schedule file is replaced whole; damaged content is refused | a kill or a full disk during the write |
