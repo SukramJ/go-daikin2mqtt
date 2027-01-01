@@ -19,8 +19,8 @@ export DAIKIN_CLIENT_SECRET="$(bashio::config 'client_secret')"
 # Zero-config: when mqtt_server is left empty, borrow the
 # broker the Supervisor already knows about (the HA MQTT integration /
 # core-mosquitto add-on) via the mqtt service. An explicit mqtt_server always
-# wins; if nothing is set and no service is offered, fall back to
-# core-mosquitto:1883.
+# wins.
+# Until the service is offered the add-on waits.
 if bashio::config.has_value 'mqtt_server'; then
   export DAIKIN_MQTT_SERVER="$(bashio::config 'mqtt_server')"
   export DAIKIN_MQTT_PORT="$(bashio::config 'mqtt_port')"
@@ -30,7 +30,16 @@ if bashio::config.has_value 'mqtt_server'; then
   if bashio::config.true 'mqtt_tls' && [ "${DAIKIN_MQTT_PORT}" = "1883" ]; then
     bashio::log.warning "mqtt_tls is on but mqtt_port is 1883, the plaintext MQTT port; TLS brokers usually listen on 8883."
   fi
-elif bashio::services.available 'mqtt'; then
+else
+  # After a power cut this add-on can start before the broker's.
+  waited=0
+  until bashio::services.available 'mqtt'; do
+    if [ $((waited % 60)) -eq 0 ]; then
+      bashio::log.warning "mqtt_server is empty and Home Assistant offers no MQTT service yet; waiting for it. For a broker of your own set mqtt_server."
+    fi
+    waited=$((waited + 5))
+    sleep 5
+  done
   bashio::log.info "mqtt_server empty; using the Home Assistant MQTT service."
   export DAIKIN_MQTT_SERVER="$(bashio::services 'mqtt' 'host')"
   export DAIKIN_MQTT_PORT="$(bashio::services 'mqtt' 'port')"
@@ -43,11 +52,6 @@ elif bashio::services.available 'mqtt'; then
   else
     export DAIKIN_MQTT_TLS="false"
   fi
-else
-  bashio::log.warning "mqtt_server empty and no MQTT service offered; falling back to core-mosquitto:1883."
-  export DAIKIN_MQTT_SERVER="core-mosquitto"
-  export DAIKIN_MQTT_PORT="1883"
-  export DAIKIN_MQTT_TLS="false"
 fi
 # CA bundle and the verification opt-out apply to whichever broker was chosen
 # above. The daemon refuses the two together, warns when either is set while
