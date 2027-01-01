@@ -150,8 +150,8 @@ J delivery, L MQTT bridges. go-keba2mqtt and go-mtec2mqtt use the same numbers.
 
 | # | Slice (event, process) | Files | Catalogue topics | Last audit |
 | --- | --- | --- | --- | --- |
-| 1 | Upgrade, downgrade or restore, with the files, options and retained topics of the older version | `internal/config/`, `internal/hass/`, `internal/layout/`, `internal/coordinator/legacy_sweep.go`, `internal/schedule/store.go`, `internal/daikin/auth/store.go`, `script/`, `addon/`, `Dockerfile` | A, B, J, L | |
-| 2 | The broker or Home Assistant goes and comes back, at start or while running | `cmd/daikin2mqtt/main.go`, `internal/coordinator/` | E, I, L | |
-| 3 | The cloud or a Faikin module goes and comes back, at start or while running, with commands in between | `internal/daikin/`, `internal/coordinator/`, `internal/faikin/` | E, H, I | |
-| 4 | The bridge starts, stops, crashes or cannot write | `cmd/daikin2mqtt/main.go`, `internal/daikin/auth/`, `internal/schedule/`, `internal/diag/`, `script/`, `addon/` | C, D, I, J | |
-| 5 | Months of running, with schedules, clock changes, token refreshes and callbacks that wait | `internal/schedule/`, `internal/daikin/`, `internal/coordinator/`, `internal/web/` | F, G, H | |
+| 1 | Upgrade, downgrade or restore, with the files, options and retained topics of the older version | `internal/config/`, `internal/hass/`, `internal/layout/`, `internal/coordinator/legacy_sweep.go`, `internal/schedule/store.go`, `internal/daikin/auth/store.go`, `script/`, `addon/`, `Dockerfile` | A, B, J, L | 2027-01-01, b7a2f05 |
+| 2 | The broker or Home Assistant goes and comes back, at start or while running | `cmd/daikin2mqtt/main.go`, `internal/coordinator/` | E, I, L | 2027-01-01, b7a2f05 |
+| 3 | The cloud or a Faikin module goes and comes back, at start or while running, with commands in between | `internal/daikin/`, `internal/coordinator/`, `internal/faikin/` | E, H, I | 2027-01-01, b7a2f05 |
+| 4 | The bridge starts, stops, crashes or cannot write | `cmd/daikin2mqtt/main.go`, `internal/daikin/auth/`, `internal/schedule/`, `internal/diag/`, `script/`, `addon/` | C, D, I, J | 2027-01-01, b7a2f05 |
+| 5 | Months of running, with schedules, clock changes, token refreshes and callbacks that wait | `internal/schedule/`, `internal/daikin/`, `internal/coordinator/`, `internal/web/` | F, G, H | 2027-01-01, b7a2f05 |
