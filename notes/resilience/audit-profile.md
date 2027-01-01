@@ -80,8 +80,8 @@ points, the documentation does not state it yet and this decision counts.
 | Supervisor, systemd or Docker | the add-on manifest names no watchdog; systemd: `Restart=always` after 5 s; container: the user's restart policy, no health check in the image | the same | `addon/config.yaml`, `script/install.sh`, `Dockerfile` |
 
 On a stop the loops and the commands (3 s) end first. Then a running token
-refresh gets 6 s, and beside it `connected` 0 and the end of the broker
-connections 3 s together. Queued commands are dropped with a log line. systemd
+refresh gets the rest of 9 s, at least 3 s, and beside it `connected` 0 and the end
+of the broker connections 3 s together. Queued commands are dropped with a log line. systemd
 waits 30 s, docker 10 s.
 
 ## Promises

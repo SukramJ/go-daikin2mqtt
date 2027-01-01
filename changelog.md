@@ -51,7 +51,7 @@
 - A schedule notices within a minute that the clock was corrected.
 - `connected` is sent again when the broker did not accept it; an item without a
   value is cleared once, not at every poll.
-- A stop waits up to 6 seconds for a token that is being renewed and logs how many
+- A stop waits for a token that is being renewed, about nine seconds in all, and logs how many
   commands were not carried out. Files replaced by a save survive a power cut
   right after it.
 - The add-on stops with an error when the Supervisor does not answer at its

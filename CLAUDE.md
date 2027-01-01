@@ -297,7 +297,7 @@ OAuth2 Authorization-Code + **PKCE**. `callback.go` runs a temporary HTTP server
 redirect (or the web UI's server hosts `/callback`). `tokensource.go` caches/persists the
 token via `store.go` (JSON file, `0600`), refreshes ~60s before expiry, **re-persists rotated
 refresh tokens** (a refresh that was sent is finished and stored even when its caller's context
-has ended; `Settle` waits for it, at most 6 s, before the process exits; one that cannot be stored is tried again at the next request for the token, a minute later at the earliest, `SaveError`; a login written by `daikin2mqtt-util auth` is taken over at the next refresh), and returns `ErrReauthRequired` when the refresh token is dead (daemon stays
+has ended; `Settle` waits for it, as long as the nine seconds of a stop allow, before the process exits; one that cannot be stored is tried again at the next request for the token, a minute later at the earliest, `SaveError`; a login written by `daikin2mqtt-util auth` is taken over at the next refresh), and returns `ErrReauthRequired` when the refresh token is dead (daemon stays
 up; user re-auths via UI or `daikin2mqtt-util auth`). `client_id`/`client_secret` come from
 config/env, never the token store.
 
