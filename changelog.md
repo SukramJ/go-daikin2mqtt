@@ -25,6 +25,8 @@
   `docker run` keeps the login and the schedules there; a container of yours goes
   on with the paths it has.
 - The add-on's form accepts 30 to 86400 for the poll intervals, as the bridge does.
+- Library updates: go-bridgeui v0.13.0, go-hamqtt v0.47.0,
+  go-mqtt v1.10.1, go-ha-catalog v0.6.3.
 
 ## Fixed
 

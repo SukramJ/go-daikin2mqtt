@@ -20,6 +20,8 @@ add-on again after a crash.
 - A failed poll is repeated after 15 seconds instead of a whole interval.
 - The poll intervals accept 30 to 86400 seconds; a smaller value used to stop the
   add-on.
+- Library updates: go-bridgeui v0.13.0, go-hamqtt v0.47.0,
+  go-mqtt v1.10.1, go-ha-catalog v0.6.3.
 
 # 0.24.0 (2026-12-30)
 
