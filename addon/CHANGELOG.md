@@ -4,7 +4,7 @@ Keep entries condensed; the full history lives in the repository's
 top-level changelog.md. Newest version first.
 -->
 
-# Unreleased
+# 0.25.0 (2027-01-01)
 
 Switch on **Watchdog** on the add-on's page, so that Home Assistant starts the
 add-on again after a crash.
