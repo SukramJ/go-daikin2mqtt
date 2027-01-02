@@ -8,14 +8,16 @@
   strings carry data-i18n keys; app.js fills them from the translation
   bundle for the configured LANGUAGE (default English).
 -->
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="light dark" />
     <title>Daikin · daikin2mqtt</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%E2%9D%84%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="static/style.css" />
+    <!-- go-bridgeui's: light/dark as on the dashboard. No defer: it runs before the first frame. -->
+    <script src="theme.js"></script>
   </head>
   <body>
     <div class="layout">

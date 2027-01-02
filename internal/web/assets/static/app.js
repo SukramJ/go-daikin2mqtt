@@ -55,7 +55,6 @@ function applyStaticI18n() {
 document.addEventListener("DOMContentLoaded", init);
 
 async function init() {
-  initTheme();
   initNav();
   // Language first so all subsequent rendering is localised.
   let config = null;
@@ -343,7 +342,7 @@ function toast(msg, kind) {
   toastTimer = setTimeout(() => (el.hidden = true), 3500);
 }
 
-// ---------- nav + theme ----------
+// ---------- nav ----------
 function initNav() {
   const items = [...document.querySelectorAll(".nav-item")];
   const sections = items
@@ -361,16 +360,6 @@ function initNav() {
     { rootMargin: "-40% 0px -55% 0px" }
   );
   sections.forEach((s) => obs.observe(s));
-}
-
-function initTheme() {
-  const saved = localStorage.getItem("daikin-theme");
-  if (saved) document.documentElement.dataset.theme = saved;
-  document.getElementById("theme-toggle").addEventListener("click", () => {
-    const cur = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = cur;
-    localStorage.setItem("daikin-theme", cur);
-  });
 }
 
 // ============================================================================

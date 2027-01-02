@@ -534,10 +534,13 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 var errorPageTmpl = template.Must(template.New("error").Parse(
 	`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">` +
 		`<title>daikin2mqtt — error</title><meta name="viewport" content="width=device-width, initial-scale=1">` +
-		`<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1120;color:#e6edf7;` +
+		`<meta name="color-scheme" content="light dark">` +
+		`<style>body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#eef2f8;color:#0f1d33;` +
 		`display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}` +
-		`.box{max-width:520px;padding:2rem;background:#16223c;border:1px solid #243352;border-radius:14px}` +
-		`h1{margin-top:0;font-size:1.25rem}a{color:#5aa9ff}</style></head><body><div class="box">` +
+		`.box{max-width:520px;padding:2rem;background:#fff;border:1px solid #dde5f0;border-radius:14px}` +
+		`h1{margin-top:0;font-size:1.25rem}a{color:#0b62c4}` +
+		`@media (prefers-color-scheme:dark){body{background:#0b1120;color:#e6edf7}` +
+		`.box{background:#16223c;border-color:#243352}a{color:#5aa9ff}}</style></head><body><div class="box">` +
 		`<h1>Authentication error</h1><p>{{.Message}}</p><p><a href="./">Back to dashboard</a></p></div></body></html>`,
 ))
 
