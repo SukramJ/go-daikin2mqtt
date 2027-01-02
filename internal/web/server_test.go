@@ -9,6 +9,7 @@ import (
 	"hash/fnv"
 	"io"
 	"io/fs"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -166,6 +167,33 @@ func TestServesSPA(t *testing.T) {
 		if r.StatusCode != http.StatusOK {
 			t.Errorf("asset %s status = %d", asset, r.StatusCode)
 		}
+	}
+}
+
+// The tools page takes light and dark from go-bridgeui's theme.js, as the
+// dashboard does: loaded in the head without defer, served by this server, and
+// with no second choice of its own.
+func TestToolsPageSharesTheDashboardTheme(t *testing.T) {
+	page, err := staticFS.ReadFile("assets/tools.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	head, _, _ := strings.Cut(string(page), "</head>")
+	if !strings.Contains(head, `<script src="theme.js"></script>`) {
+		t.Error("tools.html does not load theme.js in its head")
+	}
+	js, err := staticFS.ReadFile("assets/static/app.js")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(js), "dataset.theme") {
+		t.Error("app.js sets the theme itself; theme.js does")
+	}
+	srv := New(Deps{Cfg: &config.Config{}, Logger: slog.New(slog.DiscardHandler)})
+	w := httptest.NewRecorder()
+	srv.Handler().ServeHTTP(w, newRequest(http.MethodGet, "/theme.js", http.NoBody))
+	if w.Code != http.StatusOK || !strings.Contains(w.Body.String(), "dataset.theme") {
+		t.Errorf("GET /theme.js = %d, want the theme script", w.Code)
 	}
 }
 

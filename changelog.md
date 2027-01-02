@@ -1,3 +1,12 @@
+# [Unreleased]
+
+## Fixed
+
+- **The cloud tools page follows the dashboard's light/dark mode.** It was dark
+  until switched by hand and kept its own choice; inside Home Assistant it now
+  takes Home Assistant's theme. The error page of the login follows the system
+  setting.
+
 # Version 0.25.0 (2027-01-01)
 
 ## Changed
